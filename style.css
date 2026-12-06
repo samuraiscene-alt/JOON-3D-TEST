@@ -1,0 +1,81 @@
+:root {
+  font: 16px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #162239;
+  background: #f4f6fa;
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+.top, .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.top { margin: 0 0 16px; min-height: 42px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(19px, 4.5vw, 30px); letter-spacing: -.065em; white-space: nowrap; }
+h1 span { color: #52627c; font-weight: 500; }
+.metrics { display: flex; gap: 5px; font-size: 11px; white-space: nowrap; color: #4e5d74; font-variant-numeric: tabular-nums; }
+.metrics span { padding: 7px 8px; border: 1px solid #dce2ed; border-radius: 8px; background: #fff; }
+.metrics strong { color: #162239; }
+.workspace { display: grid; grid-template-columns: minmax(0,1fr) minmax(236px, .36fr); gap: 16px; align-items: start; }
+.stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: min(73vh, 730px);
+  min-height: 380px;
+  border: 1px solid #dce4ef;
+  border-radius: 24px;
+  background: #e9eff8;
+  box-shadow: 0 16px 32px #293f6610;
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; touch-action: none; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.stage-top, .reset, .help, .status { position: absolute; }
+.stage-top { top: 14px; left: 14px; display: flex; align-items: center; gap: 8px; }
+.stage-top, .reset, .help, .status { background: #fffffff0; border: 1px solid #fff; color: #344761; }
+.stage-top, .help, .status { border-radius: 12px; padding: 8px 11px; font-size: 12px; pointer-events: none; }
+.dot { display: block; width: 7px; height: 7px; border-radius: 50%; background: #2169d7; }
+.reset { right: 14px; top: 14px; width: 44px; height: 44px; border-radius: 12px; font-size: 21px; }
+.help { bottom: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.help span { color: #74849b; margin: 0 4px; }
+.status { left: 50%; top: 50%; transform: translate(-50%,-50%); width: max-content; max-width: 88%; text-align: center; }
+.status[hidden] { display: none; }
+.panel { padding: 16px; background: #fff; border: 1px solid #e0e6ef; border-radius: 20px; }
+.panel-head { margin: 0 0 13px; }
+.panel h2 { font-size: 16px; }
+#duration { font-size: 12px; color: #52627c; }
+.clips { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+button { font: inherit; color: inherit; border: 1px solid transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 2px solid #175ccc; outline-offset: 2px; }
+button:disabled { opacity: .48; cursor: default; }
+.clips button, .pause { min-height: 44px; padding: 8px 6px; border-radius: 11px; font-size: 13px; font-weight: 600; background: #f1f4f9; }
+.clips button[data-clip="Ride Seated"] { grid-column: 1 / -1; grid-row: 3; }
+.clips button[data-clip="Run"] { grid-column: 1 / -1; }
+.clips button[aria-pressed="true"] { color: #fff; background: #175cc6; }
+.pause { display: block; width: 100%; margin-top: 10px; background: #fff; border-color: #dbe3ef; color: #244470; }
+.pause span:first-child { margin-right: 3px; }
+@media (max-width: 680px) and (orientation: portrait) {
+  main { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .top { margin-bottom: 8px; }
+  .workspace { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .stage { height: 49vh; height: 49svh; min-height: 235px; border-radius: 18px; }
+  .panel { padding: 10px; border-radius: 16px; }
+  .panel-head { margin-bottom: 8px; }
+  .clips { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .clips button[data-clip="Run"], .clips button[data-clip="Ride Seated"] { grid-column: auto; grid-row: auto; }
+  .pause { margin-top: 7px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  main { padding-block: max(7px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom)); }
+  .top { min-height: 30px; margin-bottom: 6px; }
+  h1 { font-size: 21px; }
+  .workspace { grid-template-columns: minmax(0,1fr) minmax(178px, .36fr); gap: 9px; }
+  .stage { height: 81vh; height: 81svh; min-height: 200px; border-radius: 16px; }
+  .panel { padding: 9px; border-radius: 16px; }
+  .panel-head { margin-bottom: 6px; }
+}
+.clips button { word-break: keep-all; }
