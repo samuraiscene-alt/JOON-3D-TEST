@@ -71,18 +71,23 @@ function reflection(body){
  const mirror=new T.Mesh(g,mat);mirror.renderOrder=-1;
  return mirror
 }
-async function prepare(sex,retry=false){
- const url='../assets/'+sources[sex]+'.glb';
- if(retry&&'caches' in window)await caches.open('joon-gym-main-02.1').then(c=>c.delete(url)).catch(()=>{});
+async function readGLB(url,retry){
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-03.1').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
- // Also seed the first visit if the worker has not taken control yet.
- if('caches' in window&&!navigator.serviceWorker?.controller){
-  caches.open('joon-gym-main-02.1').then(cache=>cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))).catch(()=>{})
- }
- const gltf=await new GLTFLoader().parseAsync(data,new URL('../assets/',location.href).href);
+ // A first visit or a worker upgrade can take control midway through a download.
+ if('caches' in window)await caches.open('joon-gym-main-03.1').then(async cache=>{
+  if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
+ }).catch(()=>{});
+ return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
+}
+async function prepare(sex,retry=false){
+ const [gltf,motion]=await Promise.all([
+  readGLB('../assets/'+sources[sex]+'.glb',retry),
+  readGLB('./moves-'+sex+'-03.1.glb',retry)
+ ]);
  const root=gltf.scene,all=[],bones={},index=new Map(),outer=[];
  const height=sex==='Male'?1.82:1.68;
  root.traverse(o=>{
@@ -100,10 +105,20 @@ async function prepare(sex,retry=false){
  });
  root.updateMatrixWorld(true);
  const grip=['Hand_L','Hand_R'].map((k,i)=>{
-  const h=bones[k],p=h.getWorldPosition(vec());p.x+=(i?-1:1)*height*.058;p.y-=height*.019;
+  const h=bones[k],p=h.getWorldPosition(vec());
+  p.x+=(i?-1:1)*height*.052;
+  p.y-=height*(sex==='Male'?.026:.021);
+  p.z+=height*(sex==='Male'?-.002:.008);
   return h.matrixWorld.clone().invert().multiply(new T.Matrix4().makeTranslation(p)).multiply(new T.Matrix4().makeRotationX(Math.PI/2))
  });
- const body={sex,root,all,outer,bones,grip,index,height,paint:makeHeat(all),clips:new Map(gltf.animations.map(c=>[c.name,c])),mixer:new T.AnimationMixer(root)};
+ const clips=new Map(gltf.animations.map(c=>[c.name,c]));
+ const replacements=new Map(motion.animations.map(c=>[c.name,c]));
+ for(const key of ['Shoulder_Press','Lateral_Raise','Bent_Over_Raise','Squat']){
+  const clip=replacements.get(key);
+  if(!clip?.duration||!clip.tracks.length||clip.tracks.some(t=>!bones[t.name.split('.')[0]]))throw Error('Invalid motion '+key);
+  clips.set(key,clip)
+ }
+ const body={sex,root,all,outer,bones,grip,index,height,paint:makeHeat(all),clips,mixer:new T.AnimationMixer(root)};
  setClip(body,'Standing');
  body.mirror=reflection(body);
  return body
@@ -123,10 +138,10 @@ function size(){
  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
  if(current)compose(!orbit);else updateFrame()
 }
-function aim(target,dist,yaw,snap=false){
+function aim(target,dist,yaw,snap=false,elevation=.058){
  const delta=Math.atan2(Math.sin(yaw-pose.yaw),Math.cos(yaw-pose.yaw));
- if(snap||reduce.matches){pose={target,dist,yaw};orbit=null}
- else orbit={from:pose,target,dist,delta,start:performance.now()};
+ if(snap||reduce.matches){pose={target,dist,yaw,elevation};orbit=null}
+ else orbit={from:pose,target,dist,delta,elevation,start:performance.now()};
  updateFrame()
 }
 function compose(snap=false){
@@ -137,9 +152,10 @@ function compose(snap=false){
  const center=vec(0,h*.481,0);
  if(clip){
   const up=clip==='Shoulder_Press',wide=clip.includes('Raise');
-  center.y=h*(up?.58:clip==='Bent_Over_Raise'?.42:.49);
-  const dist=h*Math.max(up?1.29:1.12,(wide?1.11:up?.77:.64)/cam.aspect)/(2*fov);
-  return aim(center,dist,clip==='Bent_Over_Raise'?Math.PI+.53:clip==='Squat'?.86:0,snap)
+  center.y=h*(up?.60:clip==='Bent_Over_Raise'?.42:.49);
+  const dist=h*Math.max(up?1.34:1.12,(wide?1.11:up?.77:.64)/cam.aspect)/(2*fov);
+  if(clip==='Bent_Over_Raise')return aim(center,dist,Math.PI+.09,snap,.41);
+  return aim(center,dist,clip==='Squat'?.86:0,snap)
  }
  if(!focus)return aim(center,homeDistance,orientation,snap);
  const box=new T.Box3(),s=side===1?'_L':'_R';
@@ -180,11 +196,11 @@ function render(now){
  if(!current||document.hidden)return;
  if(orbit){
   const t=T.MathUtils.clamp((now-orbit.start)/600,0,1),u=t*t*(3-2*t),a=orbit.from;
-  pose={target:vec().lerpVectors(a.target,orbit.target,u),yaw:a.yaw+orbit.delta*u,dist:T.MathUtils.lerp(a.dist,orbit.dist,u)};
+  pose={target:vec().lerpVectors(a.target,orbit.target,u),yaw:a.yaw+orbit.delta*u,dist:T.MathUtils.lerp(a.dist,orbit.dist,u),elevation:T.MathUtils.lerp(a.elevation??.058,orbit.elevation,u)};
   if(t===1)orbit=null
  }
  const {yaw,dist,target}=pose;
- cam.position.set(Math.sin(yaw),.058,Math.cos(yaw)).normalize().multiplyScalar(dist).add(target);
+ cam.position.set(Math.sin(yaw),pose.elevation??.058,Math.cos(yaw)).normalize().multiplyScalar(dist).add(target);
  cam.lookAt(target);cam.updateMatrixWorld();
  $('front').setAttribute('aria-pressed',Math.cos(yaw)>=0);$('back').setAttribute('aria-pressed',Math.cos(yaw)<0);
  if(moving){current.mixer.update(Math.min(.15,(now-previous)/1000));current.root.updateMatrixWorld(true)}
@@ -197,7 +213,7 @@ function show(){
  const {regions=[],assist=[],clip}=viewState;
  const map=new Map();
  for(const [list,n] of [[assist,2],[regions,1]])for(const key of list)for(const side of ['_L','_R'])map.set(key+side,n);
- const xray=current.all.some(o=>o.userData.layer==='deep'&&map.get(o.name)===1);
+ const xray=!clip&&current.all.some(o=>o.userData.layer==='deep'&&map.get(o.name)===1);
  current.paint(map);
  current.all.forEach(o=>{
   const inside=o.userData.layer==='deep',m=o.material,mode=map.get(o.name);

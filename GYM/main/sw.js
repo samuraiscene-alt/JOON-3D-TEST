@@ -1,6 +1,6 @@
-const VERSION='02.1',KEY='joon-gym-main-'+VERSION;
+const VERSION='03.1',KEY='joon-gym-main-'+VERSION;
 const items=['./','./home.css?v='+VERSION,'./app.js?v='+VERSION,'./body.js?v='+VERSION,'./catalog.js?v='+VERSION,'./manifest.webmanifest','../icon.svg','../heat.js','../vendor/three.module.min.js','../vendor/loaders/GLTFLoader.js','../vendor/controls/OrbitControls.js','../vendor/utils/BufferGeometryUtils.js'];
-const assets=['../assets/GYM_001_Male_TPose.glb','../assets/GYM_002_Female_TPose.glb'];
+const assets=['../assets/GYM_001_Male_TPose.glb','../assets/GYM_002_Female_TPose.glb','./moves-Male-'+VERSION+'.glb','./moves-Female-'+VERSION+'.glb'];
 const path=p=>new URL(p,self.location.href).href;
 const allowed=new Set([...items,...assets].map(path));
 self.addEventListener('install',event=>event.waitUntil((async()=>{
