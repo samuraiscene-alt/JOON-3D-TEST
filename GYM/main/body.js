@@ -1,4 +1,6 @@
 import * as T from 'three';
+import {apparatus,framing,hasArrows,usesBells} from './equipment.js?v=04.1';
+import {exercises} from './catalog.js?v=04.1';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from '../heat.js';
 
@@ -14,6 +16,7 @@ const pointer=new Map(),pick=new T.Raycaster();
 
 const lineNodes=$('paths').querySelectorAll(':scope > path');
 const floor=new T.Group(),weights=[];
+const equipment=apparatus(scene);
 scene.add(floor);
 function light(x,y,z,col,intensity){
  const l=new T.DirectionalLight(col,intensity);l.position.set(x,y,z);scene.add(l)
@@ -72,13 +75,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-03.1').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-04.1').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-03.1').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-04.1').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -86,7 +89,7 @@ async function readGLB(url,retry){
 async function prepare(sex,retry=false){
  const [gltf,motion]=await Promise.all([
   readGLB('../assets/'+sources[sex]+'.glb',retry),
-  readGLB('./moves-'+sex+'-03.1.glb',retry)
+  readGLB('./moves-'+sex+'-04.1.glb',retry)
  ]);
  const root=gltf.scene,all=[],bones={},index=new Map(),outer=[];
  const height=sex==='Male'?1.82:1.68;
@@ -113,7 +116,7 @@ async function prepare(sex,retry=false){
  });
  const clips=new Map(gltf.animations.map(c=>[c.name,c]));
  const replacements=new Map(motion.animations.map(c=>[c.name,c]));
- for(const key of ['Shoulder_Press','Lateral_Raise','Bent_Over_Raise','Squat']){
+ for(const {clip:key} of exercises.filter(e=>e.clip)){
   const clip=replacements.get(key);
   if(!clip?.duration||!clip.tracks.length||clip.tracks.some(t=>!bones[t.name.split('.')[0]]))throw Error('Invalid motion '+key);
   clips.set(key,clip)
@@ -151,6 +154,11 @@ function compose(snap=false){
  homeDistance=h*Math.max(1.095,.545/cam.aspect)/(2*fov);
  const center=vec(0,h*.481,0);
  if(clip){
+  if(framing[clip]){
+   const [y,z,angle,vertical,width,elevation]=framing[clip];
+   center.set(0,h*y/100,h*z/100);
+   return aim(center,h*Math.max(vertical,width/cam.aspect)/(200*fov),angle,snap,elevation)
+  }
   const up=clip==='Shoulder_Press',wide=clip.includes('Raise');
   center.y=h*(up?.60:clip==='Bent_Over_Raise'?.42:.49);
   const dist=h*Math.max(up?1.34:1.12,(wide?1.11:up?.77:.64)/cam.aspect)/(2*fov);
@@ -185,11 +193,13 @@ function updateMotion(){
  const up=(clip==='Squat'?-1:1)*(action.time/action.getClip().duration<.5?1:-1);
  for(const [i,k] of ['Hand_L','Hand_R'].entries()){
   const bell=weights[i];bones[k].matrixWorld.clone().multiply(grip[i]).decompose(bell.position,bell.quaternion,bell.scale);
+  if(!hasArrows(clip))continue;
   const p=clip==='Squat'?bones.Head.getWorldPosition(vec()):bell.position.clone(),sign=i?-1:1;
   p.x+=sign*(clip==='Squat'?.37:.105);p.project(cam);
   const x=(p.x+1)*stage.clientWidth/2,y=(1-p.y)*stage.clientHeight/2;
   lineNodes[i].setAttribute('d','M'+x+' '+(y+up*13)+' l'+(clip.includes('Raise')?sign*up*10:0)+' '+(-up*26))
  }
+ equipment.update(weights)
 }
 function render(now){
  request=0;
@@ -225,7 +235,9 @@ function show(){
  });
  setClip(current,clip||'Standing');
  current.mirror.visible=!clip&&!xray;
- weights.forEach(o=>o.visible=!!clip&&clip!=='Squat');$('paths').style.display=clip?'block':'none';
+ equipment.set(clip,current);
+ floor.visible=!['Crunch','Bird_Dog','Side_Plank','Push_Up'].includes(clip);
+ weights.forEach(o=>o.visible=usesBells(clip));$('paths').style.display=hasArrows(clip)?'block':'none';
  moving=!!clip&&!viewState.paused;
  previous=performance.now()
 }
