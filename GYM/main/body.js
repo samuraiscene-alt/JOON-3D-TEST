@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=04.5';
-import {makeSampler,makeArrows} from './trajectory.js?v=04.5';
-import {exercises} from './catalog.js?v=04.5';
+import {apparatus,framing,usesBells} from './equipment.js?v=05.1';
+import {makeSampler,makeArrows} from './trajectory.js?v=05.1';
+import {exercises} from './catalog.js?v=05.1';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from '../heat.js';
 
@@ -96,13 +96,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-04.5').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-05.1').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-04.5').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-05.1').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -282,22 +282,32 @@ function render(now){
  renderer.render(scene,cam);
  if(moving||orbit)updateFrame()
 }
-function show(){
+function paintMuscles(){
  const {regions=[],assist=[],clip}=viewState;
  const map=new Map();
  for(const [list,n] of [[assist,2],[regions,1]])for(const key of list)for(const side of ['_L','_R'])map.set(key+side,n);
- const xray=!clip&&current.all.some(o=>o.userData.layer==='deep'&&map.get(o.name)===1);
+ const deep=current.all.some(o=>o.userData.layer==='deep'&&map.has(o.name));
+ const xray=deep&&(!clip||viewState.showDeep===true);
+ if(clip)viewState.onDeep?.(deep,xray);
  current.paint(map);
  current.all.forEach(o=>{
   const inside=o.userData.layer==='deep',m=o.material,mode=map.get(o.name);
-  o.visible=!inside||(xray&&mode===1);
-  if(inside){m.color.set(0xf51531);m.emissive.set(0x690007)}
+  o.visible=!inside||(xray&&!!mode);
+  if(inside){m.color.set(mode===2?0xff8718:0xf51531);m.emissive.set(mode===2?0x782600:0x690007)}
   const transparent=!inside&&xray;
   if(m.transparent!==transparent){m.transparent=transparent;m.depthWrite=!transparent;m.needsUpdate=true}
   m.opacity=transparent?(mode?.46:.13):1
  });
- setClip(current,clip||'Standing');
  current.reflect=!clip&&!xray;
+}
+export function toggleDeep(){
+ if(!current||!viewState.clip)return;
+ viewState.showDeep=!viewState.showDeep;paintMuscles();updateFrame()
+}
+function show(){
+ const {clip}=viewState;
+ paintMuscles();
+ setClip(current,clip||'Standing');
  equipment.set(clip,current);
  weights.forEach(o=>o.visible=usesBells(clip));arrows([],0,current.height);
  moving=!!clip&&!viewState.paused;

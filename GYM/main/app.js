@@ -1,5 +1,5 @@
-import {areas,regionArea,exercises,byId,tools,forRegions,forTool} from './catalog.js?v=04.5';
-import {init,display,toggleMotion} from './body.js?v=04.5';
+import {areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=05.1';
+import {init,display,toggleMotion,toggleDeep} from './body.js?v=05.1';
 const names={"Pectoralis_Upper":"대흉근·상부","Pectoralis_Middle":"대흉근·중부","Pectoralis_Lower":"대흉근·하부","Deltoid_Anterior":"삼각근·전면","Deltoid_Lateral":"삼각근·측면","Deltoid_Posterior":"삼각근·후면","Latissimus_Dorsi":"광배근","Trapezius_Upper":"승모근·상부","Trapezius_Middle":"승모근·중부","Trapezius_Lower":"승모근·하부","Rhomboids":"능형근","Biceps_Long":"상완이두근·장두","Biceps_Short":"상완이두근·단두","Triceps_Long":"상완삼두근·장두","Triceps_Lateral":"상완삼두근·외측두","Triceps_Medial":"상완삼두근·내측두","Brachialis":"상완근","Forearm_Flexors":"전완·굴곡근","Forearm_Extensors":"전완·신전근","Brachioradialis":"상완요골근","Serratus_Anterior":"전거근","Rectus_Upper":"복직근·상부","Rectus_Lower":"복직근·하부","External_Oblique":"외복사근","Internal_Oblique":"내복사근","Transversus_Abdominis":"복횡근","Erector_Spinae":"척추기립근","Multifidus":"다열근","Quadratus_Lumborum":"요방형근","Gluteus_Maximus":"대둔근","Gluteus_Medius":"중둔근","Gluteus_Minimus":"소둔근","Rectus_Femoris":"대퇴직근","Vastus_Lateralis":"외측광근","Vastus_Medialis":"내측광근","Vastus_Intermedius":"중간광근","Biceps_Femoris":"대퇴이두근","Semitendinosus":"반건양근","Semimembranosus":"반막양근","Adductors":"내전근군","Hip_Flexors":"고관절굴곡근군","Gastrocnemius":"비복근","Soleus":"가자미근","Tibialis_Anterior":"전경골근"};
 const $=id=>document.getElementById(id),gym=$('gym'),content=$('content');
 const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
@@ -28,9 +28,12 @@ function search(placeholder){
  const input=node('input','');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);
  const out=node('div','');content.append(input,out);
  input.oninput=()=>{
-  const q=input.value.toLowerCase().replaceAll(' ','');let found=false;
+  const normalize=s=>s.toLowerCase().replace(/[\s·-]+/g,'');
+  const q=normalize(input.value);let found=false;
   for(const line of out.querySelectorAll('.line')){
-   line.hidden=!line.textContent.toLowerCase().replaceAll(' ','').includes(q);
+   const ex=byId.get(line.dataset.id);
+   const extra=ex?ex.englishName+' '+ex.equipment:muscleLabels[line.dataset.muscle]||'';
+   line.hidden=!normalize(line.textContent+' '+extra).includes(q);
    if(!line.hidden)found=true
   }
   for(const group of out.querySelectorAll('section'))group.hidden=!group.querySelector('.line:not([hidden])');
@@ -61,22 +64,85 @@ function selectPart(s){
  list(forRegions(regions));
  return {focus:true,side:s.side,fromBody:s.body,regions,selected:s.key}
 }
+const clipNotes={
+ 'db-press':'서서 두 덤벨을 위로 밀어 올리는 동작입니다.',
+ 'leg-curl':'앉은 자세에서 두 발이 아래로 내려가며 뒤로 이동합니다.',
+ 'face-pull':'두 손이 얼굴 양옆으로 벌어집니다. 어깨의 바깥돌림 각도는 확인되지 않았습니다.',
+ 'knee-raise':'선 자세에서 왼쪽과 오른쪽 무릎을 번갈아 들어 올립니다.',
+ 'side-plank':'골반을 들어 올린 뒤의 유지 자세만 보여 줍니다.',
+ 'bird-dog':'한쪽 팔과 반대쪽 다리를 뻗고 돌아온 뒤 좌우를 바꿉니다.',
+ pushdown:'이 시연에서는 로프를 사용합니다.',
+ bench:'시연에는 랙과 안전바가 생략돼 있습니다.'
+};
+function guideDetails(ex){
+ function section(title){
+  const el=node('details','','guide');
+  el.append(node('summary',title));content.append(el);return el
+ }
+ function paragraph(host,title,text){
+  host.append(node('h3',title),node('p',text))
+ }
+ function items(host,title,lines,tag='ul'){
+  const list=node(tag,'');
+  for(const line of lines)list.append(node('li',line));
+  host.append(node('h3',title),list)
+ }
+ const steps=section('운동 방법과 호흡');
+ const kit=ex.id==='leg-curl'?'시티드 레그 컬 머신':ex.equipment.replaceAll('; ', ' · ');
+ paragraph(steps,'준비물',kit);
+ paragraph(steps,'시작 자세',ex.startPosition);
+ items(steps,'동작 순서',ex.steps,'ol');
+ paragraph(steps,'호흡',ex.breathing);
+ paragraph(steps,ex.trajectory.mode==='hold'?'자세 유지':'이동 방향과 궤적',ex.trajectory.description.replaceAll('; ', '. '));
+ if(clipNotes[ex.id])paragraph(steps,'3D 시연',clipNotes[ex.id]);
+ const posture=section('자세와 주의사항');
+ items(posture,'올바른 자세',ex.correctForm);
+ items(posture,'흔한 실수',ex.commonMistakes);
+ items(posture,'주의사항',ex.precautions);
+ posture.append(node('p',interpretation.safety,'note'));
+ const info=section('근육 분류와 참고 문헌');
+ if(ex.stabilizers.length)paragraph(info,'안정근',ex.stabilizers.map(k=>muscleLabels[k]).join(', '));
+ if(ex.unmappedMuscles.length)paragraph(info,'모델에 표시되지 않는 근육',ex.unmappedMuscles.join(', '));
+ if([...ex.primary,...ex.secondary,...ex.stabilizers].some(k=>/^Pectoralis_|^Rectus_(Upper|Lower)$/.test(k)))
+  info.append(node('p','대흉근의 상·중·하부와 복직근의 상·하부는 각 근육 안의 강조 영역을 뜻합니다.','note'));
+ const status=ex.evidenceStatus==='conditional_or_indirect'?'조건부 또는 간접 근거':'운동 교육 자료와 해부학 자료 종합';
+ paragraph(info,'검토 상태',status);
+ const limits={'db-press':'그립의 세부 각도는 확인되지 않았습니다.','leg-curl':'시연은 앉은형 기준입니다.','pushdown':'시연은 로프 기준입니다.'};
+ info.append(node('p',limits[ex.id]||ex.uncertainty,'note'),node('p',interpretation.evidence,'note'));
+ info.append(node('h3','참고 문헌'));
+ for(const id of ex.sourceIds){
+  const ref=sources[id],a=node('a',ref.title);
+  a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';a.lang='en';info.append(a)
+ }
+}
 function detail(id,selection){
  const ex=byId.get(id);$('title').textContent=ex.name;
- content.append(node('p',tools[ex.tool],'caption'),node('p',ex.guide));
+ const heading=node('div','','guideHead');
+ heading.append(node('span',ex.englishName));
+ const paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(ex.clip){
+  const control=node('button',paused?'동작 재생':'일시 정지','action');
+  control.onclick=()=>{control.textContent=toggleMotion()?'일시 정지':'동작 재생'};heading.append(control)
+ }
+ const mode=ex.trajectory.mode;
+ const tag=mode==='hold'?'자세 유지':mode==='alternating'?'좌우 교대':ex.id==='leg-curl'?'앉은 자세':ex.id==='db-press'?'선 자세':'';
+ content.append(heading,node('p',[tools[ex.tool],tag].filter(Boolean).join(' · '),'caption'),node('p',ex.guide,'intro'));
  for(const [text,keys,cls] of [['주동근',ex.primary,''],['보조근',ex.secondary,'assist']]){
   if(!keys.length)continue;
   const p=node('p',text+'　'+keys.map(k=>names[k]).join(', '));
   p.prepend(node('i','','swatch '+cls));content.append(p)
  }
- const paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(ex.clip){
-  const control=node('button',paused?'동작 재생':'일시 정지','action');
-  control.onclick=()=>{control.textContent=toggleMotion()?'일시 정지':'동작 재생'};content.append(control)
- }
+ const deep=node('button','심부 근육 보기','deepView');
+ deep.hidden=true;deep.onclick=toggleDeep;content.append(deep);
+ const onDeep=(available,active)=>{
+  deep.hidden=!available;
+  deep.textContent=active?'표면으로 돌아가기':'심부 근육 보기';
+  deep.setAttribute('aria-pressed',String(active))
+ };
+ guideDetails(ex);
  const selected=ex.primary.includes(selection?.key)?selection.key:
   selection?.group?ex.primary.find(key=>groupFor(selection.key).includes(key)):undefined;
- return {regions:ex.primary,assist:ex.secondary,clip:ex.clip,paused,selected,side:selected?selection.side:undefined}
+ return {regions:ex.primary,assist:ex.secondary,clip:ex.clip,paused,selected,side:selected?selection.side:undefined,onDeep}
 }
 function render(s){
  page=s;
@@ -106,7 +172,10 @@ function render(s){
    $('title').textContent='세부 근육';const out=search('근육명 검색');
    for(const [label,keys] of Object.values(areas)){
     const section=node('section','');section.append(node('p',label,'caption'));out.append(section);
-    for(const key of keys)row(section,names[key],forRegions([key]).length+'개',{type:'part',key,side:1})
+    for(const key of keys){
+     row(section,names[key],forRegions([key]).length+'개',{type:'part',key,side:1});
+     section.lastElementChild.dataset.muscle=key
+    }
    }
    break
   }
