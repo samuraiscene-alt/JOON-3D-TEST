@@ -22,7 +22,7 @@ export function apparatus(scene){
  const material=(color,metalness=.35,roughness=.37)=>new T.MeshStandardMaterial({color,metalness,roughness});
  const pad=material(0x283739,.12,.58),steel=material(0x93a5a6,.68),frame=material(0x405457,.56),edge=material(0x04d793,.26),rubber=material(0x141c20,.13),wire=material(0xb6d1cf,.38);
  const unit=new T.CylinderGeometry(1,1,1,24),cube=new T.BoxGeometry();
- let movers=[],body,scale;
+ let movers=[],body,scale,hasMat=false;
  function item(geometry,mat){
   const mesh=new T.Mesh(geometry,mat);rig.add(mesh);return mesh
  }
@@ -45,10 +45,11 @@ export function apparatus(scene){
   if(back){box(0,y+14,-8.4,18,29,3,pad);rod(V(0,2,-10.6),V(0,y+25,-10.6),1.5,frame)}
  };
  function set(clip,b){
-  rig.clear();movers=[];body=b;scale=b.height/100;rig.scale.setScalar(scale);
+  rig.clear();rig.visible=true;movers=[];body=b;scale=b.height/100;rig.scale.setScalar(scale);
+  hasMat=['Crunch','Push_Up','Bird_Dog','Side_Plank'].includes(clip);
   if(!clip||legacy.has(clip))return;
   const hip=node('Pelvis').y;
-  if(['Crunch','Push_Up','Bird_Dog','Side_Plank'].includes(clip)){
+  if(hasMat){
    const side=clip==='Side_Plank';
    box(0,-.53,0,side?112:44,.9,side?41:115,pad);
    for(const s of [-1,1])box(side?0:21*s,-.06,side?19*s:0,side?110:.22,.12,side?.22:113,edge)
@@ -125,5 +126,5 @@ export function apparatus(scene){
   const [l,r]=bells.map(o=>o.position.clone().multiplyScalar(1/scale));
   const mid=l.clone().lerp(r,.5);for(const fn of movers)fn(l,r,mid)
  }
- return {set,update}
+ return {set,update,get hasMat(){return hasMat},viewFrom(above){rig.visible=!hasMat||above}}
 }

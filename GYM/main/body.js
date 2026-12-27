@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=04.3';
-import {makeSampler,makeArrows} from './trajectory.js?v=04.3';
-import {exercises} from './catalog.js?v=04.3';
+import {apparatus,framing,usesBells} from './equipment.js?v=04.4';
+import {makeSampler,makeArrows} from './trajectory.js?v=04.4';
+import {exercises} from './catalog.js?v=04.4';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from '../heat.js';
 
@@ -12,11 +12,14 @@ const sources={Male:'GYM_001_Male_TPose',Female:'GYM_002_Female_TPose'};
 const models=new Map();
 const stage=$('space'),scene=new T.Scene(),cam=new T.PerspectiveCamera(28,.75,.02,45);
 let renderer,canvas,current,loading,token=0,moving=false,request=0,previous=0,orbit=null;
-let pose={target:vec(0,.9,0),dist:4,yaw:0},homeDistance=4,orientation=0,viewState={};
+const pitchLimit=T.MathUtils.degToRad(85),defaultPitch=Math.atan(.058);
+let pose={target:vec(0,.9,0),dist:4,yaw:0,pitch:defaultPitch},homeDistance=4,orientation=0,viewState={};
+let fitTarget=pose.target.clone(),centering=null,manualOrbit=false;
 const pointer=new Map(),pick=new T.Raycaster();
 let lens={zoom:1,x:0,y:0};
 function resetLens(){
  pointer.clear();gesture=null;
+ centering=null;manualOrbit=false;
  lens={zoom:1,x:0,y:0};
  cam.clearViewOffset()
 }
@@ -31,6 +34,9 @@ function applyLens(){
 
 const arrows=makeArrows(scene);
 const floor=new T.Group(),weights=[];
+const underLight=new T.DirectionalLight(0xf2fff9,0);
+underLight.position.set(-1.1,-4,1.4);
+scene.add(underLight);
 const equipment=apparatus(scene);
 scene.add(floor);
 function light(x,y,z,col,intensity){
@@ -41,7 +47,7 @@ function studio(){
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.78;
  canvas=renderer.domElement;stage.replaceChildren(canvas);
- canvas.setAttribute('aria-label','3D 인체 · 드래그로 회전하고 근육을 선택하세요');
+ canvas.setAttribute('aria-label','3D 인체 · 한 손가락으로 상하좌우 회전, 두 손가락으로 확대와 이동, 탭으로 근육 선택');
  light(-2.4,4,3.8,0xfffaf6,1.53);light(3.3,1.6,2.6,0xe1eeff,.37);
  light(0,4,-2,0xf3fffb,1.28);
  light(-3,1,-3.4,0x10ff91,3.12);light(3.4,.2,-3.5,0x49f5af,1.36);
@@ -90,13 +96,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-04.3').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-04.4').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-04.3').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-04.4').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -155,13 +161,16 @@ function updateFrame(){
 function size(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
- if(current&&(lens.zoom!==1||lens.x||lens.y)){applyLens();return}
+ if(current&&(manualOrbit||lens.zoom!==1||lens.x||lens.y)){applyLens();return}
  if(current)compose(!orbit);else updateFrame()
 }
 function aim(target,dist,yaw,snap=false,elevation=.058){
  const delta=Math.atan2(Math.sin(yaw-pose.yaw),Math.cos(yaw-pose.yaw));
- if(snap||reduce.matches){pose={target,dist,yaw,elevation};orbit=null}
- else orbit={from:pose,target,dist,delta,elevation,start:performance.now()};
+ const pitch=Math.atan(elevation);
+ fitTarget=(viewState.focus?vec(0,current.height*.481,0):target.clone());
+ centering=null;manualOrbit=false;
+ if(snap||reduce.matches){pose={target,dist,yaw,pitch};orbit=null}
+ else orbit={from:pose,target,dist,delta,pitch,start:performance.now()};
  updateFrame()
 }
 function compose(snap=false){
@@ -214,18 +223,56 @@ function updateMotion(){
  arrows(current.trajectory(viewState.clip),action.time,current.height)
 }
 function positionCamera(){
- const {yaw,dist,target}=pose;
- cam.position.set(Math.sin(yaw),pose.elevation??.058,Math.cos(yaw)).normalize().multiplyScalar(dist).add(target);
- cam.lookAt(target);cam.updateMatrixWorld()
+ const {yaw,dist,target,pitch}=pose;
+ // Keep the camera outside the body even when looking up from a tight close-up.
+ // The projected scale at the pivot stays constant.
+ const radius=Math.max(dist,current.height*1.3);
+ if(cam.zoom!==radius/dist){cam.zoom=radius/dist;cam.updateProjectionMatrix()}
+ cam.position.setFromSphericalCoords(radius,Math.PI/2-pitch,yaw).add(target);
+ cam.lookAt(target);cam.updateMatrixWorld();
+ const above=cam.position.y>.005;
+ underLight.intensity=1.48*T.MathUtils.smoothstep(-pitch,0,Math.PI/3);
+ current.mirror.visible=above&&current.reflect;
+ floor.visible=above&&!equipment.hasMat;
+ equipment.viewFrom(above)
+}
+function beginOrbit(){
+ if(centering||manualOrbit)return;
+ manualOrbit=true;
+ // Zoom may target either shoulder. Rotation always uses a single fixed
+ // midline point, never a projected surface point or a moving hand/foot.
+ const target=fitTarget.clone(),h=current.height;
+ if(closeUp()){
+  const selected=redFocus();
+  if(selected){
+   target.y=selected.point.y;
+   if(viewState.clip)target.z=selected.point.z
+  }else{
+   const span=2*pose.dist*Math.tan(cam.fov*Math.PI/360)/lens.zoom;
+   target.y=T.MathUtils.clamp(pose.target.y+lens.y*span,0,h)
+  }
+ }
+ target.x=0;
+ if(!viewState.clip)target.z=current.bones.Chest.getWorldPosition(vec()).z;
+ centering={from:pose.target.clone(),target,x:lens.x,y:lens.y,start:performance.now()}
+}
+function centerFrame(now){
+ const a=centering,t=reduce.matches?1:T.MathUtils.clamp((now-a.start)/180,0,1);
+ const u=t*t*(3-2*t);
+ pose.target.lerpVectors(a.from,a.target,u);
+ lens.x=a.x*(1-u);lens.y=a.y*(1-u);
+ if(t===1)centering=null;
+ applyLens()
 }
 function render(now){
  request=0;
  if(!current||document.hidden)return;
  if(orbit){
   const t=T.MathUtils.clamp((now-orbit.start)/600,0,1),u=t*t*(3-2*t),a=orbit.from;
-  pose={target:vec().lerpVectors(a.target,orbit.target,u),yaw:a.yaw+orbit.delta*u,dist:T.MathUtils.lerp(a.dist,orbit.dist,u),elevation:T.MathUtils.lerp(a.elevation??.058,orbit.elevation,u)};
+  pose={target:vec().lerpVectors(a.target,orbit.target,u),yaw:a.yaw+orbit.delta*u,dist:T.MathUtils.lerp(a.dist,orbit.dist,u),pitch:T.MathUtils.lerp(a.pitch,orbit.pitch,u)};
   if(t===1)orbit=null
  }
+ if(centering)centerFrame(now);
  positionCamera();
  const {yaw}=pose;
  $('front').setAttribute('aria-pressed',Math.cos(yaw)>=0);$('back').setAttribute('aria-pressed',Math.cos(yaw)<0);
@@ -250,9 +297,8 @@ function show(){
   m.opacity=transparent?(mode?.46:.13):1
  });
  setClip(current,clip||'Standing');
- current.mirror.visible=!clip&&!xray;
+ current.reflect=!clip&&!xray;
  equipment.set(clip,current);
- floor.visible=!['Crunch','Bird_Dog','Side_Plank','Push_Up'].includes(clip);
  weights.forEach(o=>o.visible=usesBells(clip));arrows([],0,current.height);
  moving=!!clip&&!viewState.paused;
  previous=performance.now()
@@ -319,6 +365,7 @@ function limitPan(){
  lens.y=T.MathUtils.clamp(lens.y,-max,max)
 }
 function beginZoom(mid){
+ centering=null;manualOrbit=false;
  return {mid,anchor:redFocus(),lens:{...lens},dist:pose.dist,target:pose.target.clone()}
 }
 function zoomFrom(start,factor,mid){
@@ -333,6 +380,9 @@ function zoomFrom(start,factor,mid){
  const y=start.anchor?a.y*(1-pull):mid.y;
  lens={zoom:z,x:x+(prev.x-a.x)*r,y:y+(prev.y-a.y)*r};
  pose.dist=start.dist;pose.target.copy(start.target);
+ if(prev.zoom>1&&z<prev.zoom&&(!viewState.focus||start.dist>=homeDistance*.999)){
+  pose.target.lerp(fitTarget,(prev.zoom-z)/(prev.zoom-1))
+ }
  if(viewState.focus&&raw<1&&start.dist<homeDistance){
   pose.dist=Math.min(homeDistance,start.dist/Math.max(.01,raw));
   const u=(pose.dist-start.dist)/(homeDistance-start.dist);
@@ -348,7 +398,7 @@ function bindPointers(){
   return {gap:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),mid:screenPoint((a.x+b.x)/2,(a.y+b.y)/2)}
  }
  function single(p,continued=false){
-  return {x:p.x,y:p.y,prev:p.x,drag:false,continued}
+  return {x:p.x,y:p.y,prev:p.x,prevY:p.y,drag:false,continued}
  }
  function twoFingers(){
   const {gap,mid}=pinch(),{start}=gesture;
@@ -375,19 +425,15 @@ function bindPointers(){
   if(pointer.size>1){twoFingers();return}
   if(!gesture.drag&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7){
    gesture.drag=true;
-   gesture.pivot=closeUp()?redFocus():null
+   beginOrbit()
   }
   if(!gesture.drag)return;
   const dx=(e.clientX-gesture.prev)/stage.clientWidth;
-  gesture.prev=e.clientX;
-  // One finger always orbits. Preserve the selected point through a change of angle.
+  const dy=(e.clientY-gesture.prevY)/stage.clientHeight;
+  gesture.prev=e.clientX;gesture.prevY=e.clientY;
   pose.yaw-=dx*Math.PI*2;
-  if(gesture.pivot){
-   positionCamera();
-   const p=gesture.pivot.point.clone().project(cam);
-   lens.x+=gesture.pivot.x-p.x/2;lens.y+=gesture.pivot.y+p.y/2;
-   limitPan();applyLens()
-  }else updateFrame()
+  pose.pitch=T.MathUtils.clamp(pose.pitch+dy*Math.PI,-pitchLimit,pitchLimit);
+  updateFrame()
  };
  function end(e){
   if(!pointer.delete(e.pointerId))return;
