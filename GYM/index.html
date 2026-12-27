@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b0b"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="./icon.svg"><link rel="manifest" href="./manifest.webmanifest"><title>GYM · 3D 인체 뷰어</title><link rel="stylesheet" href="./ui.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head>
+<body>
+<header><div class="brand"><img src="./icon.svg" alt="">GYM</div><span class="subtitle">3D 인체 뷰어</span>
+<div class="sex tabs"><button id="male" aria-pressed="true">남성</button><button id="female">여성</button></div>
+<div class="perf"><i></i><span id="fps">— FPS</span></div><button class="ico" id="info" aria-label="테스트 정보" data-i="info"></button></header>
+<main><section class="stage">
+<div id="viewport">
+<div class="topline"><div id="tag">MODEL 01</div><div class="views tabs"><button id="front" aria-pressed="true">정면</button><button id="back">후면</button></div></div>
+<div class="tools"><button class="ico" id="plus" aria-label="확대" data-i="plus"></button><button class="ico" id="minus" aria-label="축소" data-i="minus"></button><button class="ico" id="reset" aria-label="전신 보기" data-i="fit"></button></div>
+<div class="hint"><span data-i="orbit"></span> 드래그로 회전 · 터치로 선택</div><div id="guideMark"></div>
+<svg id="arrows" aria-hidden="true"><defs><marker id="arr" markerWidth="4" markerHeight="5" refX="3.5" refY="2.5" orient="auto"><path d="M0 0 4 2.5 0 5Z" fill="#50a6ff"/></marker></defs><path id="a0"/><path id="a1"/></svg>
+<div id="load">인체를 불러오는 중…</div>
+</div>
+<div class="player"><button id="play" aria-label="재생" data-i="play"></button><div class="scrub"><div class="trackname"><strong id="now">T포즈</strong><span id="timer">0.0 / 1.0 s</span></div><input id="seek" aria-label="동작 위치" type="range" min="0" max="1000" value="0"></div><button id="speed">1×</button></div>
+</section>
+<aside>
+<div class="sectionhead"><h2>동작</h2><span class="num">01 — 07</span></div>
+<div class="pick"><span data-i="motion"></span><select id="motion" aria-label="동작 선택"><option value="T_Pose">T포즈</option><option value="Standing">기본 서기</option><option value="Breathing">호흡</option><option value="Shoulder_Press">덤벨 숄더프레스</option><option value="Lateral_Raise">덤벨 레터럴 레이즈</option><option value="Bent_Over_Raise">벤트오버 레터럴 레이즈</option><option value="Squat">스쿼트</option></select><span data-i="down"></span></div>
+<div class="row" id="feedback" hidden><span>자세 표시 예시</span><div class="tabs"><button id="off">끄기</button><button id="good">✓</button><button id="bad">✕</button></div></div>
+<hr>
+<div class="sectionhead"><h2>근육 선택 <b id="count">0</b></h2><button id="clear">초기화</button></div>
+<button class="browse" id="browse"><span data-i="list"></span>근육 목록<span class="right" data-i="next"></span></button>
+<div class="options">
+<button id="multi" class="switch"><span data-i="stack"></span>복수 선택<i></i></button>
+<button id="auto" class="switch" aria-pressed="true"><span data-i="zoom"></span>자동 확대<i></i></button>
+<button id="pulse" class="switch"><span data-i="pulse"></span>맥동 효과<i></i></button>
+</div>
+<hr>
+<div class="legend"><span><i></i>주동근</span><span><i></i>보조근</span><span><i></i>운동 방향</span></div>
+<div id="choices"></div>
+<div class="credit">GYM &nbsp; / &nbsp; JOON <span>BODY TEST &nbsp; 01</span></div>
+</aside></main>
+<dialog id="list"><div class="sectionhead"><h2>근육 목록</h2><button data-i="close" class="ico close" aria-label="닫기"></button></div>
+<input type="search" id="query" placeholder="근육명 또는 ID 검색" aria-label="근육 검색">
+<div class="tabs"><button id="surf" aria-pressed="true">표면 영역 · 64</button><button id="deep">심부 모형 · 24</button></div>
+<p id="note"></p><div id="library"></div><button class="done close">선택 완료</button></dialog>
+<dialog id="material"><div class="sectionhead"><h2 id="editName"></h2><button data-i="close" class="ico close" aria-label="닫기"></button></div>
+<p id="editId"></p><label class="row">색상<input type="color" id="color"></label><label class="row">발광 강도<input id="lit" type="range" min="0" max="100"></label><label class="row">불투명도<input id="alpha" type="range" min="0" max="100"></label>
+<button class="browse" id="restore">기본 강조색으로 복원</button><button class="done close">완료</button></dialog>
+<dialog id="about"><div class="sectionhead"><h2>테스트 정보</h2><button data-i="close" class="ico close" aria-label="닫기"></button></div><p id="stats"></p><p>표면은 운동 부위 선택용이며 심부 모형은 내부 위치를 단순화했습니다. 운동 색상과 자세 기호는 시각 효과를 확인하기 위한 예시입니다. 자세 판정 기능은 없습니다.</p><p>회전은 한 손가락으로, 확대와 이동은 두 손가락으로 조작하세요. 선택 목록에서 이름을 누르면 해당 부위가 확대됩니다.</p><button id="measure" class="done">10초간 성능 측정</button><p id="benchmark"></p></dialog>
+<script type="module" src="./viewer.js"></script></body></html>
