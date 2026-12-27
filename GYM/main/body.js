@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=04.2';
-import {makeSampler,makeArrows} from './trajectory.js?v=04.2';
-import {exercises} from './catalog.js?v=04.2';
+import {apparatus,framing,usesBells} from './equipment.js?v=04.3';
+import {makeSampler,makeArrows} from './trajectory.js?v=04.3';
+import {exercises} from './catalog.js?v=04.3';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from '../heat.js';
 
@@ -14,6 +14,20 @@ const stage=$('space'),scene=new T.Scene(),cam=new T.PerspectiveCamera(28,.75,.0
 let renderer,canvas,current,loading,token=0,moving=false,request=0,previous=0,orbit=null;
 let pose={target:vec(0,.9,0),dist:4,yaw:0},homeDistance=4,orientation=0,viewState={};
 const pointer=new Map(),pick=new T.Raycaster();
+let lens={zoom:1,x:0,y:0};
+function resetLens(){
+ pointer.clear();gesture=null;
+ lens={zoom:1,x:0,y:0};
+ cam.clearViewOffset()
+}
+function applyLens(){
+ const w=stage.clientWidth,h=stage.clientHeight;
+ if(!w||!h)return;
+ const {zoom,x,y}=lens;
+ if(zoom===1&&!x&&!y)cam.clearViewOffset();
+ else cam.setViewOffset(w*zoom,h*zoom,w*((zoom-1)/2-x),h*((zoom-1)/2-y),w,h);
+ updateFrame()
+}
 
 const arrows=makeArrows(scene);
 const floor=new T.Group(),weights=[];
@@ -76,13 +90,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-04.2').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-04.3').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-04.2').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-04.3').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -141,6 +155,7 @@ function updateFrame(){
 function size(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ if(current&&(lens.zoom!==1||lens.x||lens.y)){applyLens();return}
  if(current)compose(!orbit);else updateFrame()
 }
 function aim(target,dist,yaw,snap=false,elevation=.058){
@@ -198,6 +213,11 @@ function updateMotion(){
  equipment.update(weights);
  arrows(current.trajectory(viewState.clip),action.time,current.height)
 }
+function positionCamera(){
+ const {yaw,dist,target}=pose;
+ cam.position.set(Math.sin(yaw),pose.elevation??.058,Math.cos(yaw)).normalize().multiplyScalar(dist).add(target);
+ cam.lookAt(target);cam.updateMatrixWorld()
+}
 function render(now){
  request=0;
  if(!current||document.hidden)return;
@@ -206,9 +226,8 @@ function render(now){
   pose={target:vec().lerpVectors(a.target,orbit.target,u),yaw:a.yaw+orbit.delta*u,dist:T.MathUtils.lerp(a.dist,orbit.dist,u),elevation:T.MathUtils.lerp(a.elevation??.058,orbit.elevation,u)};
   if(t===1)orbit=null
  }
- const {yaw,dist,target}=pose;
- cam.position.set(Math.sin(yaw),pose.elevation??.058,Math.cos(yaw)).normalize().multiplyScalar(dist).add(target);
- cam.lookAt(target);cam.updateMatrixWorld();
+ positionCamera();
+ const {yaw}=pose;
  $('front').setAttribute('aria-pressed',Math.cos(yaw)>=0);$('back').setAttribute('aria-pressed',Math.cos(yaw)<0);
  if(moving){current.mixer.update(Math.min(.15,(now-previous)/1000));current.root.updateMatrixWorld(true)}
  if(viewState.clip)updateMotion();
@@ -255,6 +274,7 @@ async function load(sex,retry=false){
    scene.remove(current.root,current.mirror)
   }
   current=next;scene.add(current.root,current.mirror);
+  resetLens();
   floor.scale.setScalar(current.height/1.82);
   show();compose(true);
   loading=null;$('loading').hidden=true;
@@ -267,27 +287,112 @@ async function load(sex,retry=false){
  }finally{clearTimeout(spinner)}
 }
 let gesture,handler;
+// Screen fractions relative to the viewport center, positive down and right.
+function screenPoint(x,y){
+ const r=canvas.getBoundingClientRect();
+ return {x:(x-r.left)/r.width-.5,y:(y-r.top)/r.height-.5}
+}
+function redFocus(){
+ const {selected,regions=[],side}=viewState;
+ if(!regions.length)return null;
+ const bounds=new T.Box3();
+ function include(key,suffix){
+  const obj=current.index.get(key+suffix);
+  if(!obj?.visible)return;
+  obj.computeBoundingBox();
+  bounds.union(obj.boundingBox.clone().applyMatrix4(obj.matrixWorld))
+ }
+ if(selected&&regions.includes(selected))include(selected,side===-1?'_R':'_L');
+ if(bounds.isEmpty())for(const key of regions)for(const suffix of ['_L','_R'])include(key,suffix);
+ if(bounds.isEmpty())return null;
+ const point=bounds.getCenter(vec()),p=point.clone().project(cam);
+ return {x:p.x/2,y:-p.y/2,point}
+}
+function closeUp(){
+ return lens.zoom>1.001||(viewState.focus&&pose.dist<homeDistance*.999)
+}
+function limitPan(){
+ const auto=viewState.focus?Math.max(1,homeDistance/pose.dist):1;
+ const margin=viewState.regions?.length?Math.min(.32,(lens.zoom-1)*.6):0;
+ const max=(lens.zoom-1)/2+(auto-1)*lens.zoom+margin;
+ lens.x=T.MathUtils.clamp(lens.x,-max,max);
+ lens.y=T.MathUtils.clamp(lens.y,-max,max)
+}
+function beginZoom(mid){
+ return {mid,anchor:redFocus(),lens:{...lens},dist:pose.dist,target:pose.target.clone()}
+}
+function zoomFrom(start,factor,mid){
+ const prev=start.lens;
+ const raw=prev.zoom*factor;
+ const z=T.MathUtils.clamp(raw,1,8),r=z/prev.zoom;
+ const a=start.anchor||start.mid;
+ // Preserve the exact image under the gesture at every depth. For a selection,
+ // ease the tapped side into the center instead of following the finger midpoint.
+ const pull=start.anchor?T.MathUtils.smoothstep(r,1,1.55):0;
+ const x=start.anchor?a.x*(1-pull):mid.x;
+ const y=start.anchor?a.y*(1-pull):mid.y;
+ lens={zoom:z,x:x+(prev.x-a.x)*r,y:y+(prev.y-a.y)*r};
+ pose.dist=start.dist;pose.target.copy(start.target);
+ if(viewState.focus&&raw<1&&start.dist<homeDistance){
+  pose.dist=Math.min(homeDistance,start.dist/Math.max(.01,raw));
+  const u=(pose.dist-start.dist)/(homeDistance-start.dist);
+  pose.target.lerp(vec(0,current.height*.481,0),u);
+  lens.x*=1-u;lens.y*=1-u
+ }
+ if(z<1.001)lens.zoom=1;
+ limitPan();applyLens()
+}
 function bindPointers(){
- const gap=()=>{const [a,b]=pointer.values();return Math.hypot(a.x-b.x,a.y-b.y)};
- const zoom=scale=>{pose.dist=T.MathUtils.clamp(scale,.43,homeDistance*1.75);updateFrame()};
+ function pinch(){
+  const [a,b]=pointer.values();
+  return {gap:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),mid:screenPoint((a.x+b.x)/2,(a.y+b.y)/2)}
+ }
+ function single(p,continued=false){
+  return {x:p.x,y:p.y,prev:p.x,drag:false,continued}
+ }
+ function twoFingers(){
+  const {gap,mid}=pinch(),{start}=gesture;
+  const dx=mid.x-start.mid.x,dy=mid.y-start.mid.y;
+  const shift=Math.hypot(dx*stage.clientWidth,dy*stage.clientHeight);
+  // Moving both contacts together translates the view, even with a red focus.
+  // Ignore small fluctuations in finger spacing during a two-finger drag.
+  if(gesture.zoomed&&Math.abs(gap-gesture.gap)<=Math.max(5,shift*.48)){
+   pose.dist=start.dist;pose.target.copy(start.target);
+   lens={zoom:start.lens.zoom,x:start.lens.x+dx,y:start.lens.y+dy};
+   limitPan();applyLens()
+  }else zoomFrom(start,gap/gesture.gap,mid)
+ }
  canvas.onpointerdown=e=>{
-  if(!current||loading||e.button!==0)return;
+  if(!current||loading||e.button!==0||pointer.size>=2)return;
   canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{x:e.clientX,y:e.clientY});
   orbit=null;
-  if(pointer.size===1)gesture={x:e.clientX,y:e.clientY,prev:e.clientX,drag:false};
-  else{gesture.drag=true;gesture.distance=Math.max(1,gap());gesture.dist=pose.dist}
+  if(pointer.size===1)gesture=single(pointer.get(e.pointerId));
+  else{const {gap,mid}=pinch();gesture={drag:true,gap,zoomed:closeUp(),start:beginZoom(mid)}}
  };
  canvas.onpointermove=e=>{
   if(!pointer.has(e.pointerId))return;
   pointer.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pointer.size>1){zoom(gesture.dist*gesture.distance/Math.max(1,gap()));return}
-  if(Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7)gesture.drag=true;
-  if(gesture.drag){pose.yaw-=(e.clientX-gesture.prev)*Math.PI*2/stage.clientWidth;gesture.prev=e.clientX;updateFrame()}
+  if(pointer.size>1){twoFingers();return}
+  if(!gesture.drag&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7){
+   gesture.drag=true;
+   gesture.pivot=closeUp()?redFocus():null
+  }
+  if(!gesture.drag)return;
+  const dx=(e.clientX-gesture.prev)/stage.clientWidth;
+  gesture.prev=e.clientX;
+  // One finger always orbits. Preserve the selected point through a change of angle.
+  pose.yaw-=dx*Math.PI*2;
+  if(gesture.pivot){
+   positionCamera();
+   const p=gesture.pivot.point.clone().project(cam);
+   lens.x+=gesture.pivot.x-p.x/2;lens.y+=gesture.pivot.y+p.y/2;
+   limitPan();applyLens()
+  }else updateFrame()
  };
  function end(e){
   if(!pointer.delete(e.pointerId))return;
-  if(pointer.size){gesture.drag=true;gesture.prev=pointer.values().next().value.x;return}
-  if(e.type!=='pointerup'||gesture.drag||Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7||moving||loading)return;
+  if(pointer.size){gesture=single(pointer.values().next().value,true);return}
+  if(e.type!=='pointerup'||gesture.continued||gesture.drag||Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7||moving||loading)return;
   const r=canvas.getBoundingClientRect();
   pick.setFromCamera(new T.Vector2((e.clientX-r.x)/r.width*2-1,1-(e.clientY-r.y)/r.height*2),cam);
   for(const m of current.outer)if(!m.boundingSphere||viewState.clip){m.computeBoundingSphere();if(m.boundingBox)m.computeBoundingBox()}
@@ -313,16 +418,22 @@ function bindPointers(){
   if(selected.userData.region)handler(selected.userData.region,selected.name.endsWith('_L')?1:-1)
  }
  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=end;
- canvas.onwheel=e=>{e.preventDefault();orbit=null;zoom(pose.dist*Math.exp(e.deltaY*.001))};
+ canvas.onwheel=e=>{
+  e.preventDefault();if(!current||loading||pointer.size)return;
+  orbit=null;
+  const mid=screenPoint(e.clientX,e.clientY);
+  zoomFrom(beginZoom(mid),Math.exp(-e.deltaY*.0015),mid)
+ };
 }
 export function init(onPick){
  handler=onPick;
  for(const key in sources)$(key).onclick=()=>load(key);
- for(const [id,y] of [['front',0],['back',Math.PI]])$(id).onclick=()=>{orientation=y;if(current)compose()};
+ for(const [id,y] of [['front',0],['back',Math.PI]])$(id).onclick=()=>{orientation=y;resetLens();if(current)compose()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){previous=performance.now();updateFrame()}});
  load('Male')
 }
 export function display(state={}){
+ resetLens();
  if(!state.focus&&!state.clip&&(viewState.focus||viewState.clip))orientation=0;
  viewState=state;
  if(current){show();compose()}
