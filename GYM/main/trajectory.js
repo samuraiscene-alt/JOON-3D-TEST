@@ -92,7 +92,7 @@ export function segment(track,time,h){
  for(let k=0;k<=10;k++)path.push(sample(start+(end-head-start)*k/10));
  const tip=sample(end);
  if(tip.clone().sub(path[10]).dot(tangent)<=0)return null;
- return {path,tip,head,tangent}
+ return {path,tip,head,tangent,i}
 }
 // Each arrow is one reusable mesh in the same 3D scene as the rig and equipment.
 export function makeArrows(scene){
@@ -106,7 +106,7 @@ export function makeArrows(scene){
  function create(){
   const g=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(count*rings*3),3);
   g.setAttribute('position',pos.setUsage(T.DynamicDrawUsage));g.setIndex(indices);
-  const mesh=new T.Mesh(g,mat);mesh.frustumCulled=false;mesh.renderOrder=30;
+  const mesh=new T.Mesh(g,mat.clone());mesh.frustumCulled=false;mesh.renderOrder=30;
   scene.add(mesh);arrows.push(mesh);return mesh
  }
  function shape(mesh,{path,tip,head}){
@@ -125,11 +125,42 @@ export function makeArrows(scene){
   }
   pos.needsUpdate=true
  }
- return (tracks,time,h)=>{
+ // Geometry follows the original 3D track. Only visibility depends on the view.
+ // Compare the projected arrow with the moving joint before its display offset.
+ const fade=T.MathUtils.smoothstep;
+ function visibility(mesh,seg,track,cam,h){
+  const {points,offset}=track,{i,tip,path,head}=seg;
+  const screen=p=>p.project(cam).multiply(v(cam.aspect,1,0));
+  const actual=screen(points[i+1].clone().sub(offset)).sub(screen(points[i].clone().sub(offset)));
+  const end=screen(tip.clone()),dir=end.clone().sub(screen(path[10].clone()));
+  const depth=-tip.clone().applyMatrix4(cam.matrixWorldInverse).z;
+  const scale=cam.projectionMatrix.elements[5]/depth;
+  const size=head*scale;
+  const alignment=dir.clone().normalize().dot(actual.normalize());
+  mesh.userData={end,depth,size:Math.max(size,h*.026*scale)};
+  return fade(dir.length()/size,.28,.56)*fade(alignment,.38,.82)
+ }
+ return (tracks,time,h,cam)=>{
+  const active=[];
   for(let i=0;i<Math.max(tracks.length,arrows.length);i++){
    const mesh=arrows[i]||create(),seg=tracks[i]&&segment(tracks[i],time,h);
-   mesh.visible=!!seg;
-   if(seg)shape(mesh,seg)
+   mesh.visible=false;
+   if(!seg)continue;
+   mesh.material.opacity=.97*(cam?visibility(mesh,seg,tracks[i],cam,h):1);
+   if(mesh.material.opacity<=.01)continue;
+   if(cam)active.push(mesh);
+   mesh.visible=true;shape(mesh,seg)
+  }
+  // When two tips coincide, retain the nearer cue and fade the other one.
+  active.sort((a,b)=>Number(b.material.opacity>.6)-Number(a.material.opacity>.6)||a.userData.depth-b.userData.depth);
+  for(let i=1;i<active.length;i++){
+   const mesh=active[i],{end,size}=mesh.userData;
+   for(let j=0;j<i;j++){
+    const near=active[j],other=near.userData;
+    const gap=end.distanceTo(other.end)/Math.max(size,other.size);
+    if(near.visible)mesh.material.opacity*=fade(gap,1.26,1.95)
+   }
+   mesh.visible=mesh.material.opacity>.01
   }
  }
 }

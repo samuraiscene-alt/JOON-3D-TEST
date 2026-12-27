@@ -87,17 +87,29 @@ export function apparatus(scene){
    for(const s of [-1,1])live(1.08,rubber,(_,__,p)=>[p.clone().add(V(18*s,0,0)),p.clone().add(V(26*s,0,0))])
   }
   if(clip==='Cable_Row'){
-   box(0,9,47,26,18,2,frame,.57);
+   // The fixed soles of the row clip slope forward. Keep the plate face just
+   // outside both soles, in the same stature-relative coordinates as the seat.
+   const z=b.sex==='Female'?52.32:51.99;
+   box(0,9,z,26,21.6,2,frame,.99);
+   box(0,2.2,z-8,7,1.5,2,frame);
    box(0,1,26,8,2,45,rubber)
   }
   if(['Face_Pull','Pushdown','Cable_Row'].includes(clip)){
    const row=clip==='Cable_Row',down=clip==='Pushdown';
    const anchor=row?V(0,34,63):down?V(0,104,31):V(0,87,65);
-   const joint=p=>p.clone().lerp(anchor,row?.14:down?.28:.34);
-   live(.21,wire,(_,__,p)=>[joint(p),anchor]);
+   // The two ends share a fixed-length attachment. Only the cable pays out.
+   // Locate the junction on the bisecting plane of the two grip points.
+   const length=row?8.4:down?13.5:21.5;
+   const joint=V(),axis=V();
+   movers.push((a,b,p)=>{
+    axis.subVectors(a,b).normalize();
+    joint.subVectors(anchor,p).addScaledVector(axis,-joint.dot(axis)).normalize();
+    joint.multiplyScalar(Math.sqrt(Math.max(0,length**2-a.distanceToSquared(p)))).add(p)
+   });
+   live(.21,wire,()=>[joint,anchor]);
    for(const i of [0,1]){
-    live(row?.61:.63,row?steel:rubber,(a,b,p)=>[i?b:a,joint(p)]);
-    live(.93,frame,(a,b,p)=>{const h=i?b:a;return [h.clone().lerp(joint(p),-.1),h.clone().lerp(joint(p),.24)]})
+    live(row?.61:.63,row?steel:rubber,(a,b)=>[i?b:a,joint]);
+    live(.93,frame,(a,b)=>{const h=i?b:a;return [h.clone().lerp(joint,-.1),h.clone().lerp(joint,.24)]})
    }
   }
   if(clip==='Cable_Fly')for(const s of [-1,1]){

@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=04.4';
-import {makeSampler,makeArrows} from './trajectory.js?v=04.4';
-import {exercises} from './catalog.js?v=04.4';
+import {apparatus,framing,usesBells} from './equipment.js?v=04.5';
+import {makeSampler,makeArrows} from './trajectory.js?v=04.5';
+import {exercises} from './catalog.js?v=04.5';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from '../heat.js';
 
@@ -96,13 +96,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-04.4').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-04.5').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-04.4').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-04.5').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -220,7 +220,7 @@ function updateMotion(){
   const bell=weights[i];bones[k].matrixWorld.clone().multiply(grip[i]).decompose(bell.position,bell.quaternion,bell.scale);
  }
  equipment.update(weights);
- arrows(current.trajectory(viewState.clip),action.time,current.height)
+ arrows(current.trajectory(viewState.clip),action.time,current.height,cam)
 }
 function positionCamera(){
  const {yaw,dist,target,pitch}=pose;
