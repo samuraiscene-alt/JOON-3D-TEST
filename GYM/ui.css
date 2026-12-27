@@ -67,3 +67,12 @@ aside>*{grid-column:1/-1}aside .sectionhead:first-child,hr{display:none}.pick,.b
 h2{font-size:15px}.legend{font-size:11px}#choices{margin:0;font-size:12px;max-height:200px;overflow:auto}#feedback{grid-row:2}
 }
 @media(max-height:560px) and (min-width:601px){header{height:50px}main{height:calc(100dvh - 50px);min-height:290px}aside{width:280px;padding:14px}hr{margin:9px 0}.player{height:60px}.hint{display:none}.sex button{padding:6px}.tools button{height:30px}.topline{top:2%}}
+body.app-view{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.app-view header{flex:none}
+.app-view main,.app-view .stage{display:flex;height:auto;min-height:0;flex:1}
+.app-view :is(aside,.player,.perf,.hint,#info,#tag){display:none}
+.app-view .topline{justify-content:center}
+#selection{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);border:1px solid #ffffff30;border-radius:24px;padding:0 14px;height:44px;white-space:nowrap;background:#0d1516ed}
+#selection:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hot)}
+#selection svg{width:16px}
+@media(max-height:500px){.app-view .topline{justify-content:flex-end}#selection{left:12px;transform:none}}

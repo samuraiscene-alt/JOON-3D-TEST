@@ -51,15 +51,24 @@ for(const [id,d] of [['plus',.72],['minus',1.37]])$(id).onclick=()=>aim(orbit.ta
 function center(obj){
  obj.computeBoundingBox();return obj.localToWorld(obj.boundingBox.getCenter(V()))
 }
-function focus(id){
+function focus(id,paired=false){
  const o=muscles.find(o=>o.name===id);if(!o)return;
- const c=center(o),depth=c.z,side=c.x>0?1:-1;
+ const c=center(o),side=c.x>0?1:-1;
  let rear=/Trapezius|Latissimus|Rhomboids|Gluteus|Posterior|Erector|Multifidus|Gastrocnemius|Semitendinosus|Semimembranosus|Biceps_Femoris|Soleus|Triceps|Quadratus/.test(id);
  let lateral=/Lateral|Oblique|Serratus|Medius|Minimus|Brachioradialis|Brachialis/.test(id);
  let dir=V(side*(lateral?1.5:.27),.09,rear?-1:1).normalize();
  if($('motion').selectedIndex!==0)dir=cam.position.clone().sub(orbit.target).normalize();
  let scale=o.boundingBox.getSize(V()).length();
- aim(c,c.clone().addScaledVector(dir,Math.min(2.45,Math.max(.86,scale*3.2/Math.min(cam.aspect,1)))))
+ let distance=Math.min(2.45,Math.max(.86,scale*3.2/Math.min(cam.aspect,1)));
+ // Keep both pectorals in frame, with the tapped side closest to the camera.
+ if(paired&&id.startsWith('Pectoralis_')&&$('motion').selectedIndex===0){
+  const other=muscles.find(m=>m.name===opposite(id));
+  const oppositeCenter=center(other);
+  c.lerp(oppositeCenter,.29);
+  const span=Math.max(...[o,other].map(m=>Math.max(Math.abs(m.boundingBox.min.x-c.x),Math.abs(m.boundingBox.max.x-c.x))));
+  distance=Math.max(distance,span*1.12/(cam.aspect*Math.tan(cam.fov*Math.PI/360)));
+ }
+ aim(c,c.clone().addScaledVector(dir,distance))
 }
 function bell(){
  const g=new T.Group();
@@ -150,7 +159,7 @@ function switchClip(keep=false){
  $('feedback').hidden=!exercise();$('off').click();
  $('now').textContent=$('motion').selectedOptions[0].textContent;
  if(!keep){
-  overrides.clear();chosen.clear();presets[key]?.forEach((group,i)=>group.forEach(base=>['L','R'].forEach(s=>chosen.set(base+'_'+s,i+1))));
+  tapped=null;overrides.clear();chosen.clear();presets[key]?.forEach((group,i)=>group.forEach(base=>['L','R'].forEach(s=>chosen.set(base+'_'+s,i+1))));
  }
  sync();setupView(key==='Bent_Over_Raise',true)
 }
@@ -191,7 +200,9 @@ function sync(){
   if(o.pulse)o.pulse.value=0;
  }
  $('count').textContent=chosen.size;
- $('choices').innerHTML=chosen.size?'':'모델을 터치해 근육을 선택하세요.';
+ $('selection').hidden=!document.body.classList.contains('app-view')||!chosen.size;
+ if(!$('selection').hidden)$('regionName').textContent=meta.muscles.find(m=>chosen.has(m.id)).ko;
+ $('choices').innerHTML=chosen.size?'':'인체를 터치하면 양쪽이 함께 선택됩니다.';
  for(const [id,role] of chosen){
   const row=document.createElement('div');row.className='choice';row.innerHTML='<button aria-label="주동근과 보조근 전환" style="background:var(--'+(role===1?'hot':'warm')+')"></button><button>'+label(id)+'</button><button style="margin-left:auto;color:#a5bbb4" aria-label="재질 조정">조정</button><button style="margin-left:0" aria-label="선택 해제">'+icon('close')+'</button>';
   row.children[0].onclick=()=>{overrides.delete(id);chosen.set(id,3-role);sync()};
@@ -200,19 +211,39 @@ function sync(){
  }
  if($('list').open)document.querySelectorAll('[data-muscle]').forEach(b=>b.setAttribute('aria-pressed',chosen.has(b.dataset.muscle)))
 }
+const opposite=id=>id.slice(0,-1)+(id.endsWith('_L')?'R':'L');
+let tapped=null;
+function touchRegion(id){
+ const mate=opposite(id);
+ if(!meta.muscles.some(m=>m.id===mate))return select(id);
+ const pair=[id,mate];
+ const selected=pair.every(key=>chosen.get(key)===1&&!overrides.has(key));
+ const remove=selected&&(on('multi')||(chosen.size===2&&tapped===id));
+ if(!on('multi'))chosen.clear();
+ for(const key of pair){
+  overrides.delete(key);
+  if(remove)chosen.delete(key);else chosen.set(key,1)
+ }
+ tapped=remove?null:id;
+ sync();
+ if(!chosen.size)setupView(cam.position.z<0);
+ else if(!remove&&on('auto')){play(false);focus(id,true)}
+}
+// Explicit left/right buttons in the test library remain unilateral.
 function select(id){
+ tapped=null;
  if(chosen.has(id)&&chosen.size===1||chosen.has(id)&&on('multi'))chosen.delete(id);
  else{if(!on('multi'))chosen.clear();chosen.set(id,1)}
  sync();
  if(!chosen.size)setupView(cam.position.z<0);
  else if(chosen.has(id)&&on('auto')){play(false);focus(id)}
 }
-$('clear').onclick=()=>{chosen.clear();sync();setupView(cam.position.z<0)};
+$('selection').onclick=$('clear').onclick=()=>{tapped=null;chosen.clear();sync();setupView(cam.position.z<0)};
 for(const k of ['multi','auto','pulse'])$(k).onclick=()=>{press(k,!on(k));sync()};
 function library(){
  const query=$('query').value.toLowerCase().replace(/[ ·_]/g,'');
  $('library').replaceChildren();
- $('note').textContent=deepTab?'심부는 내부 위치를 나타내는 단순화 모형입니다.':'좌우는 모델 기준입니다. 복수 선택은 뷰어에서 켤 수 있습니다.';
+ $('note').textContent=deepTab?'심부는 내부 위치를 나타내는 단순화 모형입니다.':'인체 터치는 양쪽을, 아래 좌·우 버튼은 모델 기준 한쪽을 선택합니다.';
  press('surf',!deepTab);press('deep',deepTab);
  for(const o of meta.muscles){
  if(!o.id.endsWith('_L')||deepTab!==(o.layer==='deep')||!(o.ko+o.region).toLowerCase().replace(/[ ·_]/g,'').includes(query))continue;
@@ -236,7 +267,7 @@ canvas.addEventListener('pointerup',e=>{
  ray.setFromCamera(new T.Vector2(2*(e.clientX-r.x)/r.width-1,1-2*(e.clientY-r.y)/r.height),cam);
  const outer=muscles.filter(o=>o.userData.layer!=='deep');
  for(const o of outer){o.computeBoundingSphere();if(o.boundingBox)o.computeBoundingBox()}
- const hit=ray.intersectObjects(outer,false)[0];if(hit?.object.userData.muscleId)select(hit.object.name)
+ const hit=ray.intersectObjects(outer,false)[0];if(hit?.object.userData.muscleId)touchRegion(hit.object.name)
 });
 function arrows(){
  const ex=$('motion').selectedIndex;
