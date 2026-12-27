@@ -1,7 +1,7 @@
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=05.1';
-import {makeSampler,makeArrows} from './trajectory.js?v=05.1';
-import {exercises} from './catalog.js?v=05.1';
+import {apparatus,framing,usesBells} from './equipment.js?v=05.2';
+import {makeSampler,makeArrows} from './trajectory.js?v=05.2';
+import {exercises} from './catalog.js?v=05.2';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from '../heat.js';
 
@@ -12,7 +12,7 @@ const sources={Male:'GYM_001_Male_TPose',Female:'GYM_002_Female_TPose'};
 const models=new Map();
 const stage=$('space'),scene=new T.Scene(),cam=new T.PerspectiveCamera(28,.75,.02,45);
 let renderer,canvas,current,loading,token=0,moving=false,request=0,previous=0,orbit=null;
-const pitchLimit=T.MathUtils.degToRad(85),defaultPitch=Math.atan(.058);
+const pitchLimit=Math.PI/2,defaultPitch=Math.atan(.058);
 let pose={target:vec(0,.9,0),dist:4,yaw:0,pitch:defaultPitch},homeDistance=4,orientation=0,viewState={};
 let fitTarget=pose.target.clone(),centering=null,manualOrbit=false;
 const pointer=new Map(),pick=new T.Raycaster();
@@ -96,13 +96,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-05.1').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-05.2').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-05.1').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-05.2').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -228,8 +228,11 @@ function positionCamera(){
  // The projected scale at the pivot stays constant.
  const radius=Math.max(dist,current.height*1.3);
  if(cam.zoom!==radius/dist){cam.zoom=radius/dist;cam.updateProjectionMatrix()}
- cam.position.setFromSphericalCoords(radius,Math.PI/2-pitch,yaw).add(target);
- cam.lookAt(target);cam.updateMatrixWorld();
+ // Build the camera frame directly. At either pole the world up vector
+ // is parallel to the sight line, so lookAt cannot preserve yaw.
+ cam.rotation.set(-pitch,yaw,0,'YXZ');
+ cam.position.set(0,0,radius).applyQuaternion(cam.quaternion).add(target);
+ cam.updateMatrixWorld();
  const above=cam.position.y>.005;
  underLight.intensity=1.48*T.MathUtils.smoothstep(-pitch,0,Math.PI/3);
  current.mirror.visible=above&&current.reflect;
