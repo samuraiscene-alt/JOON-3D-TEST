@@ -3,7 +3,6 @@ const V=(...xyz)=>new T.Vector3(...xyz),Y=V(0,1,0);
 const dumbbells=new Set(['Shoulder_Press','Lateral_Raise','Bent_Over_Raise','Front_Raise','Shrug','Curl','Hammer_Curl','Wrist_Curl','Reverse_Wrist','Incline_Press']);
 const legacy=new Set(['Shoulder_Press','Lateral_Raise','Bent_Over_Raise','Squat']);
 export const usesBells=clip=>dumbbells.has(clip);
-export const hasArrows=clip=>legacy.has(clip);
 // Target height and depth, viewing angle, vertical and horizontal spans, camera slope.
 // Distances are relative to stature so both rigs fit in the same exercise view.
 export const framing={

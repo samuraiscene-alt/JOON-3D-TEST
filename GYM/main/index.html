@@ -10,7 +10,7 @@
 <link rel="icon" href="../icon.svg">
 <link rel="apple-touch-icon" href="../icon.svg">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="stylesheet" href="./home.css?v=04.1">
+<link rel="stylesheet" href="./home.css?v=04.2">
 <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
 </head>
 <body>
@@ -33,7 +33,6 @@
 </header>
 <main id="stage">
  <div id="space"></div>
- <svg id="paths" aria-hidden="true"><defs><marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0 5 2.5 0 5Z" fill="#489aff"/></marker></defs><path/><path/></svg>
  <div id="loading" role="status"><span></span></div>
  <div id="error" role="alert" hidden><p>인체를 불러오지 못했습니다.</p><button id="retry">다시 시도</button></div>
 </main>
@@ -60,6 +59,6 @@
 <div role="status" id="toast" hidden></div>
 </div>
 <script>window.addEventListener('error',e=>{if(e.target.tagName==='SCRIPT'){document.getElementById('loading').hidden=true;document.getElementById('error').hidden=false;document.getElementById('retry').onclick=()=>location.reload()}},true)</script>
-<script type="module" src="./app.js?v=04.1"></script>
+<script type="module" src="./app.js?v=04.2"></script>
 </body>
 </html>

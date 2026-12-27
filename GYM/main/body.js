@@ -1,6 +1,7 @@
 import * as T from 'three';
-import {apparatus,framing,hasArrows,usesBells} from './equipment.js?v=04.1';
-import {exercises} from './catalog.js?v=04.1';
+import {apparatus,framing,usesBells} from './equipment.js?v=04.2';
+import {makeSampler,makeArrows} from './trajectory.js?v=04.2';
+import {exercises} from './catalog.js?v=04.2';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from '../heat.js';
 
@@ -14,7 +15,7 @@ let renderer,canvas,current,loading,token=0,moving=false,request=0,previous=0,or
 let pose={target:vec(0,.9,0),dist:4,yaw:0},homeDistance=4,orientation=0,viewState={};
 const pointer=new Map(),pick=new T.Raycaster();
 
-const lineNodes=$('paths').querySelectorAll(':scope > path');
+const arrows=makeArrows(scene);
 const floor=new T.Group(),weights=[];
 const equipment=apparatus(scene);
 scene.add(floor);
@@ -75,13 +76,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-04.1').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-04.2').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-04.1').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-04.2').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -122,6 +123,7 @@ async function prepare(sex,retry=false){
   clips.set(key,clip)
  }
  const body={sex,root,all,outer,bones,grip,index,height,paint:makeHeat(all),clips,mixer:new T.AnimationMixer(root)};
+ body.trajectory=makeSampler(body);
  setClip(body,'Standing');
  body.mirror=reflection(body);
  return body
@@ -189,17 +191,12 @@ function compose(snap=false){
  aim(target,Math.min(homeDistance*.77,dist),yaw,snap)
 }
 function updateMotion(){
- const {bones,grip,action}=current,clip=viewState.clip;
- const up=(clip==='Squat'?-1:1)*(action.time/action.getClip().duration<.5?1:-1);
+ const {bones,grip,action}=current;
  for(const [i,k] of ['Hand_L','Hand_R'].entries()){
   const bell=weights[i];bones[k].matrixWorld.clone().multiply(grip[i]).decompose(bell.position,bell.quaternion,bell.scale);
-  if(!hasArrows(clip))continue;
-  const p=clip==='Squat'?bones.Head.getWorldPosition(vec()):bell.position.clone(),sign=i?-1:1;
-  p.x+=sign*(clip==='Squat'?.37:.105);p.project(cam);
-  const x=(p.x+1)*stage.clientWidth/2,y=(1-p.y)*stage.clientHeight/2;
-  lineNodes[i].setAttribute('d','M'+x+' '+(y+up*13)+' l'+(clip.includes('Raise')?sign*up*10:0)+' '+(-up*26))
  }
- equipment.update(weights)
+ equipment.update(weights);
+ arrows(current.trajectory(viewState.clip),action.time,current.height)
 }
 function render(now){
  request=0;
@@ -237,7 +234,7 @@ function show(){
  current.mirror.visible=!clip&&!xray;
  equipment.set(clip,current);
  floor.visible=!['Crunch','Bird_Dog','Side_Plank','Push_Up'].includes(clip);
- weights.forEach(o=>o.visible=usesBells(clip));$('paths').style.display=hasArrows(clip)?'block':'none';
+ weights.forEach(o=>o.visible=usesBells(clip));arrows([],0,current.height);
  moving=!!clip&&!viewState.paused;
  previous=performance.now()
 }
