@@ -1,1 +1,1 @@
-{"name":"GYM","short_name":"GYM","id":"./","display":"standalone","scope":"./","start_url":"./?v=10.0","theme_color":"#010606","background_color":"#010606","icons":[{"src":"../icon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"GYM","short_name":"GYM","id":"./","display":"standalone","scope":"./","start_url":"./?v=10.1","theme_color":"#010606","background_color":"#010606","icons":[{"src":"../icon.svg","sizes":"any","type":"image/svg+xml"}]}

@@ -1,8 +1,8 @@
-import {db,pref,save,notify,defaults,day} from './state.js?v=10.0';
-import {durationRow,modal,api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,title,select,field,labeled,t,announce} from './ui.js?v=10.0';
-import {byId,tools,areas,exercises,muscleLabels,interpretation,sources} from './catalog.js?v=10.0';
-import {model} from './body.js?v=10.0';
-import {archiveUI} from './archive.js?v=10.0';
+import {db,pref,save,notify,defaults,day} from './state.js?v=10.1';
+import {durationRow,modal,api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,title,select,field,labeled,t,announce} from './ui.js?v=10.1';
+import {byId,tools,areas,exercises,muscleLabels,interpretation,sources} from './catalog.js?v=10.1';
+import {model} from './body.js?v=10.1';
+import {archiveUI} from './archive.js?v=10.1';
 export const languages={ko:'한국어',en:'English',ja:'日本語','zh-CN':'简体中文','zh-TW':'繁體中文',es:'Español',fr:'Français',de:'Deutsch'};
 export function detect(value){
  const code=value.toLowerCase();
@@ -10,7 +10,7 @@ export function detect(value){
  return Object.keys(languages).find(k=>k===code.split('-')[0])||'en'
 }
 const originalTools={...tools},originalAreas=Object.fromEntries(Object.entries(areas).map(([id,[label]])=>[id,label]));
-const load=async code=>{const r=await fetch('./lang/'+code+'.json?v=10.0');if(!r.ok)throw Error('language');return r.json()};
+const load=async code=>{const r=await fetch('./lang/'+code+'.json?v=10.1');if(!r.ok)throw Error('language');return r.json()};
 function fill(base,local){
  if(Array.isArray(base))return Array.isArray(local)&&local.length&&local.every(s=>typeof s==='string'&&s.trim())?local:base;
  if(base&&typeof base==='object')return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,fill(v,local?.[k])]));
@@ -105,7 +105,7 @@ screens.settings=()=>{
  toggle('음성 안내','voice'),toggle('효과음','sound'),toggle('진동','vibrate'),toggle('경고 조명','warning'),toggle('동작 줄이기','reduce'),
  heading('3D'),options('3D','sex',[['Male','남성'],['Female','여성']],model),
  options('그래픽 품질','quality',[['auto','자동'],['low','절전'],['balanced','균형'],['high','고품질']]),toggle('조명','light'),toggle('그림자','shadows'),toggle('근육 발광','glow'),btn([text('데이터'),text('›')],dataMenu,'dataLink pair'));
- host.append(heading('앱 정보'),small('GYM 10.0 · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
+ host.append(heading('앱 정보'),small('GYM 10.1 · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
  const refs=h('details','guide',h('summary','','참고 문헌'));
  for(const ref of Object.values(sources)){const a=h('a','',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}
  host.append(refs);content.append(host)

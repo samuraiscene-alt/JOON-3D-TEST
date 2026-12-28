@@ -163,3 +163,49 @@ h1{white-space:normal;font-size:clamp(14px,4cqw,19px);text-align:center;line-hei
 .goalCheck b{display:grid;place-items:center;width:104px;height:104px;border:2px solid #40ffc2;border-radius:50%;background:#03382ded;color:#48ffc0;box-shadow:0 0 48px #06db9388;font:700 65px/1 system-ui}
 @media(prefers-reduced-motion:no-preference){body:not(.quiet) .goalCheck b{animation:goalCheck 2s ease both}}
 @keyframes goalCheck{0%{transform:scale(.72);opacity:0}16%{transform:scale(1.06);opacity:1}25%,88%{transform:scale(1);opacity:1}100%{opacity:0}}
+
+/* Exercise browser. The list moves over the full-height studio. */
+#gym.drawer{
+ --peek:clamp(56px,7.8cqh,66px);
+ grid-template-rows:clamp(50px,7cqh,70px) minmax(0,1fr) var(--peek) clamp(66px,10.4cqh,92px);
+ grid-template-columns:minmax(0,1fr)
+}
+.drawer #stage{grid-row:2;grid-column:1}
+#gym.drawer #sheet{
+ grid-row:2/4;grid-column:1;align-self:end;max-height:100%;min-width:0;
+ z-index:2;isolation:isolate;height:var(--peek);
+ border:1px solid #dbfff32b;border-bottom:0;border-radius:25px 25px 0 0;
+ background:linear-gradient(160deg,#172926b8,#05100fbc 49%,#050d0ee0);
+ -webkit-backdrop-filter:blur(19px) saturate(118%);backdrop-filter:blur(19px) saturate(118%);
+ box-shadow:0 -6px 30px #0003,inset 0 1px #ffffff06;
+ transition:height .29s cubic-bezier(.22,.76,.26,1)
+}
+#gym.drawer #sheet.dragging,body.quiet #gym.drawer #sheet{transition:none}
+.drawer .sheetBar{
+ position:relative;height:calc(var(--peek) - 1px);min-height:0;
+ touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;
+ padding:10px 0 1px;justify-content:center
+}
+.drawer .sheetBar:before{
+ content:"";position:absolute;inset:7px auto auto 50%;transform:translateX(-50%);
+ width:38px;height:4px;background:#d4e8e28c;border-radius:10px;pointer-events:none
+}
+.drawer .sheetBar button{min-height:44px;width:48px}
+.drawer #title{cursor:pointer;flex:1;min-height:44px;display:grid;place-content:center}
+.drawer #title:focus-visible{outline:2px solid var(--mint);outline-offset:-4px;border-radius:16px}
+.drawer #sheet[data-level="0"]:not(.dragging) .sheetBar{border-color:transparent}
+.drawer #sheet[data-level="0"] .sheetBar button{visibility:hidden}
+.drawer #sheet.dragging .sheetBar{cursor:grabbing}
+.drawer #content{overscroll-behavior-y:contain;touch-action:pan-y;overflow-anchor:none;padding-bottom:20px}
+.drawer #content .line{min-height:51px}
+.drawer #content .line small{color:#bfcec9}
+#gym.drawer #content .pickFilters select{padding-inline:6px 0}
+#gym.drawer #content .pickFilters select:last-child{flex-grow:1.35}
+.drawer #content:has(.pickFilters){padding-bottom:0;scroll-padding-bottom:70px}
+.drawer .sticky{background:linear-gradient(#091512e8,#081310);margin:0 -5%;padding:10px 5%;border-top:1px solid #ffffff14}
+.drawer #sheet[data-level="1"] .sticky:has(button:disabled){display:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ #gym.drawer #sheet{background:#081410f2}
+}
+@media(prefers-reduced-motion:reduce){#gym.drawer #sheet{transition:none}}
+@media(prefers-reduced-transparency:reduce){#gym.drawer #sheet{background:#081410fa}}

@@ -1,19 +1,19 @@
-import {requestMotion} from './motion.js?v=10.0';
-import {bindPoses,sequence,heartbeat} from './posing.js?v=10.0';
+import {requestMotion} from './motion.js?v=10.1';
+import {bindPoses,sequence,heartbeat} from './posing.js?v=10.1';
 let poseData,ceremony=null;
 function getPoses(){
  return poseData??=Promise.all(['poses','stride'].map(async key=>{
-  const r=await fetch('./'+key+'.json?v=10.0');if(!r.ok)throw Error('pose');return r.json()
+  const r=await fetch('./'+key+'.json?v=10.1');if(!r.ok)throw Error('pose');return r.json()
  })).catch(err=>{poseData=null;console.warn(err);return null})
 }
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=10.0';
-import {makeSampler,makeArrows} from './trajectory.js?v=10.0';
-import {exercises} from './catalog.js?v=10.0';
+import {apparatus,framing,usesBells} from './equipment.js?v=10.1';
+import {makeSampler,makeArrows} from './trajectory.js?v=10.1';
+import {exercises} from './catalog.js?v=10.1';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
-import {makeHeat,heatShader} from './heat.js?v=10.0';
-import {setup,phase,strength,pulse} from './visual.js?v=10.0';
-import {pref,save} from './state.js?v=10.0';
+import {makeHeat,heatShader} from './heat.js?v=10.1';
+import {setup,phase,strength,pulse} from './visual.js?v=10.1';
+import {pref,save} from './state.js?v=10.1';
 let appearance,ground,lastPaint=0;
 
 const $=id=>document.getElementById(id),vec=(...xyz)=>new T.Vector3(...xyz);
@@ -116,13 +116,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-10.0').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-10.1').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-10.0').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-10.1').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -228,7 +228,10 @@ function compose(snap=false){
  }else if(/Pectoralis|Rectus_|Trapezius/.test(id)){
   target.x*=.48;dist=Math.max(dist,(Math.abs(target.x)+Math.max(Math.abs(box.min.x),Math.abs(box.max.x)))*1.12/(cam.aspect*fov))
  }
- aim(target,Math.min(homeDistance*.77,dist),yaw,snap)
+ const focusDistance=Math.min(homeDistance*.77,dist);
+ // Place the selection above the half-open sheet, without resizing the canvas on drag.
+ if(stage.closest('.drawer'))target.y-=focusDistance*fov*.36;
+ aim(target,focusDistance,yaw,snap)
 }
 function updateMotion(){
  const {bones,grip,action}=current;
@@ -471,7 +474,7 @@ function zoomFrom(start,factor,mid){
  // ease the tapped side into the center instead of following the finger midpoint.
  const pull=start.anchor?T.MathUtils.smoothstep(r,1,1.55):0;
  const x=start.anchor?a.x*(1-pull):mid.x;
- const y=start.anchor?a.y*(1-pull):mid.y;
+ const y=start.anchor?a.y*(1-pull)-(viewState.focus&&stage.closest('.drawer') ? .18*pull : 0):mid.y;
  lens={zoom:z,x:x+(prev.x-a.x)*r,y:y+(prev.y-a.y)*r};
  pose.dist=start.dist;pose.target.copy(start.target);
  if(prev.zoom>1&&z<prev.zoom&&(!viewState.focus||start.dist>=homeDistance*.999)){

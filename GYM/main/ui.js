@@ -1,6 +1,6 @@
-import {kitTerms} from './catalog.js?v=10.0';
-import {db,pref,save,notify,weight,kg,hold,stats,groups} from './state.js?v=10.0';
-import {byId,tools,muscleLabels} from './catalog.js?v=10.0';
+import {kitTerms} from './catalog.js?v=10.1';
+import {db,pref,save,notify,weight,kg,hold,stats,groups} from './state.js?v=10.1';
+import {byId,tools,muscleLabels} from './catalog.js?v=10.1';
 export const $=id=>document.getElementById(id),gym=$('gym'),content=$('content'),overlay=$('overlay');
 export const screens={},hooks={},api={};export const go=(type,data={},replace=false)=>api.go({type,...data},replace);
 export function refresh(){const y=content.scrollTop;api.render(api.page);content.scrollTop=y}

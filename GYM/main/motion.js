@@ -14,7 +14,7 @@ export async function requestMotion(ex,body){
  const c=decode(JSON.parse(data));
  if(c.name!==ex.clip||!(c.duration>0)||!c.tracks.length||!c.validate()||c.tracks.some(t=>!body.bones[t.name.split('.')[0]]))throw Error('Invalid motion '+ex.id);
  if('caches' in window&&!navigator.serviceWorker?.controller){
-  caches.open('joon-gym-main-10.0').then(cache=>cache.put(path,new Response(data,{headers:{'Content-Type':'application/json'}}))).catch(()=>{})
+  caches.open('joon-gym-main-10.1').then(cache=>cache.put(path,new Response(data,{headers:{'Content-Type':'application/json'}}))).catch(()=>{})
  }
  return c
 }

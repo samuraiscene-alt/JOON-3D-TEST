@@ -1,8 +1,8 @@
-import {selectPoses} from './posing.js?v=10.0';
-import {db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.0';
-import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=10.0';
-import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=10.0';
-import {display,toggleMotion,frameBody} from './body.js?v=10.0';
+import {selectPoses} from './posing.js?v=10.1';
+import {db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.1';
+import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=10.1';
+import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=10.1';
+import {display,toggleMotion,frameBody} from './body.js?v=10.1';
 let interval,resize,filter,completion;
 const draft=()=>db.draft;
 const active=()=>draft()?.items.findIndex(x=>!!x.timer)??-1;
@@ -10,7 +10,7 @@ export function homeLabel(){
  $('today').textContent=t(draft()?.items.length?'오늘 운동 이어하기':'오늘 운동 시작');hooks.home?.()
 }
 export function clearSessionUI(){
- overlay.inert=false;clearTimeout(completion);cancelAnimationFrame(interval);resize?.disconnect();overlay.replaceChildren();gym.classList.remove('full','training','finished','alarm','daily');gym.style.removeProperty('--daily');$('schedule')?.remove();
+ hooks.pickExercise=null;overlay.inert=false;clearTimeout(completion);cancelAnimationFrame(interval);resize?.disconnect();overlay.replaceChildren();gym.classList.remove('full','training','finished','alarm','daily');gym.style.removeProperty('--daily');$('schedule')?.remove();
 }
 export function addExercise(id){
  const d=db.draft??=newDraft();
@@ -48,6 +48,15 @@ export function pickList({initial=[],add,exclude=[],groupOnly=false}){
   if(!rows.childElementCount)rows.append(small('검색 결과가 없습니다.'));
   submit.disabled=!picked.size;submit.textContent=t('추가')+' · '+picked.size
  }
+ if(api.page?.type==='choose'||api.page?.type==='start')hooks.pickExercise=(key,side)=>{
+  mode='all';tool='';area=regionArea[key];muscle=key;zonesOn=[];input.value=query='';
+  options();content.scrollTop=0;
+  display({focus:true,fromBody:true,regions:[key],selected:key,side});
+  api.openMiddle();
+  const top=category.querySelector('.pickFilters').getBoundingClientRect().top;
+  content.scrollTop=Math.max(0,top-content.getBoundingClientRect().top-7);
+  return true
+ };
  options();root.append(category,input,rows,div('sticky',submit));return root
 }
 screens.choose=()=>{

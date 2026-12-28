@@ -1,4 +1,4 @@
-import {byId,regionArea} from './catalog.js?v=10.0';
+import {byId,regionArea} from './catalog.js?v=10.1';
 export const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 export const pad=x=>String(x).padStart(2,'0');
 export function day(t=Date.now()){

@@ -1,9 +1,9 @@
-import {db,pref,uid,save,notify,groups,defaults,plan,newDraft,entry,previous,goalOf,weight,day,stats} from './state.js?v=10.0';
-import {api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,editor,sortable,changed,t,fmt,name,count,amount,showWeight} from './ui.js?v=10.0';
-import {pickList} from './workout.js?v=10.0';
-import {validateRoutine,receive,download} from './archive.js?v=10.0';
-import {chart,localDate,shift} from './records.js?v=10.0';
-import {byId} from './catalog.js?v=10.0';
+import {db,pref,uid,save,notify,groups,defaults,plan,newDraft,entry,previous,goalOf,weight,day,stats} from './state.js?v=10.1';
+import {api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,editor,sortable,changed,t,fmt,name,count,amount,showWeight} from './ui.js?v=10.1';
+import {pickList} from './workout.js?v=10.1';
+import {validateRoutine,receive,download} from './archive.js?v=10.1';
+import {chart,localDate,shift} from './records.js?v=10.1';
+import {byId} from './catalog.js?v=10.1';
 const presets=[['상체',['db-press','db-lateral','row','curl']],['복부',['crunch','bird-dog','side-plank']],['하체',['squat','leg-curl','calf']],['전신',['squat','push-up','row','bird-dog']]];
 const find=id=>db.routines.find(x=>x.id===id);
 const runs=id=>db.history.filter(h=>h.routine?.id===id).sort((a,b)=>b.start-a.start);

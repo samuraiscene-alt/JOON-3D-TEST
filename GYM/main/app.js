@@ -1,8 +1,9 @@
-import {api,screens,hooks,btn,t} from './ui.js?v=10.0';
-import {openStore} from './state.js?v=10.0';
-import {clearSessionUI,homeLabel,addExercise} from './workout.js?v=10.0';
-import {areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=10.0';
-import {init,display,toggleMotion,toggleDeep} from './body.js?v=10.0';
+import {mountSheet,openMiddle} from './sheet.js?v=10.1';
+import {api,screens,hooks,btn,t} from './ui.js?v=10.1';
+import {openStore} from './state.js?v=10.1';
+import {clearSessionUI,homeLabel,addExercise} from './workout.js?v=10.1';
+import {areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=10.1';
+import {init,display,toggleMotion,toggleDeep} from './body.js?v=10.1';
 const names={"Pectoralis_Upper":"대흉근·상부","Pectoralis_Middle":"대흉근·중부","Pectoralis_Lower":"대흉근·하부","Deltoid_Anterior":"삼각근·전면","Deltoid_Lateral":"삼각근·측면","Deltoid_Posterior":"삼각근·후면","Latissimus_Dorsi":"광배근","Trapezius_Upper":"승모근·상부","Trapezius_Middle":"승모근·중부","Trapezius_Lower":"승모근·하부","Rhomboids":"능형근","Biceps_Long":"상완이두근·장두","Biceps_Short":"상완이두근·단두","Triceps_Long":"상완삼두근·장두","Triceps_Lateral":"상완삼두근·외측두","Triceps_Medial":"상완삼두근·내측두","Brachialis":"상완근","Forearm_Flexors":"전완·굴곡근","Forearm_Extensors":"전완·신전근","Brachioradialis":"상완요골근","Serratus_Anterior":"전거근","Rectus_Upper":"복직근·상부","Rectus_Lower":"복직근·하부","External_Oblique":"외복사근","Internal_Oblique":"내복사근","Transversus_Abdominis":"복횡근","Erector_Spinae":"척추기립근","Multifidus":"다열근","Quadratus_Lumborum":"요방형근","Gluteus_Maximus":"대둔근","Gluteus_Medius":"중둔근","Gluteus_Minimus":"소둔근","Rectus_Femoris":"대퇴직근","Vastus_Lateralis":"외측광근","Vastus_Medialis":"내측광근","Vastus_Intermedius":"중간광근","Biceps_Femoris":"대퇴이두근","Semitendinosus":"반건양근","Semimembranosus":"반막양근","Adductors":"내전근군","Hip_Flexors":"고관절굴곡근군","Gastrocnemius":"비복근","Soleus":"가자미근","Tibialis_Anterior":"전경골근"};
 const $=id=>document.getElementById(id),gym=$('gym'),content=$('content');
 const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
@@ -160,8 +161,8 @@ function render(s){
  }
  $('toast').hidden=true;content.replaceChildren();
  let state={};
- if(home){homeLabel();display();return}
- if(screens[s.type]){state=screens[s.type](s)||{};content.scrollTop=0;display(state);return}
+ if(home){mountSheet(s,false);homeLabel();display();return}
+ if(screens[s.type]){state=screens[s.type](s)||{};mountSheet(s,!!content.querySelector(".pickFilters")&&s.type==="start");content.scrollTop=0;display(state);return}
  switch(s.type){
   case 'equipment':
    $('title').textContent=t('운동 기구');
@@ -191,7 +192,7 @@ function render(s){
   case 'all':case 'start':
    $('title').textContent=t('운동');list(exercises,search('운동명 또는 기구 검색'));break
  }
- content.scrollTop=0;display(state);
+ mountSheet(s,false);content.scrollTop=0;display(state);
 }
 function go(next,replace=false){
  if(page?.type==='train'&&next.type==='start')replace=true;
@@ -208,7 +209,7 @@ function go(next,replace=false){
 }
 function pickRegion(key,side){
  if(page.type==='train'||page.type==='finish')return;
- if(hooks.pick?.(page,key))return;
+ if(hooks.pick?.(page,key)||hooks.pickExercise?.(key,side))return;
  const same=page.type==='part'&&groupFor(page.key).includes(key);
  go({type:'part',key,side,body:true,group:!same&&groupFor(key).length>1},page.type==='part')
 }
@@ -224,12 +225,12 @@ addEventListener('popstate',e=>render(e.state?.gym02?e.state:{type:'home',depth:
 addEventListener('keydown',e=>{if(e.key==='Escape'&&page.depth)history.back()});
 const home={type:'home',depth:0,gym02:true};
 const previous=history.state,link=location.hash.split('/')[1];
-import './records.js?v=10.0';
+import './records.js?v=10.1';
 api.tools=tools;api.nav=Object.fromEntries(['records','week','daily','find','muscles','progress','backup'].map(k=>[k,'records']));
-import {seed} from './routines.js?v=10.0';
+import {seed} from './routines.js?v=10.1';
 Object.assign(api.nav,{routineEdit:'routines',routines:'routines',routineStats:'routines',schedule:'routines'});
-import {language} from './settings.js?v=10.0';
-import {pref} from './state.js?v=10.0';
+import {language} from './settings.js?v=10.1';
+import {pref} from './state.js?v=10.1';
 api.nav.settings='settings';
 function startupFailed(err){
  $('loading').hidden=true;$('error').hidden=false;
@@ -242,7 +243,7 @@ hooks.language=code=>{
  Object.assign(names,code==='ko'?originalNames:muscleLabels);
 };
 await language(pref.language).catch(startupFailed);seed();
-Object.assign(api,{render,go});
+Object.assign(api,{render,go,openMiddle});
 init(pickRegion);
 if(previous?.gym02)render(previous);
 else{
