@@ -138,5 +138,5 @@ export function apparatus(scene){
   const [l,r]=bells.map(o=>o.position.clone().multiplyScalar(1/scale));
   const mid=l.clone().lerp(r,.5);for(const fn of movers)fn(l,r,mid)
  }
- return {set,update,get hasMat(){return hasMat},viewFrom(above){rig.visible=!hasMat||above}}
+ return {rig,set,update,get hasMat(){return hasMat},viewFrom(above){rig.visible=!hasMat||above}}
 }

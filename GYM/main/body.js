@@ -1,9 +1,12 @@
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=05.2';
-import {makeSampler,makeArrows} from './trajectory.js?v=05.2';
-import {exercises} from './catalog.js?v=05.2';
+import {apparatus,framing,usesBells} from './equipment.js?v=09.1';
+import {makeSampler,makeArrows} from './trajectory.js?v=09.1';
+import {exercises} from './catalog.js?v=09.1';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
-import {makeHeat,heatShader} from '../heat.js';
+import {makeHeat,heatShader} from './heat.js?v=09.1';
+import {setup,phase,strength} from './visual.js?v=09.1';
+import {pref,save} from './state.js?v=09.1';
+let appearance,ground,rotationStart=null,lastPaint=0;
 
 const $=id=>document.getElementById(id),vec=(...xyz)=>new T.Vector3(...xyz);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -72,6 +75,7 @@ function studio(){
   for(const s of [-1,1]){part(.063,.055,s*.089,0x232d2b);part(.053,.006,s*.118,0x485557);part(.02,.006,s*.122,0x20bf79)}
   b.visible=false;scene.add(b);weights.push(b)
  }
+ appearance=setup(scene,renderer);
  bindPointers();
  new ResizeObserver(size).observe(stage);
  canvas.addEventListener('webglcontextlost',ev=>{ev.preventDefault();moving=false;$('error').hidden=false;$('retry').onclick=()=>location.reload()});
@@ -96,13 +100,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-05.2').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-09.1').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-05.2').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-09.1').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -123,7 +127,7 @@ async function prepare(sex,retry=false){
   m.side=T.FrontSide;m.alphaTest=0;m.transparent=false;m.opacity=1;m.roughness=.217;m.envMapIntensity=.62;
   o.frustumCulled=false;
   if(d.layer==='deep'){o.visible=false;return}
-  outer.push(o);
+  outer.push(o);o.castShadow=true;
   o.geometry.setAttribute('falloff',new T.BufferAttribute(new Float32Array(o.geometry.attributes.position.count),1));
   heatShader(m,{value:0},{value:.13})
  });
@@ -161,6 +165,7 @@ function updateFrame(){
 function size(){
  const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;
  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ if(current&&viewState.record){applyLens();return}
  if(current&&(manualOrbit||lens.zoom!==1||lens.x||lens.y)){applyLens();return}
  if(current)compose(!orbit);else updateFrame()
 }
@@ -176,7 +181,7 @@ function aim(target,dist,yaw,snap=false,elevation=.058){
 function compose(snap=false){
  const {focus,side=1,clip,regions=[]}=viewState;
  const h=current.height;
- const fov=Math.tan(cam.fov*Math.PI/360);
+ const fov=Math.tan(cam.fov*Math.PI/360)*(viewState.training||viewState.celebrate?.79:1);
  homeDistance=h*Math.max(1.095,.545/cam.aspect)/(2*fov);
  const center=vec(0,h*.481,0);
  if(clip){
@@ -191,7 +196,8 @@ function compose(snap=false){
   if(clip==='Bent_Over_Raise')return aim(center,dist,Math.PI+.09,snap,.41);
   return aim(center,dist,clip==='Squat'?.86:0,snap)
  }
- if(!focus)return aim(center,homeDistance,orientation,snap);
+ if(viewState.record&&manualOrbit)return;
+ if(!focus)return aim(center,homeDistance,viewState.lit?0:orientation,snap||viewState.celebrate);
  const box=new T.Box3(),s=side===1?'_L':'_R';
  for(const key of regions){
   const o=current.index.get(key+s);if(!o)continue;
@@ -234,9 +240,10 @@ function positionCamera(){
  cam.position.set(0,0,radius).applyQuaternion(cam.quaternion).add(target);
  cam.updateMatrixWorld();
  const above=cam.position.y>.005;
+ ground?.(above);
  underLight.intensity=1.48*T.MathUtils.smoothstep(-pitch,0,Math.PI/3);
  current.mirror.visible=above&&current.reflect;
- floor.visible=above&&!equipment.hasMat;
+ floor.visible=above&&!equipment.hasMat&&!viewState.clip;
  equipment.viewFrom(above)
 }
 function beginOrbit(){
@@ -270,6 +277,14 @@ function centerFrame(now){
 function render(now){
  request=0;
  if(!current||document.hidden)return;
+ const cap=pref.quality==='low'?24:pref.quality==='high'?60:pref.quality==='balanced'?30:navigator.hardwareConcurrency<=4?24:45;
+ if((moving||viewState.celebrate)&&!orbit&&!centering&&now-lastPaint<1000/cap-1){updateFrame();return}
+ lastPaint=now;
+ if(viewState.celebrate){
+  const u=rotationStart===null?1:Math.min(1,(now-rotationStart)/6000);
+  if(rotationStart!==null){pose.yaw=Math.PI*2*u*u*(3-2*u);if(u===1)rotationStart=null}
+  phase.value=pref.reduce||reduce.matches?1:Math.min(1,u*5)*(.86+.14*Math.sin(now*.003));
+ }
  if(orbit){
   const t=T.MathUtils.clamp((now-orbit.start)/600,0,1),u=t*t*(3-2*t),a=orbit.from;
   pose={target:vec().lerpVectors(a.target,orbit.target,u),yaw:a.yaw+orbit.delta*u,dist:T.MathUtils.lerp(a.dist,orbit.dist,u),pitch:T.MathUtils.lerp(a.pitch,orbit.pitch,u)};
@@ -283,16 +298,23 @@ function render(now){
  if(viewState.clip)updateMotion();
  previous=now;
  renderer.render(scene,cam);
- if(moving||orbit)updateFrame()
+ if(!current.poster&&current.clip==='Standing'&&!viewState.regions?.length&&canvas.width&&canvas.height&&!orbit){
+  const tmp=document.createElement('canvas');tmp.width=128;tmp.height=230;
+  const w=canvas.height*.55;
+  tmp.getContext('2d').drawImage(canvas,(canvas.width-w)/2,0,w,canvas.height,0,0,128,230);
+  current.poster='url("'+tmp.toDataURL('image/webp')+'")'
+ }
+ if(current.poster&&stage.dataset.poster!==current.sex){document.documentElement.style.setProperty('--poster',current.poster);stage.dataset.poster=current.sex}
+ if(moving||orbit||viewState.celebrate&&!pref.reduce&&!reduce.matches)updateFrame()
 }
 function paintMuscles(){
  const {regions=[],assist=[],clip}=viewState;
  const map=new Map();
  for(const [list,n] of [[assist,2],[regions,1]])for(const key of list)for(const side of ['_L','_R'])map.set(key+side,n);
  const deep=current.all.some(o=>o.userData.layer==='deep'&&map.has(o.name));
- const xray=deep&&(!clip||viewState.showDeep===true);
+ const xray=deep&&(!clip&&!viewState.lit||viewState.showDeep===true);
  if(clip)viewState.onDeep?.(deep,xray);
- current.paint(map);
+ current.paint(map,viewState.levels);
  current.all.forEach(o=>{
   const inside=o.userData.layer==='deep',m=o.material,mode=map.get(o.name);
   o.visible=!inside||(xray&&!!mode);
@@ -312,6 +334,8 @@ function show(){
  paintMuscles();
  setClip(current,clip||'Standing');
  equipment.set(clip,current);
+ ground=appearance(viewState,weights,equipment.rig);strength.value=pref.glow?(pref.quality==='low'?.3:1):0;
+ rotationStart=viewState.celebrate&&!pref.reduce&&!reduce.matches?performance.now():null;
  weights.forEach(o=>o.visible=usesBells(clip));arrows([],0,current.height);
  moving=!!clip&&!viewState.paused;
  previous=performance.now()
@@ -428,7 +452,7 @@ function bindPointers(){
  canvas.onpointerdown=e=>{
   if(!current||loading||e.button!==0||pointer.size>=2)return;
   canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  orbit=null;
+  orbit=null;rotationStart=null;
   if(pointer.size===1)gesture=single(pointer.get(e.pointerId));
   else{const {gap,mid}=pinch();gesture={drag:true,gap,zoomed:closeUp(),start:beginZoom(mid)}}
  };
@@ -486,16 +510,26 @@ function bindPointers(){
 }
 export function init(onPick){
  handler=onPick;
- for(const key in sources)$(key).onclick=()=>load(key);
+ for(const key in sources)$(key).onclick=()=>{pref.sex=key;save();load(key)};
  for(const [id,y] of [['front',0],['back',Math.PI]])$(id).onclick=()=>{orientation=y;resetLens();if(current)compose()};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){previous=performance.now();updateFrame()}});
- load('Male')
+ load(pref.sex)
 }
+export function frameBody(group){
+ if(!current)return;
+ resetLens();compose(true);
+ if(!group)return;
+ const point=vec(),joint=current.bones[['','Chest','Pelvis','Shin_L'][group]];
+ joint.getWorldPosition(point);point.x=0;
+ aim(point,pose.dist*.66,pose.yaw,false,Math.tan(pose.pitch))
+}
+export function face(yaw){if(current){resetLens();aim(vec(0,current.height*.481,0),homeDistance,yaw)}}
+export function model(sex){if(current?.sex!==sex)load(sex)}
 export function display(state={}){
  resetLens();
  if(!state.focus&&!state.clip&&(viewState.focus||viewState.clip))orientation=0;
  viewState=state;
- if(current){show();compose()}
+ if(current){show();compose(!!state.record)}
 }
 export function toggleMotion(){viewState.paused=!viewState.paused;moving=!viewState.paused;previous=performance.now();updateFrame();return moving}
 

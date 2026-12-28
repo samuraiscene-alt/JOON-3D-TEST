@@ -1,5 +1,8 @@
-import {areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=05.2';
-import {init,display,toggleMotion,toggleDeep} from './body.js?v=05.2';
+import {api,screens,hooks,btn,t} from './ui.js?v=09.1';
+import {openStore} from './state.js?v=09.1';
+import {clearSessionUI,homeLabel,addExercise} from './workout.js?v=09.1';
+import {areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=09.1';
+import {init,display,toggleMotion,toggleDeep} from './body.js?v=09.1';
 const names={"Pectoralis_Upper":"대흉근·상부","Pectoralis_Middle":"대흉근·중부","Pectoralis_Lower":"대흉근·하부","Deltoid_Anterior":"삼각근·전면","Deltoid_Lateral":"삼각근·측면","Deltoid_Posterior":"삼각근·후면","Latissimus_Dorsi":"광배근","Trapezius_Upper":"승모근·상부","Trapezius_Middle":"승모근·중부","Trapezius_Lower":"승모근·하부","Rhomboids":"능형근","Biceps_Long":"상완이두근·장두","Biceps_Short":"상완이두근·단두","Triceps_Long":"상완삼두근·장두","Triceps_Lateral":"상완삼두근·외측두","Triceps_Medial":"상완삼두근·내측두","Brachialis":"상완근","Forearm_Flexors":"전완·굴곡근","Forearm_Extensors":"전완·신전근","Brachioradialis":"상완요골근","Serratus_Anterior":"전거근","Rectus_Upper":"복직근·상부","Rectus_Lower":"복직근·하부","External_Oblique":"외복사근","Internal_Oblique":"내복사근","Transversus_Abdominis":"복횡근","Erector_Spinae":"척추기립근","Multifidus":"다열근","Quadratus_Lumborum":"요방형근","Gluteus_Maximus":"대둔근","Gluteus_Medius":"중둔근","Gluteus_Minimus":"소둔근","Rectus_Femoris":"대퇴직근","Vastus_Lateralis":"외측광근","Vastus_Medialis":"내측광근","Vastus_Intermedius":"중간광근","Biceps_Femoris":"대퇴이두근","Semitendinosus":"반건양근","Semimembranosus":"반막양근","Adductors":"내전근군","Hip_Flexors":"고관절굴곡근군","Gastrocnemius":"비복근","Soleus":"가자미근","Tibialis_Anterior":"전경골근"};
 const $=id=>document.getElementById(id),gym=$('gym'),content=$('content');
 const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
@@ -11,12 +14,13 @@ const groupFor=key=>{
   ?areas[regionArea[key]][1].filter(m=>m.startsWith(stem+'_')&&m!=='Biceps_Femoris'&&m!=='Rectus_Femoris'):[key]
 };
 let page,toastTimer;
+window.addEventListener('gym-notice',e=>toast(t(e.detail)));
 function toast(text){
  $('toast').textContent=text;$('toast').hidden=false;
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2000)
 }
 function node(tag,text,cls=''){
- const el=document.createElement(tag);el.className=cls;el.textContent=text;return el
+ const el=document.createElement(tag);el.className=cls;el.textContent=t(text);return el
 }
 function row(host,name,detail,next){
  const btn=node('button','','line');btn.append(node('span',name),node('small',detail));
@@ -25,7 +29,7 @@ function row(host,name,detail,next){
  host.append(btn)
 }
 function search(placeholder){
- const input=node('input','');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',placeholder);
+ const input=node('input','');input.type='search';input.placeholder=t(placeholder);input.setAttribute('aria-label',t(placeholder));
  const out=node('div','');content.append(input,out);
  input.oninput=()=>{
   const normalize=s=>s.toLowerCase().replace(/[\s·-]+/g,'');
@@ -47,10 +51,10 @@ function list(items,host=content){
 }
 function selectPart(s){
  const options=groupFor(s.key);
- const groupName=s.key.startsWith('Deltoid_')?'어깨':names[s.key].split('·')[0];
+ const groupName=document.documentElement.lang!=='ko'?areas[regionArea[s.key]][0]:s.key.startsWith('Deltoid_')?'어깨':names[s.key].split('·')[0];
  const group=s.group&&options.length>1;
  const regions=group?options:[s.key];
- $('title').textContent=group?groupName:names[s.key];
+ $('title').textContent=group?t(groupName):names[s.key];
  if(options.length>1){
   const bar=node('div','','sub');content.append(bar);
   for(const key of [null,...options]){
@@ -88,13 +92,13 @@ function guideDetails(ex){
   host.append(node('h3',title),list)
  }
  const steps=section('운동 방법과 호흡');
- const kit=ex.id==='leg-curl'?'시티드 레그 컬 머신':ex.equipment.replaceAll('; ', ' · ');
+ const kit=ex.id==='leg-curl'&&document.documentElement.lang==='ko'?'시티드 레그 컬 머신':ex.equipment.replaceAll('; ', ' · ');
  paragraph(steps,'준비물',kit);
  paragraph(steps,'시작 자세',ex.startPosition);
  items(steps,'동작 순서',ex.steps,'ol');
  paragraph(steps,'호흡',ex.breathing);
  paragraph(steps,ex.trajectory.mode==='hold'?'자세 유지':'이동 방향과 궤적',ex.trajectory.description.replaceAll('; ', '. '));
- if(clipNotes[ex.id])paragraph(steps,'3D 시연',clipNotes[ex.id]);
+ if(document.documentElement.lang==='ko'&&clipNotes[ex.id])paragraph(steps,'3D 시연',clipNotes[ex.id]);
  const posture=section('자세와 주의사항');
  items(posture,'올바른 자세',ex.correctForm);
  items(posture,'흔한 실수',ex.commonMistakes);
@@ -103,12 +107,12 @@ function guideDetails(ex){
  const info=section('근육 분류와 참고 문헌');
  if(ex.stabilizers.length)paragraph(info,'안정근',ex.stabilizers.map(k=>muscleLabels[k]).join(', '));
  if(ex.unmappedMuscles.length)paragraph(info,'모델에 표시되지 않는 근육',ex.unmappedMuscles.join(', '));
- if([...ex.primary,...ex.secondary,...ex.stabilizers].some(k=>/^Pectoralis_|^Rectus_(Upper|Lower)$/.test(k)))
+ if(document.documentElement.lang==='ko'&&[...ex.primary,...ex.secondary,...ex.stabilizers].some(k=>/^Pectoralis_|^Rectus_(Upper|Lower)$/.test(k)))
   info.append(node('p','대흉근의 상·중·하부와 복직근의 상·하부는 각 근육 안의 강조 영역을 뜻합니다.','note'));
  const status=ex.evidenceStatus==='conditional_or_indirect'?'조건부 또는 간접 근거':'운동 교육 자료와 해부학 자료 종합';
  paragraph(info,'검토 상태',status);
  const limits={'db-press':'그립의 세부 각도는 확인되지 않았습니다.','leg-curl':'시연은 앉은형 기준입니다.','pushdown':'시연은 로프 기준입니다.'};
- info.append(node('p',limits[ex.id]||ex.uncertainty,'note'),node('p',interpretation.evidence,'note'));
+ info.append(node('p',document.documentElement.lang==='ko'?(limits[ex.id]||ex.uncertainty):ex.uncertainty,'note'),node('p',interpretation.evidence,'note'));
  info.append(node('h3','참고 문헌'));
  for(const id of ex.sourceIds){
   const ref=sources[id],a=node('a',ref.title);
@@ -118,62 +122,64 @@ function guideDetails(ex){
 function detail(id,selection){
  const ex=byId.get(id);$('title').textContent=ex.name;
  const heading=node('div','','guideHead');
- heading.append(node('span',ex.englishName));
+ if(ex.englishName!==ex.name)heading.append(node('span',ex.englishName));
  const paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
  if(ex.clip){
   const control=node('button',paused?'동작 재생':'일시 정지','action');
-  control.onclick=()=>{control.textContent=toggleMotion()?'일시 정지':'동작 재생'};heading.append(control)
+  control.onclick=()=>{control.textContent=t(toggleMotion()?'일시 정지':'동작 재생')};heading.append(control)
  }
  const mode=ex.trajectory.mode;
  const tag=mode==='hold'?'자세 유지':mode==='alternating'?'좌우 교대':ex.id==='leg-curl'?'앉은 자세':ex.id==='db-press'?'선 자세':'';
- content.append(heading,node('p',[tools[ex.tool],tag].filter(Boolean).join(' · '),'caption'),node('p',ex.guide,'intro'));
+ content.append(heading,node('p',[tools[ex.tool],t(tag)].filter(Boolean).join(' · '),'caption'),node('p',ex.guide,'intro'));
  for(const [text,keys,cls] of [['주동근',ex.primary,''],['보조근',ex.secondary,'assist']]){
   if(!keys.length)continue;
-  const p=node('p',text+'　'+keys.map(k=>names[k]).join(', '));
+  const p=node('p',t(text)+'　'+keys.map(k=>names[k]).join(', '));
   p.prepend(node('i','','swatch '+cls));content.append(p)
  }
  const deep=node('button','심부 근육 보기','deepView');
  deep.hidden=true;deep.onclick=toggleDeep;content.append(deep);
  const onDeep=(available,active)=>{
   deep.hidden=!available;
-  deep.textContent=active?'표면으로 돌아가기':'심부 근육 보기';
+  deep.textContent=t(active?'표면으로 돌아가기':'심부 근육 보기');
   deep.setAttribute('aria-pressed',String(active))
  };
- guideDetails(ex);
+ content.append(btn('+ '+t('오늘 운동에 추가'),()=>addExercise(id),'chip wide'));
+ guideDetails(ex);hooks.guide?.(ex);
  const selected=ex.primary.includes(selection?.key)?selection.key:
   selection?.group?ex.primary.find(key=>groupFor(selection.key).includes(key)):undefined;
  return {regions:ex.primary,assist:ex.secondary,clip:ex.clip,paused,selected,side:selected?selection.side:undefined,onDeep}
 }
 function render(s){
- page=s;
+ if(page?.type==='detail')window.speechSynthesis?.cancel();content.onscroll=null;clearSessionUI();page=s;api.page=s;
  const home=s.type==='home',browse=['muscle','all','start','equipment','area','results'].includes(s.type);
- gym.classList.toggle('panel',!home);gym.classList.toggle('browse',browse);
+ gym.classList.toggle('panel',!home);gym.classList.toggle('browse',browse||!!screens[s.type]);
  $('sheet').hidden=home;$('actions').hidden=!home;
  for(const b of document.querySelectorAll('nav [data-route]')){
-  if(b.dataset.route===(home?'home':'all'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
+  if(b.dataset.route===(home?'home':api.nav?.[s.type]||'all'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
  }
  $('toast').hidden=true;content.replaceChildren();
  let state={};
- if(home){display();return}
+ if(home){homeLabel();display();return}
+ if(screens[s.type]){state=screens[s.type](s)||{};content.scrollTop=0;display(state);return}
  switch(s.type){
   case 'equipment':
-   $('title').textContent='운동 기구';
-   for(const [key,name] of Object.entries(tools))row(content,name,forTool(key).length+'개',{type:'results',tool:key});
+   $('title').textContent=t('운동 기구');
+   for(const [key,name] of Object.entries(tools))row(content,name,forTool(key).length+t('개'),{type:'results',tool:key});
    break;
   case 'area':
-   $('title').textContent='신체 영역';
-   for(const [key,[name,regions]] of Object.entries(areas))row(content,name,forRegions(regions).length+'개',{type:'results',area:key});
+   $('title').textContent=t('신체 영역');
+   for(const [key,[name,regions]] of Object.entries(areas))row(content,name,forRegions(regions).length+t('개'),{type:'results',area:key});
    break;
   case 'results':{
    const [title,listItems]=s.tool?[tools[s.tool],forTool(s.tool)]:[areas[s.area][0],forRegions(areas[s.area][1])];
    $('title').textContent=title;list(listItems);break
   }
   case 'muscle':{
-   $('title').textContent='세부 근육';const out=search('근육명 검색');
+   $('title').textContent=t('세부 근육');const out=search('근육명 검색');
    for(const [label,keys] of Object.values(areas)){
     const section=node('section','');section.append(node('p',label,'caption'));out.append(section);
     for(const key of keys){
-     row(section,names[key],forRegions([key]).length+'개',{type:'part',key,side:1});
+     row(section,names[key],forRegions([key]).length+t('개'),{type:'part',key,side:1});
      section.lastElementChild.dataset.muscle=key
     }
    }
@@ -182,11 +188,12 @@ function render(s){
   case 'part':state=selectPart(s);break;
   case 'detail':state=detail(s.exercise,s.selection);break;
   case 'all':case 'start':
-   $('title').textContent=s.type==='all'?'운동':'오늘 할 운동 선택';list(exercises,search('운동명 또는 기구 검색'));break
+   $('title').textContent=t('운동');list(exercises,search('운동명 또는 기구 검색'));break
  }
  content.scrollTop=0;display(state);
 }
 function go(next,replace=false){
+ if(page?.type==='train'&&next.type==='start')replace=true;
  if(page?.type==='part'&&next.type==='detail')next={...next,selection:{key:page.key,side:page.side,group:page.group}};
  if(next.type==='home'){
   if(page?.depth)history.go(-page.depth);
@@ -199,6 +206,8 @@ function go(next,replace=false){
  history[replace?'replaceState':'pushState'](s,'',hash);render(s)
 }
 function pickRegion(key,side){
+ if(page.type==='train'||page.type==='finish')return;
+ if(hooks.pick?.(page,key))return;
  const same=page.type==='part'&&groupFor(page.key).includes(key);
  go({type:'part',key,side,body:true,group:!same&&groupFor(key).length>1},page.type==='part')
 }
@@ -214,6 +223,25 @@ addEventListener('popstate',e=>render(e.state?.gym02?e.state:{type:'home',depth:
 addEventListener('keydown',e=>{if(e.key==='Escape'&&page.depth)history.back()});
 const home={type:'home',depth:0,gym02:true};
 const previous=history.state,link=location.hash.split('/')[1];
+import './records.js?v=09.1';
+api.tools=tools;api.nav=Object.fromEntries(['records','week','daily','find','muscles','progress','backup'].map(k=>[k,'records']));
+import {seed} from './routines.js?v=09.1';
+Object.assign(api.nav,{routineEdit:'routines',routines:'routines',routineStats:'routines',schedule:'routines'});
+import {language} from './settings.js?v=09.1';
+import {pref} from './state.js?v=09.1';
+api.nav.settings='settings';
+function startupFailed(err){
+ $('loading').hidden=true;$('error').hidden=false;
+ $('error').querySelector('p').textContent=navigator.language.startsWith('ko')?'저장 데이터 또는 언어 파일을 열지 못했습니다.':'Unable to load saved data or language files.';
+ $('retry').onclick=()=>location.reload();throw err
+}
+await openStore().catch(startupFailed);
+const originalNames={...names};
+hooks.language=code=>{
+ Object.assign(names,code==='ko'?originalNames:muscleLabels);
+};
+await language(pref.language).catch(startupFailed);seed();
+Object.assign(api,{render,go});
 init(pickRegion);
 if(previous?.gym02)render(previous);
 else{
