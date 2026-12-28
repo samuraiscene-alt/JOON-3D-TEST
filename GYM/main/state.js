@@ -1,4 +1,4 @@
-import {byId,regionArea} from './catalog.js?v=09.2';
+import {byId,regionArea} from './catalog.js?v=09.3';
 export const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 export const pad=x=>String(x).padStart(2,'0');
 export function day(t=Date.now()){
@@ -35,6 +35,11 @@ export function hydrate(v){
  for(const k of Object.keys(pref))delete pref[k];
  for(const k of Object.keys(db))delete db[k];
  Object.assign(pref,next);Object.assign(db,fresh,v,{prefs:pref});
+ const d=db.draft;
+ if(d){
+  for(const e of d.items)if(reached(e)){delete e.timer;delete e.break;e.done=true}
+  if(d.items[d.index]&&reached(d.items[d.index]))stop(d,d.index)
+ }
 }
 export async function openStore(){
  try{
@@ -75,8 +80,9 @@ export function plan(id,prior=true){
 }
 export const newDraft=()=>({id:uid(),items:[],index:0,start:null});
 export function entry(p){return {...p,sets:[],done:false}}
+export const reached=e=>e.goal>0&&e.sets.length>=e.goal;
 export function begin(d,i,now=Date.now()){
- const e=d.items[i];if(!e||d.items.some((x,j)=>j!==i&&x.timer))return false;
+ const e=d.items[i];if(!e||reached(e)||d.items.some((x,j)=>j!==i&&x.timer))return false;
  d.index=i;d.start??=now;e.timer??=clock(now);e.done=false;return true
 }
 export function stop(d,i){
@@ -85,9 +91,16 @@ export function stop(d,i){
  d.index=next<0?i:next
 }
 export function complete(e,now=Date.now()){
- if(!e.timer||e.timer.pause!=null||now-(e.lastTap??0)<900||!Number.isInteger(e.amount)||e.amount<1||e.amount>9999||!Number.isFinite(e.kg)||e.kg<0)return false;
+ if(reached(e)||!e.timer||e.timer.pause!=null||now-(e.lastTap??0)<900||!Number.isInteger(e.amount)||e.amount<1||e.amount>9999||!Number.isFinite(e.kg)||e.kg<0)return false;
  e.lastTap=now;e.sets.push({id:uid(),kg:e.kg,original:e.original??weight(e.kg),unit:e.unit??pref.unit,amount:e.amount,hands:e.hands});
+ if(reached(e)){delete e.timer;delete e.break;e.done=true;return true}
  e.break=pref.restEnabled&&e.rest>0?clock(now):null;return true
+}
+export function logSet(d,e,now=Date.now()){
+ const i=d.items.indexOf(e);
+ if(i<0||!complete(e,now))return false;
+ if(reached(e))stop(d,i);
+ return true
 }
 export function volume(id,s){return hold(id)?0:s.kg*s.amount*(byId.get(id).tool==='dumbbell'?s.hands:1)}
 export function stats(items){

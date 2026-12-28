@@ -1,7 +1,7 @@
 // Join coincident vertices virtually, so the color gradient spans cut boundaries.
 // A pulse displaces only selected interior vertices. Topology stays fixed.
 import {BufferAttribute} from 'three';
-import {phase,mode,strength,pulse} from './visual.js?v=09.2';
+import {phase,mode,strength,pulse} from './visual.js?v=09.3';
 export function makeHeat(objects){
  const map=new Map(),surface=objects.filter(o=>o.userData.layer!=='deep');
  let next=0,edges=[];
@@ -29,7 +29,7 @@ export function makeHeat(objects){
   g.setAttribute('level',new BufferAttribute(new Float32Array(o.indices.length),1));
   // Pin every shared border. Fade through three rings before displacing along bind normals.
   const p=g.attributes.position,idx=g.index.array,a=g.attributes.falloff;
-  if(!a)continue;
+  if(!a||o.userData.layer==='shell')continue;
   const mask=Float32Array.from(o.indices,k=>labels.get(k)==='*'?0:1);
   for(let pass=0;pass<3;pass++){
    const src=mask.slice();
@@ -40,7 +40,7 @@ export function makeHeat(objects){
   }
   g.computeBoundingBox();
   const b=g.boundingBox,spans=['x','y','z'].map(k=>b.max[k]-b.min[k]).sort((a,b)=>a-b);
-  const radius=Math.min(.005,spans[1]*.5*.04);
+  const radius=Math.min(.012,spans[1]*.5*.12);
   for(let i=0;i<p.count;i++)a.setX(i,radius*mask[i]*mask[i]*(3-2*mask[i]));
   a.needsUpdate=true
  }
@@ -71,7 +71,7 @@ export function heatShader(mat,amp,glow){
   shader.uniforms.pump=pulse;shader.uniforms.glow=glow;
   Object.assign(shader.uniforms,{phase,mode,strength});
   shader.vertexShader='attribute float rim; attribute float level; varying vec2 vRim;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRim=vec2(rim,level);');
-  shader.fragmentShader='uniform float mode; uniform float phase; uniform float strength; varying vec2 vRim;\n'+shader.fragmentShader;
+  shader.fragmentShader='uniform float pump; uniform float mode; uniform float phase; uniform float strength; varying vec2 vRim;\n'+shader.fragmentShader;
   shader.vertexShader='attribute float falloff; attribute vec2 heat; uniform float pump; varying vec2 vHeat;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHeat=heat; transformed += normal * pump * falloff * level;');
   shader.fragmentShader='varying vec2 vHeat; uniform float glow;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   float coverage=smoothstep(.09,.92,vHeat.x+vHeat.y);
@@ -84,7 +84,7 @@ export function heatShader(mat,amp,glow){
    float line=smoothstep(.30,.95,vRim.x);
    float mainRole=smoothstep(.15,.65,vHeat.x);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.71,.014,.038),intensity*(.24+.31*mainRole));
-   totalEmissiveRadiance+=strength*intensity*(vec3(.18,.003,.009)+vec3(2.8,.73,.09)*(line+strength*.23*vRim.x));
+   totalEmissiveRadiance+=strength*intensity*(vec3(.18,.003,.009)+pump*vec3(.14,.002,.003)+(vec3(2.8,.73,.09)+pump*vec3(1.1,.32,.015))*(line+strength*.23*vRim.x));
   }`)
  }
 }

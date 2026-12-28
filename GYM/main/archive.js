@@ -1,6 +1,6 @@
-import {db,pref,save,hydrate,defaults,stats,day,zones,hold,kg,notify} from './state.js?v=09.2';
-import {byId} from './catalog.js?v=09.2';
-import {modal,btn,danger,primary,confirmAction,small,text,t,refresh,go,hooks} from './ui.js?v=09.2';
+import {db,pref,save,hydrate,defaults,stats,day,zones,hold,kg,notify} from './state.js?v=09.3';
+import {byId} from './catalog.js?v=09.3';
+import {modal,btn,danger,primary,confirmAction,small,text,t,refresh,go,hooks} from './ui.js?v=09.3';
 export const format='GYM-archive';
 const ok=v=>{if(!v)throw Error('invalid data')};
 const num=(x,max=1e13)=>Number.isFinite(x)&&x>=0&&x<=max;

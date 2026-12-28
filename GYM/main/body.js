@@ -1,16 +1,18 @@
-import {bindPoses,sequence} from './posing.js?v=09.2';
+import {bindPoses,sequence,heartbeat} from './posing.js?v=09.3';
 let poseData,ceremony=null;
 function getPoses(){
- return poseData??=fetch('./poses.json?v=09.2').then(r=>{if(!r.ok)throw Error('pose');return r.json()}).catch(err=>{poseData=null;console.warn(err);return null})
+ return poseData??=Promise.all(['poses','stride'].map(async key=>{
+  const r=await fetch('./'+key+'.json?v=09.3');if(!r.ok)throw Error('pose');return r.json()
+ })).catch(err=>{poseData=null;console.warn(err);return null})
 }
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=09.2';
-import {makeSampler,makeArrows} from './trajectory.js?v=09.2';
-import {exercises} from './catalog.js?v=09.2';
+import {apparatus,framing,usesBells} from './equipment.js?v=09.3';
+import {makeSampler,makeArrows} from './trajectory.js?v=09.3';
+import {exercises} from './catalog.js?v=09.3';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
-import {makeHeat,heatShader} from './heat.js?v=09.2';
-import {setup,phase,strength,pulse} from './visual.js?v=09.2';
-import {pref,save} from './state.js?v=09.2';
+import {makeHeat,heatShader} from './heat.js?v=09.3';
+import {setup,phase,strength,pulse} from './visual.js?v=09.3';
+import {pref,save} from './state.js?v=09.3';
 let appearance,ground,lastPaint=0;
 
 const $=id=>document.getElementById(id),vec=(...xyz)=>new T.Vector3(...xyz);
@@ -90,28 +92,36 @@ function studio(){
 function reflection(body){
  const surface=body.outer.find(m=>m.userData.layer==='shell');
  const v=surface.geometry.attributes.position,idx=surface.geometry.index.array;
- const feet=[],p=vec(),q=vec(),r=vec();
+ const feet=[],p=vec();
  for(let j=0;j<idx.length;j+=3){
   if(v.getY(idx[j])>.19)continue;
-  surface.getVertexPosition(idx[j],p);surface.getVertexPosition(idx[j+1],q);surface.getVertexPosition(idx[j+2],r);
-  for(const a of [p,q,r])feet.push(a.x,-a.y,a.z)
+  feet.push(idx[j],idx[j+1],idx[j+2])
  }
  const g=new T.BufferGeometry();
- g.setAttribute('position',new T.Float32BufferAttribute(feet,3));
+ const unique=[...new Set(feet)],lookup=new Map(unique.map((v,i)=>[v,i]));
+ g.setIndex(feet.map(k=>lookup.get(k)));
+ const positions=new T.BufferAttribute(new Float32Array(unique.length*3),3);
+ g.setAttribute('position',positions);
+ body.reflectFeet=()=>{
+  for(let i=0;i<unique.length;i++){
+   surface.getVertexPosition(unique[i],p);positions.setXYZ(i,p.x,-p.y,p.z)
+  }
+  positions.needsUpdate=true
+ };body.reflectFeet();
  const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.BackSide,
   vertexShader:'varying float a;void main(){a=1.-smoothstep(0.,.142,-position.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:'varying float a;void main(){gl_FragColor=vec4(.72,.93,.81,.19*a*a);}'});
- const mirror=new T.Mesh(g,mat);mirror.renderOrder=-1;
+ const mirror=new T.Mesh(g,mat);mirror.renderOrder=-1;mirror.frustumCulled=false;
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-09.2').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-09.3').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-09.2').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-09.3').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -159,7 +169,7 @@ async function prepare(sex,retry=false){
  return body
 }
 function setClip(b,name){
- if(b.binding){b.binding.restore();b.binding=null}
+ if(b.binding){b.binding.restore();b.reflectFeet();b.binding=null;floor.children[1].position.set(-.158,.002,.042);floor.children[2].position.set(.158,.002,.042)}
  if(b.clip===name)return;
  b.mixer.stopAllAction();
  b.action=b.mixer.clipAction(b.clips.get(name));b.action.reset().play();b.mixer.update(0);
@@ -289,13 +299,18 @@ function render(now){
  lastPaint=now;
  if(ceremony){
   const quiet=pref.reduce||reduce.matches,ms=quiet?15000:Math.max(0,now-ceremony.start);
-  const wave=quiet?0:Math.pow(.5-.5*Math.cos(Math.PI*(ms/1000)),2);
+  const wave=quiet?0:heartbeat(ms);
   const appear=Math.min(1,ms/1900);
-  phase.value=appear*(quiet?1:.65+.56*wave);
+  phase.value=appear*(quiet?1:.63+.85*wave);
   pulse.value=appear*wave;
   if(current.binding&&!ceremony.held){
    const yaw=sequence(current.binding,viewState.order,ms);
    if(!ceremony.manual)pose.yaw=yaw;
+   current.reflectFeet();
+   for(const [i,side] of ['_R','_L'].entries()){
+    const p=current.bones['Toes'+side].getWorldPosition(vec()).lerp(current.bones['Foot'+side].getWorldPosition(vec()),.48);
+    floor.children[i+1].position.set(p.x/floor.scale.x,.002,p.z/floor.scale.z)
+   }
    ceremony.held=ms>=14000
   }
  }
@@ -353,7 +368,7 @@ function show(){
   const seq=ceremony={start:performance.now(),manual:false},b=current;
   getPoses().then(data=>{
    if(!data||ceremony!==seq||b!==current)return;
-   b.binding=bindPoses(b,data[b.sex]);seq.start=performance.now();updateFrame()
+   b.binding=bindPoses(b,data[0][b.sex],data[1]);seq.start=performance.now();updateFrame()
   })
  }
  weights.forEach(o=>o.visible=usesBells(clip));arrows([],0,current.height);

@@ -1,16 +1,16 @@
-import {selectPoses} from './posing.js?v=09.2';
-import {db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,complete,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=09.2';
-import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=09.2';
-import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=09.2';
-import {display,toggleMotion,frameBody} from './body.js?v=09.2';
-let interval,resize,filter;
+import {selectPoses} from './posing.js?v=09.3';
+import {db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=09.3';
+import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=09.3';
+import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=09.3';
+import {display,toggleMotion,frameBody} from './body.js?v=09.3';
+let interval,resize,filter,completion;
 const draft=()=>db.draft;
 const active=()=>draft()?.items.findIndex(x=>!!x.timer)??-1;
 export function homeLabel(){
  $('today').textContent=t(draft()?.items.length?'오늘 운동 이어하기':'오늘 운동 시작');hooks.home?.()
 }
 export function clearSessionUI(){
- cancelAnimationFrame(interval);resize?.disconnect();overlay.replaceChildren();gym.classList.remove('full','training','finished','alarm','daily');gym.style.removeProperty('--daily');$('schedule')?.remove();
+ overlay.inert=false;clearTimeout(completion);cancelAnimationFrame(interval);resize?.disconnect();overlay.replaceChildren();gym.classList.remove('full','training','finished','alarm','daily');gym.style.removeProperty('--daily');$('schedule')?.remove();
 }
 export function addExercise(id){
  const d=db.draft??=newDraft();
@@ -58,10 +58,20 @@ screens.choose=()=>{
  }}))
 };
 function editItem(e){
- editor(e.id,e,x=>{Object.assign(e,x);changed()},{previous:previous(e.id)?plan(e.id):null})
+ editor(e.id,e,x=>{
+  const prior=reached(e);Object.assign(e,x);
+  const d=draft();
+  if(reached(e)){
+   stop(d,d.items.indexOf(e));save();
+   if(api.page.type==='train')go('start',{},true);else refresh()
+  }else{
+   if(prior){e.done=false;d.index=d.items.indexOf(e)}
+   changed()
+  }
+ },{previous:previous(e.id)?plan(e.id):null})
 }
 export function editSet(e,s,update){
- editor(e.id,s,x=>{Object.assign(s,x);update()},{mode:'set',remove:()=>{e.sets=e.sets.filter(a=>a!==s);if(!e.sets.length)e.done=false;update()}})
+ editor(e.id,s,x=>{Object.assign(s,x);update()},{mode:'set',remove:()=>{const prior=reached(e);e.sets=e.sets.filter(a=>a!==s);if(!e.sets.length||prior&&!reached(e))e.done=false;update()}})
 }
 export function setsPanel(e,update){
  const el=h('details','sets');el.append(h('summary','',count(e.sets.length,'세트')+' · '+t('수정')));
@@ -87,6 +97,7 @@ screens.start=()=>{
  if(!d.items.length){screens.choose();return}
  const selected=d.items[active()]||d.items[d.index]||d.items[0];
  const open=e=>{if(active()>=0&&d.items[active()]!==e){notify('진행 중인 운동을 먼저 멈춰 주세요');return}
+  if(reached(e))return editItem(e);
   d.index=d.items.indexOf(e);save();go('train',{id:e.id})};
  const order=div('order');
  sortable(order,d.items,(e,i)=>{
@@ -112,7 +123,7 @@ function numPad(e,k,draw){
 }
 screens.train=s=>{
  const d=draft(),e=d?.items.find(x=>x.id===s.id);
- if(!e||active()>=0&&e!==d.items[active()]){queueMicrotask(()=>go('start',{},true));return}
+ if(!e||reached(e)||active()>=0&&e!==d.items[active()]){queueMicrotask(()=>go('start',{},true));return}
  const ex=byId.get(e.id);gym.classList.add('full','training');
  let paused=pref.reduce||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const back=()=>go('start',{},true);
@@ -146,9 +157,25 @@ screens.train=s=>{
  function draw(){
   const live=!!e.timer&&!e.timer.pause;
   const cell=(s,fn,c='')=>btn(s,fn,'cap fit '+c);
-  const done=cell('세트 완료',()=>{
-   if(!complete(e))return;
-   save();announce('세트 완료');if(e.break)announce('휴식 시작');draw()
+  const done=cell('세트 완료',async()=>{
+   if(!bottom.isConnected||overlay.inert)return;
+   const final=e.goal>0&&e.sets.length+1===e.goal;
+   const old=final?structuredClone(e):null;
+   if(!logSet(d,e))return;
+   if(!final){save();announce('세트 완료');if(e.break)announce('휴식 시작');draw();return}
+   // The last set and the stopped clocks share one durable snapshot.
+   overlay.inert=true;rest.hidden=true;done.disabled=true;gym.classList.remove('alarm');
+   const saved=await save();
+   if(!saved){
+    if(draft()===d){Object.assign(e,old);d.index=d.items.indexOf(e)}
+    if(bottom.isConnected){overlay.inert=false;draw()}
+    return
+   }
+   if(!bottom.isConnected)return;
+   announce('세트 완료');
+   const badge=div('goalCheck',h('b','','✓'));badge.role='status';badge.ariaLabel=t('종목 완료');
+   overlay.inert=false;top.inert=rail.inert=bottom.inert=true;overlay.append(badge);
+   completion=setTimeout(()=>{if(badge.isConnected)back()},2000)
   },'go');
   done.disabled=!live||!!e.timer?.pause;
   bottom.replaceChildren(cell(count(e.sets.length+1,'세트'),()=>editItem(e)),cell(hold(e.id)?'—':showWeight(e),()=>{if(!hold(e.id))numPad(e,'kg',draw)}),

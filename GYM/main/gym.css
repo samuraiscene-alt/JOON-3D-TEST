@@ -158,3 +158,8 @@ h1{white-space:normal;font-size:clamp(14px,4cqw,19px);text-align:center;line-hei
 @media(orientation:landscape) and (max-height:540px){#gym .trainTop{max-width:65%}#gym .clock{font-size:23px}}
 
 .routinePicker{max-height:66dvh}.routinePicker::backdrop{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+
+.goalCheck{position:absolute;inset:0;display:grid;place-items:center;pointer-events:auto;background:#03191626}
+.goalCheck b{display:grid;place-items:center;width:104px;height:104px;border:2px solid #40ffc2;border-radius:50%;background:#03382ded;color:#48ffc0;box-shadow:0 0 48px #06db9388;font:700 65px/1 system-ui}
+@media(prefers-reduced-motion:no-preference){body:not(.quiet) .goalCheck b{animation:goalCheck 2s ease both}}
+@keyframes goalCheck{0%{transform:scale(.72);opacity:0}16%{transform:scale(1.06);opacity:1}25%,88%{transform:scale(1);opacity:1}100%{opacity:0}}
