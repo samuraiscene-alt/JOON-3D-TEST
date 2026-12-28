@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {pref} from './state.js?v=09.3';
+import {pref} from './state.js?v=10.0';
 export const pulse={value:0},phase={value:0},mode={value:0},strength={value:1};
 export function setup(scene,renderer){
  const sun=new T.DirectionalLight(0xfff8ee,1.4);sun.position.set(-1.5,4,1.2);

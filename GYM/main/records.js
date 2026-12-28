@@ -1,9 +1,9 @@
-import {db,pref,save,stats,activation,day,groups,hold,weight,notify} from './state.js?v=09.3';
-import {byId,muscleLabels,areas} from './catalog.js?v=09.3';
-import {api,hooks,screens,$,gym,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,confirmAction,searchMatch,changed,t,fmt,name,count,showWeight,labelSet,amount} from './ui.js?v=09.3';
-import {editSet,setsPanel} from './workout.js?v=09.3';
-import {face} from './body.js?v=09.3';
-import {archiveUI} from './archive.js?v=09.3';
+import {db,pref,save,stats,activation,day,groups,hold,weight,notify} from './state.js?v=10.0';
+import {byId,muscleLabels,areas} from './catalog.js?v=10.0';
+import {api,hooks,screens,$,gym,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,confirmAction,searchMatch,changed,t,fmt,name,count,showWeight,labelSet,amount} from './ui.js?v=10.0';
+import {editSet,setsPanel} from './workout.js?v=10.0';
+import {face} from './body.js?v=10.0';
+import {archiveUI} from './archive.js?v=10.0';
 export const dateOf=str=>new Date(str+'T12:00:00');
 export function shift(str,n){const d=dateOf(str);d.setDate(d.getDate()+n);return day(d)}
 export function monthShift(str,n){

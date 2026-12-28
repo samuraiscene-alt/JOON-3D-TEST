@@ -1,5 +1,6 @@
-import {db,pref,save,notify,weight,kg,hold,stats,groups} from './state.js?v=09.3';
-import {byId,tools,muscleLabels} from './catalog.js?v=09.3';
+import {kitTerms} from './catalog.js?v=10.0';
+import {db,pref,save,notify,weight,kg,hold,stats,groups} from './state.js?v=10.0';
+import {byId,tools,muscleLabels} from './catalog.js?v=10.0';
 export const $=id=>document.getElementById(id),gym=$('gym'),content=$('content'),overlay=$('overlay');
 export const screens={},hooks={},api={};export const go=(type,data={},replace=false)=>api.go({type,...data},replace);
 export function refresh(){const y=content.scrollTop;api.render(api.page);content.scrollTop=y}
@@ -103,7 +104,7 @@ export function sortable(host,items,build,changed,actions){
 }
 export function searchMatch(ex,query){
  const norm=s=>s.toLowerCase().replace(/[\s·-]+/g,'');
- return norm([ex.name,ex.englishName,tools[ex.tool],ex.equipment,...[...ex.primary,...ex.secondary].map(k=>muscleLabels[k])].join(' ')).includes(norm(query))
+ return norm([ex.name,ex.englishName,kitTerms(ex),tools[ex.tool],ex.equipment,...[...ex.primary,...ex.secondary].map(k=>muscleLabels[k])].join(' ')).includes(norm(query))
 }
 export function fit(el){
  for(const b of el.querySelectorAll('.fit')){

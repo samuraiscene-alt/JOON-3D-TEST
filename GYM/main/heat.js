@@ -1,7 +1,7 @@
 // Join coincident vertices virtually, so the color gradient spans cut boundaries.
 // A pulse displaces only selected interior vertices. Topology stays fixed.
 import {BufferAttribute} from 'three';
-import {phase,mode,strength,pulse} from './visual.js?v=09.3';
+import {phase,mode,strength,pulse} from './visual.js?v=10.0';
 export function makeHeat(objects){
  const map=new Map(),surface=objects.filter(o=>o.userData.layer!=='deep');
  let next=0,edges=[];

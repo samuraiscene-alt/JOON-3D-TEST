@@ -1,18 +1,19 @@
-import {bindPoses,sequence,heartbeat} from './posing.js?v=09.3';
+import {requestMotion} from './motion.js?v=10.0';
+import {bindPoses,sequence,heartbeat} from './posing.js?v=10.0';
 let poseData,ceremony=null;
 function getPoses(){
  return poseData??=Promise.all(['poses','stride'].map(async key=>{
-  const r=await fetch('./'+key+'.json?v=09.3');if(!r.ok)throw Error('pose');return r.json()
+  const r=await fetch('./'+key+'.json?v=10.0');if(!r.ok)throw Error('pose');return r.json()
  })).catch(err=>{poseData=null;console.warn(err);return null})
 }
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=09.3';
-import {makeSampler,makeArrows} from './trajectory.js?v=09.3';
-import {exercises} from './catalog.js?v=09.3';
+import {apparatus,framing,usesBells} from './equipment.js?v=10.0';
+import {makeSampler,makeArrows} from './trajectory.js?v=10.0';
+import {exercises} from './catalog.js?v=10.0';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
-import {makeHeat,heatShader} from './heat.js?v=09.3';
-import {setup,phase,strength,pulse} from './visual.js?v=09.3';
-import {pref,save} from './state.js?v=09.3';
+import {makeHeat,heatShader} from './heat.js?v=10.0';
+import {setup,phase,strength,pulse} from './visual.js?v=10.0';
+import {pref,save} from './state.js?v=10.0';
 let appearance,ground,lastPaint=0;
 
 const $=id=>document.getElementById(id),vec=(...xyz)=>new T.Vector3(...xyz);
@@ -115,22 +116,19 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-09.3').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-10.0').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-09.3').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-10.0').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
 }
 async function prepare(sex,retry=false){
- const [gltf,motion]=await Promise.all([
-  readGLB('../assets/'+sources[sex]+'.glb',retry),
-  readGLB('./moves-'+sex+'-04.1.glb',retry)
- ]);
+ const gltf=await readGLB('../assets/'+sources[sex]+'.glb',retry);
  const root=gltf.scene,all=[],bones={},index=new Map(),outer=[];
  const height=sex==='Male'?1.82:1.68;
  root.traverse(o=>{
@@ -155,16 +153,11 @@ async function prepare(sex,retry=false){
   return h.matrixWorld.clone().invert().multiply(new T.Matrix4().makeTranslation(p)).multiply(new T.Matrix4().makeRotationX(Math.PI/2))
  });
  const clips=new Map(gltf.animations.map(c=>[c.name,c]));
- const replacements=new Map(motion.animations.map(c=>[c.name,c]));
- for(const {clip:key} of exercises.filter(e=>e.clip)){
-  const clip=replacements.get(key);
-  if(!clip?.duration||!clip.tracks.length||clip.tracks.some(t=>!bones[t.name.split('.')[0]]))throw Error('Invalid motion '+key);
-  clips.set(key,clip)
- }
+ for(const {clip} of exercises)clips.delete(clip);
  const body={sex,root,all,outer,bones,grip,index,height,paint:makeHeat(all),clips,mixer:new T.AnimationMixer(root)};
  body.trajectory=makeSampler(body);
  setClip(body,'Standing');
- getPoses();
+
  body.mirror=reflection(body);
  return body
 }
@@ -323,8 +316,8 @@ function render(now){
  positionCamera();
  const {yaw}=pose;
  $('front').setAttribute('aria-pressed',Math.cos(yaw)>=0);$('back').setAttribute('aria-pressed',Math.cos(yaw)<0);
- if(moving){current.mixer.update(Math.min(.15,(now-previous)/1000));current.root.updateMatrixWorld(true)}
- if(viewState.clip)updateMotion();
+ if(moving){current.mixer.update(Math.max(0,Math.min(.15,(now-previous)/1000)));current.root.updateMatrixWorld(true)}
+ if(viewState.clip===current.clip)updateMotion();
  previous=now;
  renderer.render(scene,cam);
  if(!current.poster&&current.clip==='Standing'&&!viewState.regions?.length&&canvas.width&&canvas.height&&!orbit){
@@ -358,7 +351,36 @@ export function toggleDeep(){
  if(!current||!viewState.clip)return;
  viewState.showDeep=!viewState.showDeep;paintMuscles();updateFrame()
 }
+const inFlight=new Map();
+async function getMotion(b,ex){
+ try{return await requestMotion(ex,b)}
+ catch(err){
+  // Keep already cached 04.1 packs usable across offline upgrades.
+  if(!('caches' in window)||!await caches.match('./moves-'+b.sex+'-04.1.glb'))throw err;
+  const pack=await readGLB('./moves-'+b.sex+'-04.1.glb',false);
+  const result=pack.animations.find(c=>c.name===ex.clip);
+  if(!result)throw err;return result
+ }
+}
+let waiting;
 function show(){
+ if(waiting){canvas.style.visibility='';$('error').hidden=true;waiting=null}
+ const b=current,view=viewState,ex=exercises.find(x=>x.clip===view.clip);
+ if(ex&&!b.clips.has(ex.clip)){
+  moving=false;ceremony=null;canvas.style.visibility='hidden';
+  const id=b.sex+'/'+ex.id,job=waiting={};
+  if(!inFlight.has(id))inFlight.set(id,getMotion(b,ex).finally(()=>inFlight.delete(id)));
+  const active=()=>job===waiting&&b===current&&viewState===view;
+  inFlight.get(id).then(clip=>{
+   if(!active())return;
+   b.clips.set(ex.clip,clip);show();compose(true);updateFrame();
+   const loaded=[...b.clips.keys()].filter(k=>k!==ex.clip&&exercises.some(x=>x.clip===k));
+   if(loaded.length>=4){const old=loaded[0];b.mixer.uncacheClip(b.clips.get(old));b.clips.delete(old)}
+  }).catch(err=>{
+   if(!active())return;
+   console.warn(err);$('error').hidden=false;$('retry').onclick=()=>show()
+  });return
+ }
  const {clip}=viewState;
  ceremony=null;paintMuscles();
  setClip(current,clip||'Standing');
@@ -559,12 +581,12 @@ export function frameBody(group){
  aim(point,pose.dist*.66,pose.yaw,false,Math.tan(pose.pitch))
 }
 export function face(yaw){if(current){resetLens();aim(vec(0,current.height*.481,0),homeDistance,yaw)}}
-export function model(sex){if(current?.sex!==sex)load(sex)}
+export function model(sex){if(current?.sex!==sex||loading&&loading!==sex)load(sex)}
 export function display(state={}){
  resetLens();
  if(!state.focus&&!state.clip&&(viewState.focus||viewState.clip))orientation=0;
  viewState=state;
  if(current){show();compose(!!state.record||!!state.preview)}
 }
-export function toggleMotion(){viewState.paused=!viewState.paused;moving=!viewState.paused;previous=performance.now();updateFrame();return moving}
+export function toggleMotion(){viewState.paused=!viewState.paused;moving=!waiting&&!viewState.paused;previous=performance.now();updateFrame();return moving}
 

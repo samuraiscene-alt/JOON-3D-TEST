@@ -1,8 +1,8 @@
-import {selectPoses} from './posing.js?v=09.3';
-import {db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=09.3';
-import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=09.3';
-import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=09.3';
-import {display,toggleMotion,frameBody} from './body.js?v=09.3';
+import {selectPoses} from './posing.js?v=10.0';
+import {db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.0';
+import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=10.0';
+import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=10.0';
+import {display,toggleMotion,frameBody} from './body.js?v=10.0';
 let interval,resize,filter,completion;
 const draft=()=>db.draft;
 const active=()=>draft()?.items.findIndex(x=>!!x.timer)??-1;

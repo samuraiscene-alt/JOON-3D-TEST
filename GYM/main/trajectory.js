@@ -58,13 +58,13 @@ export function makeSampler(body){
     action.time=j*duration/n;mixer.update(0);root.updateMatrixWorld(true);
     for(const t of tracks)t.points.push(t.local.clone().applyMatrix4(t.bone.matrixWorld).add(t.offset))
    }
-   action.stop();
+   action.stop();mixer.uncacheClip(action.getClip());
    for(const t of tracks){
     t.duration=duration;t.lengths=[0];
     for(let j=1;j<=n;j++)t.lengths.push(t.lengths[j-1]+t.points[j].distanceTo(t.points[j-1]));
    }
   }
-  cache.set(clip,tracks);
+  if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(clip,tracks);
   return tracks
  }
 }
