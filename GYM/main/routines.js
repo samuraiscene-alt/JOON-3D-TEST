@@ -1,9 +1,9 @@
-import {db,pref,uid,save,notify,groups,defaults,plan,newDraft,entry,previous,goalOf,weight,day,stats} from './state.js?v=09.1';
-import {api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,editor,sortable,changed,t,fmt,name,count,amount,showWeight} from './ui.js?v=09.1';
-import {pickList} from './workout.js?v=09.1';
-import {validateRoutine,receive,download} from './archive.js?v=09.1';
-import {chart,localDate,shift} from './records.js?v=09.1';
-import {byId} from './catalog.js?v=09.1';
+import {db,pref,uid,save,notify,groups,defaults,plan,newDraft,entry,previous,goalOf,weight,day,stats} from './state.js?v=09.2';
+import {api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,editor,sortable,changed,t,fmt,name,count,amount,showWeight} from './ui.js?v=09.2';
+import {pickList} from './workout.js?v=09.2';
+import {validateRoutine,receive,download} from './archive.js?v=09.2';
+import {chart,localDate,shift} from './records.js?v=09.2';
+import {byId} from './catalog.js?v=09.2';
 const presets=[['상체',['db-press','db-lateral','row','curl']],['복부',['crunch','bird-dog','side-plank']],['하체',['squat','leg-curl','calf']],['전신',['squat','push-up','row','bird-dog']]];
 const find=id=>db.routines.find(x=>x.id===id);
 const runs=id=>db.history.filter(h=>h.routine?.id===id).sort((a,b)=>b.start-a.start);
@@ -127,7 +127,13 @@ screens.routineEdit=s=>{
  const host=stack(labeled('루틴 이름',field('루틴 이름',r.name,v=>r.name=v)),labeled('메모',field('메모',r.note,v=>r.note=v)));
  const order=div('order');
  sortable(order,r.items,x=>[btn(stack(text(name(x.id)),small([showWeight(x),amount(x.id,x),x.goal?count(x.goal,'세트'):null].filter(Boolean).join(' · '))),()=>editor(x.id,x,y=>{Object.assign(x,goalOf(y));refresh()},{remove:()=>{r.items.splice(r.items.indexOf(x),1);refresh()}}),'pick grow')],refresh,x=>[danger('삭제',()=>{r.items.splice(r.items.indexOf(x),1);refresh()})]);
- host.append(order,btn('+ '+t('운동 추가'),()=>modal('운동 추가',(box,close)=>box.append(pickList({exclude:r.items.map(x=>x.id),add:ids=>{r.items.push(...ids.map(id=>plan(id,false)));close();refresh()}})))),
+ host.append(order,btn('+ '+t('운동 추가'),()=>{
+  const popup=modal('운동 추가',(box,close)=>box.append(pickList({exclude:r.items.map(x=>x.id),add:ids=>{
+   r.items.push(...ids.map(id=>plan(id,false)));close();refresh()
+  }})));
+  popup.classList.add('routinePicker');
+  popup.addEventListener('close',()=>{if(api.page.type==='routineEdit')refresh()},{once:true})
+ }),
  primary('저장',()=>{if(!r.name.trim()||!r.items.length)return notify('이름과 운동을 입력하세요');store(structuredClone(r));working=null;go('routines',{},true)}));
  if(orig)host.append(line(btn('발전 기록',()=>go('routineStats',{id:orig.id})),btn('복제',()=>edit(copy(r))),btn('공유',()=>share(orig))),
  btn(orig.archived?'복원':'보관함 이동',()=>{orig.archived=!orig.archived;if(orig.archived)unlink(orig.id);save();go('routines',{},true)}),danger('삭제',()=>remove(orig)));

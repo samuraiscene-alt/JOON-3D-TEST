@@ -1,10 +1,10 @@
-import {byId,regionArea} from './catalog.js?v=09.1';
+import {byId,regionArea} from './catalog.js?v=09.2';
 export const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 export const pad=x=>String(x).padStart(2,'0');
 export function day(t=Date.now()){
  const d=new Date(t);return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
 }
-export const defaults=()=>({version:1,history:[],favorites:[],routines:[],draft:null,schedule:{mode:'week',week:{},cycle:[],anchor:day(),exceptions:{}},prefs:{unit:'kg',height:'cm',month:0,week:1,seconds:600,rest:60,reps:12,hold:30,sex:'Male',quality:'auto',glow:true,shadows:true,light:true,warning:true,reduce:false,voice:false,sound:false,vibrate:false,language:'auto'}});
+export const defaults=()=>({version:1,history:[],favorites:[],routines:[],draft:null,schedule:{mode:'week',week:{},cycle:[],anchor:day(),exceptions:{}},prefs:{unit:'kg',height:'cm',month:0,week:1,seconds:600,rest:60,restEnabled:true,reps:12,hold:30,sex:'Male',quality:'auto',glow:true,shadows:true,light:true,warning:true,reduce:false,voice:false,sound:false,vibrate:false,language:'auto'}});
 export const db=defaults(),pref=db.prefs;
 const key='joon-gym:local:v1';
 let base,serial=Promise.resolve(),last,failed=false;
@@ -64,6 +64,10 @@ export const clock=(now=Date.now())=>({start:now,skipped:0,pause:null});
 export function time(seconds){
  const n=Math.abs(Math.trunc(seconds));return (seconds<0?'-':'')+pad(Math.floor(n/60))+':'+pad(n%60)
 }
+export function precise(ms){
+ const n=Math.floor(Math.abs(ms)/10);
+ return (ms<0?'-':'')+pad(Math.floor(n/6000))+':'+pad(Math.floor(n/100)%60)+':'+pad(n%100)
+}
 export function previous(id){for(const h of [...db.history].sort((a,b)=>b.start-a.start)){const x=h.items.find(i=>i.id===id);if(x)return x}}
 export function plan(id,prior=true){
  const last=prior&&previous(id)?.sets.at(-1);
@@ -83,7 +87,7 @@ export function stop(d,i){
 export function complete(e,now=Date.now()){
  if(!e.timer||e.timer.pause!=null||now-(e.lastTap??0)<900||!Number.isInteger(e.amount)||e.amount<1||e.amount>9999||!Number.isFinite(e.kg)||e.kg<0)return false;
  e.lastTap=now;e.sets.push({id:uid(),kg:e.kg,original:e.original??weight(e.kg),unit:e.unit??pref.unit,amount:e.amount,hands:e.hands});
- e.break=e.rest>0?clock(now):null;return true
+ e.break=pref.restEnabled&&e.rest>0?clock(now):null;return true
 }
 export function volume(id,s){return hold(id)?0:s.kg*s.amount*(byId.get(id).tool==='dumbbell'?s.hands:1)}
 export function stats(items){

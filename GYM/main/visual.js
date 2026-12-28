@@ -1,6 +1,6 @@
 import * as T from 'three';
-import {pref} from './state.js?v=09.1';
-export const phase={value:0},mode={value:0},strength={value:1};
+import {pref} from './state.js?v=09.2';
+export const pulse={value:0},phase={value:0},mode={value:0},strength={value:1};
 export function setup(scene,renderer){
  const sun=new T.DirectionalLight(0xfff8ee,1.4);sun.position.set(-1.5,4,1.2);
  sun.target.position.set(0,.4,0);scene.add(sun,sun.target);sun.castShadow=true;
@@ -13,7 +13,7 @@ export function setup(scene,renderer){
  const metal=new Map();
  return (state,bells,rig)=>{
   const studio=!!state.training;
-  mode.value=state.lit?1:0;phase.value=state.celebrate?0:1;
+  pulse.value=0;mode.value=state.lit?1:0;phase.value=state.celebrate?0:1;
   sun.visible=studio&&pref.light;
   for(const [o,i] of lights)if(i)o.intensity=studio?i*(o.color.r<.2?.07:.62):i;
   renderer.shadowMap.enabled=studio&&pref.shadows&&pref.light;

@@ -1,12 +1,17 @@
+import {bindPoses,sequence} from './posing.js?v=09.2';
+let poseData,ceremony=null;
+function getPoses(){
+ return poseData??=fetch('./poses.json?v=09.2').then(r=>{if(!r.ok)throw Error('pose');return r.json()}).catch(err=>{poseData=null;console.warn(err);return null})
+}
 import * as T from 'three';
-import {apparatus,framing,usesBells} from './equipment.js?v=09.1';
-import {makeSampler,makeArrows} from './trajectory.js?v=09.1';
-import {exercises} from './catalog.js?v=09.1';
+import {apparatus,framing,usesBells} from './equipment.js?v=09.2';
+import {makeSampler,makeArrows} from './trajectory.js?v=09.2';
+import {exercises} from './catalog.js?v=09.2';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
-import {makeHeat,heatShader} from './heat.js?v=09.1';
-import {setup,phase,strength} from './visual.js?v=09.1';
-import {pref,save} from './state.js?v=09.1';
-let appearance,ground,rotationStart=null,lastPaint=0;
+import {makeHeat,heatShader} from './heat.js?v=09.2';
+import {setup,phase,strength,pulse} from './visual.js?v=09.2';
+import {pref,save} from './state.js?v=09.2';
+let appearance,ground,lastPaint=0;
 
 const $=id=>document.getElementById(id),vec=(...xyz)=>new T.Vector3(...xyz);
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -100,13 +105,13 @@ function reflection(body){
  return mirror
 }
 async function readGLB(url,retry){
- if(retry&&'caches' in window)await caches.open('joon-gym-main-09.1').then(c=>c.delete(url)).catch(()=>{});
+ if(retry&&'caches' in window)await caches.open('joon-gym-main-09.2').then(c=>c.delete(url)).catch(()=>{});
  const response=await fetch(url,{cache:retry?'reload':'force-cache'});
  if(!response.ok)throw Error('GLB '+response.status);
  const data=await response.arrayBuffer();
  if(new DataView(data).getUint32(0,true)!==0x46546c67)throw Error('Invalid model');
  // A first visit or a worker upgrade can take control midway through a download.
- if('caches' in window)await caches.open('joon-gym-main-09.1').then(async cache=>{
+ if('caches' in window)await caches.open('joon-gym-main-09.2').then(async cache=>{
   if(!await cache.match(url))await cache.put(url,new Response(data,{headers:{'Content-Type':'model/gltf-binary'}}))
  }).catch(()=>{});
  return new GLTFLoader().parseAsync(data,new URL('.',new URL(url,location.href)).href)
@@ -149,10 +154,12 @@ async function prepare(sex,retry=false){
  const body={sex,root,all,outer,bones,grip,index,height,paint:makeHeat(all),clips,mixer:new T.AnimationMixer(root)};
  body.trajectory=makeSampler(body);
  setClip(body,'Standing');
+ getPoses();
  body.mirror=reflection(body);
  return body
 }
 function setClip(b,name){
+ if(b.binding){b.binding.restore();b.binding=null}
  if(b.clip===name)return;
  b.mixer.stopAllAction();
  b.action=b.mixer.clipAction(b.clips.get(name));b.action.reset().play();b.mixer.update(0);
@@ -181,7 +188,7 @@ function aim(target,dist,yaw,snap=false,elevation=.058){
 function compose(snap=false){
  const {focus,side=1,clip,regions=[]}=viewState;
  const h=current.height;
- const fov=Math.tan(cam.fov*Math.PI/360)*(viewState.training||viewState.celebrate?.79:1);
+ const fov=Math.tan(cam.fov*Math.PI/360)*(viewState.celebrate?.76:viewState.training?.79:1);
  homeDistance=h*Math.max(1.095,.545/cam.aspect)/(2*fov);
  const center=vec(0,h*.481,0);
  if(clip){
@@ -280,10 +287,17 @@ function render(now){
  const cap=pref.quality==='low'?24:pref.quality==='high'?60:pref.quality==='balanced'?30:navigator.hardwareConcurrency<=4?24:45;
  if((moving||viewState.celebrate)&&!orbit&&!centering&&now-lastPaint<1000/cap-1){updateFrame();return}
  lastPaint=now;
- if(viewState.celebrate){
-  const u=rotationStart===null?1:Math.min(1,(now-rotationStart)/6000);
-  if(rotationStart!==null){pose.yaw=Math.PI*2*u*u*(3-2*u);if(u===1)rotationStart=null}
-  phase.value=pref.reduce||reduce.matches?1:Math.min(1,u*5)*(.86+.14*Math.sin(now*.003));
+ if(ceremony){
+  const quiet=pref.reduce||reduce.matches,ms=quiet?15000:Math.max(0,now-ceremony.start);
+  const wave=quiet?0:Math.pow(.5-.5*Math.cos(Math.PI*(ms/1000)),2);
+  const appear=Math.min(1,ms/1900);
+  phase.value=appear*(quiet?1:.65+.56*wave);
+  pulse.value=appear*wave;
+  if(current.binding&&!ceremony.held){
+   const yaw=sequence(current.binding,viewState.order,ms);
+   if(!ceremony.manual)pose.yaw=yaw;
+   ceremony.held=ms>=14000
+  }
  }
  if(orbit){
   const t=T.MathUtils.clamp((now-orbit.start)/600,0,1),u=t*t*(3-2*t),a=orbit.from;
@@ -331,11 +345,17 @@ export function toggleDeep(){
 }
 function show(){
  const {clip}=viewState;
- paintMuscles();
+ ceremony=null;paintMuscles();
  setClip(current,clip||'Standing');
  equipment.set(clip,current);
  ground=appearance(viewState,weights,equipment.rig);strength.value=pref.glow?(pref.quality==='low'?.3:1):0;
- rotationStart=viewState.celebrate&&!pref.reduce&&!reduce.matches?performance.now():null;
+ if(viewState.celebrate){
+  const seq=ceremony={start:performance.now(),manual:false},b=current;
+  getPoses().then(data=>{
+   if(!data||ceremony!==seq||b!==current)return;
+   b.binding=bindPoses(b,data[b.sex]);seq.start=performance.now();updateFrame()
+  })
+ }
  weights.forEach(o=>o.visible=usesBells(clip));arrows([],0,current.height);
  moving=!!clip&&!viewState.paused;
  previous=performance.now()
@@ -452,7 +472,7 @@ function bindPointers(){
  canvas.onpointerdown=e=>{
   if(!current||loading||e.button!==0||pointer.size>=2)return;
   canvas.setPointerCapture(e.pointerId);pointer.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  orbit=null;rotationStart=null;
+  orbit=null;if(ceremony)ceremony.manual=true;
   if(pointer.size===1)gesture=single(pointer.get(e.pointerId));
   else{const {gap,mid}=pinch();gesture={drag:true,gap,zoomed:closeUp(),start:beginZoom(mid)}}
  };
@@ -529,7 +549,7 @@ export function display(state={}){
  resetLens();
  if(!state.focus&&!state.clip&&(viewState.focus||viewState.clip))orientation=0;
  viewState=state;
- if(current){show();compose(!!state.record)}
+ if(current){show();compose(!!state.record||!!state.preview)}
 }
 export function toggleMotion(){viewState.paused=!viewState.paused;moving=!viewState.paused;previous=performance.now();updateFrame();return moving}
 

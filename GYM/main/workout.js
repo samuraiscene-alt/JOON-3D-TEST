@@ -1,7 +1,8 @@
-import {db,pref,save,notify,clock,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,complete,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=09.1';
-import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=09.1';
-import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=09.1';
-import {toggleMotion,frameBody} from './body.js?v=09.1';
+import {selectPoses} from './posing.js?v=09.2';
+import {db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,complete,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=09.2';
+import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=09.2';
+import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=09.2';
+import {display,toggleMotion,frameBody} from './body.js?v=09.2';
 let interval,resize,filter;
 const draft=()=>db.draft;
 const active=()=>draft()?.items.findIndex(x=>!!x.timer)??-1;
@@ -9,7 +10,7 @@ export function homeLabel(){
  $('today').textContent=t(draft()?.items.length?'오늘 운동 이어하기':'오늘 운동 시작');hooks.home?.()
 }
 export function clearSessionUI(){
- clearInterval(interval);resize?.disconnect();overlay.replaceChildren();gym.classList.remove('full','training','finished','alarm','daily');gym.style.removeProperty('--daily');$('schedule')?.remove();
+ cancelAnimationFrame(interval);resize?.disconnect();overlay.replaceChildren();gym.classList.remove('full','training','finished','alarm','daily');gym.style.removeProperty('--daily');$('schedule')?.remove();
 }
 export function addExercise(id){
  const d=db.draft??=newDraft();
@@ -38,9 +39,11 @@ export function pickList({initial=[],add,exclude=[],groupOnly=false}){
    const id=ex.id,fav=db.favorites.includes(id),keys=[...ex.primary,...ex.secondary];
    if(mode==='fav'&&!fav||zonesOn.length&&!zones(ex).some(k=>zonesOn.includes(k))||tool&&ex.tool!==tool||area&&!keys.some(k=>regionArea[k]===area)||muscle&&!keys.includes(muscle)||!searchMatch(ex,query))continue;
    const on=picked.has(id);
+   const show=()=>{display({clip:ex.clip,regions:ex.primary,assist:ex.secondary,lit:true,preview:true,paused:pref.reduce||matchMedia('(prefers-reduced-motion: reduce)').matches})};
+   const toggle=()=>{on?picked.delete(id):picked.add(id);list();show()};
    rows.append(line(btn(fav?'★':'☆',()=>{db.favorites=fav?db.favorites.filter(k=>k!==id):[...db.favorites,id];save();list()},'iconBtn'+(fav?' mint':''),'즐겨찾기'),
-    btn(stack(text(ex.name),small(tools[ex.tool])),()=>{on?picked.delete(id):picked.add(id);list()},'pick grow'+(on?' marked':'')),
-    btn(on?'✓':'+',()=>{on?picked.delete(id):picked.add(id);list()},'round'+(on?' on':''),ex.name)))
+    btn(stack(text(ex.name),small(tools[ex.tool])),toggle,'pick grow'+(on?' marked':'')),
+    btn(on?'✓':'+',toggle,'round'+(on?' on':''),ex.name)))
   }
   if(!rows.childElementCount)rows.append(small('검색 결과가 없습니다.'));
   submit.disabled=!picked.size;submit.textContent=t('추가')+' · '+picked.size
@@ -95,6 +98,7 @@ screens.start=()=>{
  content.append(stack(d.routine?heading(d.routine.name):null,primary((selected.timer?t('이어하기'):t('운동 시작'))+' · '+name(selected.id),()=>open(selected)),order,btn('+ '+t('운동 추가'),()=>go('choose')),btn('오늘 운동 종료',()=>finish(d),'chip finishBtn')))
 };
 function numPad(e,k,draw){
+ if(k==='amount'&&hold(e.id))return pickDuration('유지 시간',e.amount,9999,v=>{e.amount=v;save();draw()},1);
  const w=k==='kg',id=e.id,label=w?({barbell:'바 포함 총중량',dumbbell:'덤벨 1개 중량',body:'추가 중량'})[byId.get(id).tool]||'중량':hold(id)?'유지 시간 (초)':'횟수';
  modal(label,(box,close)=>{
   let n=w?inputWeight(e):e.amount;
@@ -112,12 +116,13 @@ screens.train=s=>{
  const ex=byId.get(e.id);gym.classList.add('full','training');
  let paused=pref.reduce||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const back=()=>go('start',{},true);
- const timer=btn('',()=>{if(e.timer){pause(e.timer);save();tick()}else editItem(e)},'clock','타이머 일시정지 및 재개');
+ const timer=btn('',()=>{if(e.timer){pause(e.timer);save();draw()}else editItem(e)},'clock','타이머 일시정지 및 재개');
  const rest=btn('',()=>{pause(e.break);save();tick()},'rest','휴식');
  const top=div('trainTop glass',btn(stack(h('strong','',ex.name),ex.name!==ex.englishName?small(ex.englishName):null),back,'pick grow','오늘 운동'),timer);
  const rail=div('rail');
  const tools=btn('···',()=>modal('운동 설정',(box,close)=>{
   const action=(s,fn)=>btn(s,()=>{close();fn()});
+  if(e.timer||e.sets.length)box.append(primary('종목 완료',()=>{close();stop(d,d.items.indexOf(e));save();back()}));
   box.append(action('오늘 운동',back),action('목표 설정',()=>editItem(e)),action('운동 방법',()=>go('detail',{exercise:e.id})),
    action('운동 추가',()=>go('choose')),line(...['전신',...groups].map((g,i)=>action(g,()=>frameBody(i)))));
   if(e.sets.length)box.append(setsPanel(e,changed));
@@ -127,8 +132,19 @@ screens.train=s=>{
  rail.append(rest,motion,tools);
  const bottom=div('caps glass');
  let over=false;
+ function sizeTitle(){
+  const label=top.querySelector('.stack');
+  for(const item of label.children){
+   item.style.fontSize='';item.style.transform='';
+   const scale=label.clientWidth/Math.max(1,item.offsetWidth);
+   if(scale<1){
+    item.style.fontSize=Math.max(item.tagName==='STRONG'?11:10,parseFloat(getComputedStyle(item).fontSize)*scale)+'px';
+    item.style.transform='scaleX('+Math.min(1,label.clientWidth/Math.max(1,item.offsetWidth))+')'
+   }
+  }
+ }
  function draw(){
-  const live=!!e.timer;
+  const live=!!e.timer&&!e.timer.pause;
   const cell=(s,fn,c='')=>btn(s,fn,'cap fit '+c);
   const done=cell('세트 완료',()=>{
    if(!complete(e))return;
@@ -138,21 +154,25 @@ screens.train=s=>{
   bottom.replaceChildren(cell(count(e.sets.length+1,'세트'),()=>editItem(e)),cell(hold(e.id)?'—':showWeight(e),()=>{if(!hold(e.id))numPad(e,'kg',draw)}),
    cell(amount(e.id,e),()=>numPad(e,'amount',draw)),done,
    cell(live?'STOP':'START',()=>{
-    if(live){stop(d,d.items.indexOf(e));save();back()}
+    if(e.timer){pause(e.timer);save();draw()}
     else if(begin(d,d.items.indexOf(e))){save();announce('운동 시작');draw()}
    },live?'stop':'go'));
   bottom.children[1].disabled=hold(e.id);
-  fit(bottom);tick()
+  fit(bottom);tick();sizeTitle()
  }
  function tick(){
   if(!e.timer&&timer.dataset.running==='yes')return;
-  const elapsedSec=Math.floor(elapsed(e.timer)/1000);
-  const left=e.seconds?e.seconds-elapsedSec:elapsedSec;
-  timer.textContent=(e.timer?.pause?'Ⅱ ':'')+time(left);
+  const elapsedSec=elapsed(e.timer);
+  const left=e.seconds?e.seconds*1000-elapsedSec:elapsedSec;
+  const stamp=precise(left);
+  if(timer.textContent!==stamp)timer.textContent=stamp;
+  timer.dataset.paused=!!e.timer?.pause;
+  timer.classList.toggle('long',Math.abs(left)>=6000000||e.seconds>=6000);
   timer.dataset.running=e.timer?'yes':'no';
-  timer.dataset.tone=left<0?'red':e.seconds&&left<=10?'orange':'';
+  timer.dataset.tone=left<0?'red':e.seconds&&left<=10000?'orange':'';
   gym.classList.toggle('alarm',left<0&&pref.warning&&!pref.reduce&&!e.timer?.pause);
   if(left<0&&!over){over=true;announce('시간 초과')}
+  if(!pref.restEnabled)e.break=null;
   if(e.break){
    const wait=e.rest-Math.floor(elapsed(e.break)/1000);
    rest.textContent=(e.break.pause?'Ⅱ ':t('휴식')+' ')+time(wait);
@@ -161,8 +181,14 @@ screens.train=s=>{
   rest.hidden=!e.break;
   if(bottom.children.length)bottom.children[3].disabled=!e.timer||!!e.timer.pause
  }
- overlay.append(top,rail,bottom);draw();interval=setInterval(tick,250);
- resize=new ResizeObserver(()=>fit(bottom));resize.observe(bottom);
+ overlay.append(top,rail,bottom);draw();
+ function step(){
+  if(!timer.isConnected)return;
+  if(e.timer&&!e.timer.pause||e.break&&!e.break.pause)tick();
+  interval=requestAnimationFrame(step)
+ }
+ interval=requestAnimationFrame(step);
+ resize=new ResizeObserver(()=>{fit(bottom);sizeTitle()});resize.observe(bottom);resize.observe(timer);
  return {clip:ex.clip,regions:ex.primary,assist:ex.secondary,paused,lit:true,training:true}
 };
 screens.finish=s=>{
@@ -174,5 +200,6 @@ screens.finish=s=>{
  const top=div('congrats',h('b','','✓'),text('오늘 운동 완료'));
  overlay.append(top,bar);hooks.after?.(top,r);
  resize=new ResizeObserver(()=>fit(bar));resize.observe(bar);fit(bar);
- return {...activation(r.items),celebrate:true}
+ const today=db.history.filter(h=>h.date===r.date);
+ return {...activation(r.items),celebrate:true,order:selectPoses(today)}
 };

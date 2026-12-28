@@ -1,7 +1,7 @@
 // Join coincident vertices virtually, so the color gradient spans cut boundaries.
 // A pulse displaces only selected interior vertices. Topology stays fixed.
 import {BufferAttribute} from 'three';
-import {phase,mode,strength} from './visual.js?v=09.1';
+import {phase,mode,strength,pulse} from './visual.js?v=09.2';
 export function makeHeat(objects){
  const map=new Map(),surface=objects.filter(o=>o.userData.layer!=='deep');
  let next=0,edges=[];
@@ -26,7 +26,23 @@ export function makeHeat(objects){
  for(const o of surface)for(const i of o.indices)labels.set(i,labels.has(i)&&labels.get(i)!==o.name?'*':o.name);
  for(const o of surface){
   const g=o.geometry;g.setAttribute('rim',new BufferAttribute(Float32Array.from(o.indices,k=>labels.get(k)==='*'?1:0),1));
-  g.setAttribute('level',new BufferAttribute(new Float32Array(o.indices.length),1))
+  g.setAttribute('level',new BufferAttribute(new Float32Array(o.indices.length),1));
+  // Pin every shared border. Fade through three rings before displacing along bind normals.
+  const p=g.attributes.position,idx=g.index.array,a=g.attributes.falloff;
+  if(!a)continue;
+  const mask=Float32Array.from(o.indices,k=>labels.get(k)==='*'?0:1);
+  for(let pass=0;pass<3;pass++){
+   const src=mask.slice();
+   for(let j=0;j<idx.length;j+=3){
+    const u=idx[j],v=idx[j+1],w=idx[j+2],d=Math.min(src[u],src[v],src[w])+.25;
+    for(const k of [u,v,w])mask[k]=Math.min(mask[k],d)
+   }
+  }
+  g.computeBoundingBox();
+  const b=g.boundingBox,spans=['x','y','z'].map(k=>b.max[k]-b.min[k]).sort((a,b)=>a-b);
+  const radius=Math.min(.005,spans[1]*.5*.04);
+  for(let i=0;i<p.count;i++)a.setX(i,radius*mask[i]*mask[i]*(3-2*mask[i]));
+  a.needsUpdate=true
  }
  for(let i=0;i<e.length;i+=2)degree[e[i]]++;
  return (selected,levels={})=>{
@@ -52,11 +68,11 @@ export function makeHeat(objects){
 export function heatShader(mat,amp,glow){
  mat.customProgramCacheKey=()=> 'GYM-heat-3';
  mat.onBeforeCompile=shader=>{
-  shader.uniforms.pump=amp;shader.uniforms.glow=glow;
+  shader.uniforms.pump=pulse;shader.uniforms.glow=glow;
   Object.assign(shader.uniforms,{phase,mode,strength});
   shader.vertexShader='attribute float rim; attribute float level; varying vec2 vRim;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvRim=vec2(rim,level);');
   shader.fragmentShader='uniform float mode; uniform float phase; uniform float strength; varying vec2 vRim;\n'+shader.fragmentShader;
-  shader.vertexShader='attribute float falloff; attribute vec2 heat; uniform float pump; varying vec2 vHeat;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHeat=heat; transformed += normal * pump * falloff;');
+  shader.vertexShader='attribute float falloff; attribute vec2 heat; uniform float pump; varying vec2 vHeat;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vHeat=heat; transformed += normal * pump * falloff * level;');
   shader.fragmentShader='varying vec2 vHeat; uniform float glow;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   float coverage=smoothstep(.09,.92,vHeat.x+vHeat.y);
   vec3 tint=mix(vec3(1.,.16,.008),vec3(.88,.002,.017),smoothstep(.25,.7,vHeat.x));

@@ -137,3 +137,24 @@ h1{white-space:normal;font-size:clamp(14px,4cqw,19px);text-align:center;line-hei
 #gym .trainTop strong{font-size:clamp(14px,4.15vw,21px)}
 @media(max-width:360px){#gym nav button{font-size:10px}#gym .rail{right:6px}#gym .trainTop{padding:5px 11px}#gym .toggle button{font-size:12px}#gym .routes svg{width:16px}}
 @media(prefers-reduced-motion:reduce){#gym.alarm #overlay:before{display:none}}
+
+.dataLink{width:100%;border:var(--stroke);border-radius:26px;padding:0 16px;background:#ffffff08}
+.dataLink span:last-child{font-size:24px;color:var(--silver);flex:0}
+.dataLink span:first-child{text-align:left}
+.dataSheet,.pickerSheet{background:rgba(5,12,12,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+@media(prefers-reduced-motion:no-preference){body:not(.quiet) .dataSheet[open],body:not(.quiet) .pickerSheet[open]{animation:slideSheet .24s ease-out}}
+@keyframes slideSheet{from{transform:translateY(60%);opacity:.1}}
+.wheels{position:relative;display:flex;justify-content:center;gap:12%;font-variant-numeric:tabular-nums}
+.wheels:before{content:'';position:absolute;left:0;right:0;top:88px;height:44px;border-radius:16px;background:#b3ffe416;pointer-events:none}
+.wheel{width:clamp(70px,20vw,92px);height:220px;padding:88px 0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.digit{text-align:center;scroll-snap-align:center;line-height:44px;height:44px;color:#c6d2cf;font-size:21px;cursor:pointer;user-select:none}
+.digit.at{color:#56ffc2;font-size:26px;font-weight:700}
+.trainTop .pick,.trainTop .stack{display:block;width:100%;min-width:0}
+.trainTop .stack>*{display:block;white-space:nowrap;width:max-content;transform-origin:left center}
+#gym .clock{font-size:clamp(23px,7.2vw,37px);letter-spacing:-.045em;flex:none;justify-content:flex-end;min-width:4.75em;font-variant-numeric:tabular-nums;line-height:1.1}
+#gym .clock.long{font-size:clamp(19px,6vw,31px);min-width:5.8em}
+#gym .clock[data-paused=true]{opacity:.8}
+@media(orientation:landscape) and (max-height:540px){#gym .trainTop{max-width:65%}#gym .clock{font-size:23px}}
+
+.routinePicker{max-height:66dvh}.routinePicker::backdrop{background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}

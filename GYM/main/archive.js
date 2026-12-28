@@ -1,6 +1,6 @@
-import {db,pref,save,hydrate,defaults,stats,day,zones,hold,kg,notify} from './state.js?v=09.1';
-import {byId} from './catalog.js?v=09.1';
-import {modal,btn,danger,primary,confirmAction,small,text,t,refresh,go,hooks} from './ui.js?v=09.1';
+import {db,pref,save,hydrate,defaults,stats,day,zones,hold,kg,notify} from './state.js?v=09.2';
+import {byId} from './catalog.js?v=09.2';
+import {modal,btn,danger,primary,confirmAction,small,text,t,refresh,go,hooks} from './ui.js?v=09.2';
 export const format='GYM-archive';
 const ok=v=>{if(!v)throw Error('invalid data')};
 const num=(x,max=1e13)=>Number.isFinite(x)&&x>=0&&x<=max;
@@ -47,6 +47,7 @@ export function unpack(file){
   ok(d.items.filter(e=>e.timer).length<=1)
  }
  const p=v.prefs;
+ if(p.restEnabled===undefined)p.restEnabled=true;
  if(p.heightCm!==undefined)ok(num(p.heightCm,305));
  for(const [k,value] of Object.entries(defaults().prefs))ok(typeof p[k]===typeof value);
  ok(['kg','lb'].includes(p.unit)&&['cm','ft'].includes(p.height)&&['Male','Female'].includes(p.sex)&&['auto','low','balanced','high'].includes(p.quality));
@@ -89,10 +90,10 @@ function backup(){
  const obj=pack(),size=download('GYM-'+obj.created+'.json',JSON.stringify(obj));
  db.backup={date:obj.created,size};save()
 }
-export function archiveUI(host){
+export function archiveUI(host,redraw=refresh){
  const v=db.backup;
- if(v)host.append(small(t('최근 백업')+' · '+new Date(v.date).toLocaleString(document.documentElement.lang)+' · '+(v.size/1024).toFixed(1)+' KB'));
- host.append(btn('JSON 백업',()=>{backup();refresh()}),btn('CSV 내보내기',()=>download('GYM-'+day()+'.csv',csv(),'text/csv;charset=utf-8')),
+ host.append(small(!v?t('최근 백업')+' · —':t('최근 백업')+' · '+new Date(v.date).toLocaleString(document.documentElement.lang)+' · '+(v.size/1024).toFixed(1)+' KB'));
+ host.append(btn('JSON 백업',()=>{backup();redraw()}),btn('CSV 내보내기',()=>download('GYM-'+day()+'.csv',csv(),'text/csv;charset=utf-8')),
  btn('복원',()=>receive(obj=>{
   const data=unpack(obj);
   modal('복원',(box,close)=>{

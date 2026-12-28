@@ -1,8 +1,8 @@
-import {db,pref,save,notify,defaults,day} from './state.js?v=09.1';
-import {api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,title,select,field,labeled,t,announce} from './ui.js?v=09.1';
-import {byId,tools,areas,exercises,muscleLabels,interpretation,sources} from './catalog.js?v=09.1';
-import {model} from './body.js?v=09.1';
-import {archiveUI} from './archive.js?v=09.1';
+import {db,pref,save,notify,defaults,day} from './state.js?v=09.2';
+import {durationRow,modal,api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,title,select,field,labeled,t,announce} from './ui.js?v=09.2';
+import {byId,tools,areas,exercises,muscleLabels,interpretation,sources} from './catalog.js?v=09.2';
+import {model} from './body.js?v=09.2';
+import {archiveUI} from './archive.js?v=09.2';
 export const languages={ko:'한국어',en:'English',ja:'日本語','zh-CN':'简体中文','zh-TW':'繁體中文',es:'Español',fr:'Français',de:'Deutsch'};
 export function detect(value){
  const code=value.toLowerCase();
@@ -10,7 +10,7 @@ export function detect(value){
  return Object.keys(languages).find(k=>k===code.split('-')[0])||'en'
 }
 const originalTools={...tools},originalAreas=Object.fromEntries(Object.entries(areas).map(([id,[label]])=>[id,label]));
-const load=async code=>{const r=await fetch('./lang/'+code+'.json?v=09.1');if(!r.ok)throw Error('language');return r.json()};
+const load=async code=>{const r=await fetch('./lang/'+code+'.json?v=09.2');if(!r.ok)throw Error('language');return r.json()};
 function fill(base,local){
  if(Array.isArray(base))return Array.isArray(local)&&local.length&&local.every(s=>typeof s==='string'&&s.trim())?local:base;
  if(base&&typeof base==='object')return Object.fromEntries(Object.entries(base).map(([k,v])=>[k,fill(v,local?.[k])]));
@@ -70,18 +70,24 @@ hooks.guide=ex=>{
 function toggle(label,k){
  const el=btn('',()=>{
   if(k==='vibrate'&&!navigator.vibrate){notify('이 기기에서 지원하지 않습니다.');return}
-  pref[k]=!pref[k];if(k==='voice'){if(pref.voice)speak(t('음성 안내'));else speech()?.cancel()}
+  pref[k]=!pref[k];if(k==='restEnabled'&&!pref[k])for(const e of db.draft?.items||[])delete e.break;if(k==='voice'){if(pref.voice)speak(t('음성 안내'));else speech()?.cancel()}
   save();refresh()
  },'switch',label);
  el.setAttribute('aria-pressed',pref[k]);return labeled(label,el)
 }
-function heightInput(){
- const saveHeight=cm=>{if(cm>305)return;pref.heightCm=cm;save()};
- if(pref.height==='cm')return labeled('신장',field('cm',pref.heightCm||'',saveHeight,'decimal',305));
- const inches=Math.round((pref.heightCm||0)/2.54*100)/100;
- let ft=Math.floor(inches/12),inch=+(inches%12).toFixed(2);
- const update=()=>saveHeight(+((ft*12+inch)*2.54).toFixed(5));
- return stack(labeled(t('신장')+' · ft',field('ft',ft||'',v=>{ft=v;update()},'number',9)),labeled('in',field('in',inch,v=>{inch=v;update()},'decimal',11.999)))
+function dataMenu(){
+ const dialog=modal('데이터',(box,close)=>{
+  function draw(){box.replaceChildren();archiveUI(box,draw);box.append(btn('닫기',close))}
+  draw()
+ });
+ dialog.classList.add('dataSheet')
+}
+function durationSetting(label,key,max){
+ return durationRow(label,pref[key],max,v=>{
+  const prev=pref[key];pref[key]=v;
+  if(key==='rest'&&db.draft&&!db.draft.routine)for(const e of db.draft.items)if(!e.customRest&&e.rest===prev)e.rest=v;
+  save();refresh()
+ },key==='hold'?1:0)
 }
 screens.settings=()=>{
  title('설정');
@@ -93,14 +99,13 @@ screens.settings=()=>{
   el.onblur=()=>el.value=pref[k];return labeled(label,el)};
  const weekdays=Array.from({length:7},(_,i)=>[i,new Date(2026,11,27+i).toLocaleDateString(document.documentElement.lang,{weekday:'long'})]);
  const host=stack(heading('일반'),options('언어','language',[['auto','자동'],...Object.entries(languages)],language),
- options('중량','unit',[['kg','kg'],['lb','lb']]),options('신장 단위','height',[['cm','cm'],['ft','ft · in']]),heightInput(),
+ options('중량','unit',[['kg','kg'],['lb','lb']]),
  options('월간 시작 요일','month',weekdays),options('주간 시작 요일','week',weekdays),
- heading('운동 설정'),number('운동 시간 (초)','seconds',86400),number('휴식 (초)','rest',3600),number('횟수','reps',9999),number('유지 시간 (초)','hold',9999),
+ heading('운동 설정'),durationSetting('운동 시간','seconds',86400),toggle('휴식 타이머','restEnabled'),durationSetting('휴식 시간','rest',3600),number('횟수','reps',9999),durationSetting('유지 시간','hold',9999),
  toggle('음성 안내','voice'),toggle('효과음','sound'),toggle('진동','vibrate'),toggle('경고 조명','warning'),toggle('동작 줄이기','reduce'),
  heading('3D'),options('3D','sex',[['Male','남성'],['Female','여성']],model),
- options('그래픽 품질','quality',[['auto','자동'],['low','절전'],['balanced','균형'],['high','고품질']]),toggle('조명','light'),toggle('그림자','shadows'),toggle('근육 발광','glow'),heading('데이터'));
- archiveUI(host);
- host.append(heading('앱 정보'),small('GYM 09.1 · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
+ options('그래픽 품질','quality',[['auto','자동'],['low','절전'],['balanced','균형'],['high','고품질']]),toggle('조명','light'),toggle('그림자','shadows'),toggle('근육 발광','glow'),btn([text('데이터'),text('›')],dataMenu,'dataLink pair'));
+ host.append(heading('앱 정보'),small('GYM 09.2 · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
  const refs=h('details','guide',h('summary','','참고 문헌'));
  for(const ref of Object.values(sources)){const a=h('a','',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}
  host.append(refs);content.append(host)
