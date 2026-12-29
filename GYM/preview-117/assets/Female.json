@@ -1,0 +1,682 @@
+{
+  "model": "GYM_002_Female_TPose",
+  "rawTriangles": 498880,
+  "components": [
+    249434
+  ],
+  "closedEdges": true,
+  "exteriorTriangles": 144000,
+  "triangles": 155424,
+  "bytes": 4943872,
+  "joints": [
+    "Pelvis",
+    "Spine",
+    "Chest",
+    "Neck",
+    "Head",
+    "Clavicle_L",
+    "UpperArm_L",
+    "Forearm_L",
+    "Hand_L",
+    "Index1_L",
+    "Index2_L",
+    "Index3_L",
+    "Middle1_L",
+    "Middle2_L",
+    "Middle3_L",
+    "Ring1_L",
+    "Ring2_L",
+    "Ring3_L",
+    "Little1_L",
+    "Little2_L",
+    "Little3_L",
+    "Thumb1_L",
+    "Thumb2_L",
+    "Thumb3_L",
+    "Thigh_L",
+    "Shin_L",
+    "Foot_L",
+    "Toes_L",
+    "Clavicle_R",
+    "UpperArm_R",
+    "Forearm_R",
+    "Hand_R",
+    "Index1_R",
+    "Index2_R",
+    "Index3_R",
+    "Middle1_R",
+    "Middle2_R",
+    "Middle3_R",
+    "Ring1_R",
+    "Ring2_R",
+    "Ring3_R",
+    "Little1_R",
+    "Little2_R",
+    "Little3_R",
+    "Thumb1_R",
+    "Thumb2_R",
+    "Thumb3_R",
+    "Thigh_R",
+    "Shin_R",
+    "Foot_R",
+    "Toes_R"
+  ],
+  "muscles": [
+    {
+      "id": "Pectoralis_Upper_L",
+      "region": "Pectoralis_Upper",
+      "ko": "대흉근·상부",
+      "layer": "surface",
+      "triangles": 1331
+    },
+    {
+      "id": "Pectoralis_Upper_R",
+      "region": "Pectoralis_Upper",
+      "ko": "대흉근·상부",
+      "layer": "surface",
+      "triangles": 1323
+    },
+    {
+      "id": "Pectoralis_Middle_L",
+      "region": "Pectoralis_Middle",
+      "ko": "대흉근·중부",
+      "layer": "surface",
+      "triangles": 1130
+    },
+    {
+      "id": "Pectoralis_Middle_R",
+      "region": "Pectoralis_Middle",
+      "ko": "대흉근·중부",
+      "layer": "surface",
+      "triangles": 1090
+    },
+    {
+      "id": "Pectoralis_Lower_L",
+      "region": "Pectoralis_Lower",
+      "ko": "대흉근·하부",
+      "layer": "surface",
+      "triangles": 1446
+    },
+    {
+      "id": "Pectoralis_Lower_R",
+      "region": "Pectoralis_Lower",
+      "ko": "대흉근·하부",
+      "layer": "surface",
+      "triangles": 1406
+    },
+    {
+      "id": "Deltoid_Anterior_L",
+      "region": "Deltoid_Anterior",
+      "ko": "삼각근·전면",
+      "layer": "surface",
+      "triangles": 1059
+    },
+    {
+      "id": "Deltoid_Anterior_R",
+      "region": "Deltoid_Anterior",
+      "ko": "삼각근·전면",
+      "layer": "surface",
+      "triangles": 1100
+    },
+    {
+      "id": "Deltoid_Lateral_L",
+      "region": "Deltoid_Lateral",
+      "ko": "삼각근·측면",
+      "layer": "surface",
+      "triangles": 1102
+    },
+    {
+      "id": "Deltoid_Lateral_R",
+      "region": "Deltoid_Lateral",
+      "ko": "삼각근·측면",
+      "layer": "surface",
+      "triangles": 1206
+    },
+    {
+      "id": "Deltoid_Posterior_L",
+      "region": "Deltoid_Posterior",
+      "ko": "삼각근·후면",
+      "layer": "surface",
+      "triangles": 861
+    },
+    {
+      "id": "Deltoid_Posterior_R",
+      "region": "Deltoid_Posterior",
+      "ko": "삼각근·후면",
+      "layer": "surface",
+      "triangles": 926
+    },
+    {
+      "id": "Latissimus_Dorsi_L",
+      "region": "Latissimus_Dorsi",
+      "ko": "광배근",
+      "layer": "surface",
+      "triangles": 3004
+    },
+    {
+      "id": "Latissimus_Dorsi_R",
+      "region": "Latissimus_Dorsi",
+      "ko": "광배근",
+      "layer": "surface",
+      "triangles": 3047
+    },
+    {
+      "id": "Trapezius_Upper_L",
+      "region": "Trapezius_Upper",
+      "ko": "승모근·상부",
+      "layer": "surface",
+      "triangles": 1883
+    },
+    {
+      "id": "Trapezius_Upper_R",
+      "region": "Trapezius_Upper",
+      "ko": "승모근·상부",
+      "layer": "surface",
+      "triangles": 1974
+    },
+    {
+      "id": "Trapezius_Middle_L",
+      "region": "Trapezius_Middle",
+      "ko": "승모근·중부",
+      "layer": "surface",
+      "triangles": 1087
+    },
+    {
+      "id": "Trapezius_Middle_R",
+      "region": "Trapezius_Middle",
+      "ko": "승모근·중부",
+      "layer": "surface",
+      "triangles": 1182
+    },
+    {
+      "id": "Trapezius_Lower_L",
+      "region": "Trapezius_Lower",
+      "ko": "승모근·하부",
+      "layer": "surface",
+      "triangles": 1095
+    },
+    {
+      "id": "Trapezius_Lower_R",
+      "region": "Trapezius_Lower",
+      "ko": "승모근·하부",
+      "layer": "surface",
+      "triangles": 1147
+    },
+    {
+      "id": "Rhomboids_L",
+      "region": "Rhomboids",
+      "ko": "능형근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Rhomboids_R",
+      "region": "Rhomboids",
+      "ko": "능형근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Biceps_Long_L",
+      "region": "Biceps_Long",
+      "ko": "상완이두근·장두",
+      "layer": "surface",
+      "triangles": 848
+    },
+    {
+      "id": "Biceps_Long_R",
+      "region": "Biceps_Long",
+      "ko": "상완이두근·장두",
+      "layer": "surface",
+      "triangles": 783
+    },
+    {
+      "id": "Biceps_Short_L",
+      "region": "Biceps_Short",
+      "ko": "상완이두근·단두",
+      "layer": "surface",
+      "triangles": 579
+    },
+    {
+      "id": "Biceps_Short_R",
+      "region": "Biceps_Short",
+      "ko": "상완이두근·단두",
+      "layer": "surface",
+      "triangles": 574
+    },
+    {
+      "id": "Triceps_Long_L",
+      "region": "Triceps_Long",
+      "ko": "상완삼두근·장두",
+      "layer": "surface",
+      "triangles": 788
+    },
+    {
+      "id": "Triceps_Long_R",
+      "region": "Triceps_Long",
+      "ko": "상완삼두근·장두",
+      "layer": "surface",
+      "triangles": 693
+    },
+    {
+      "id": "Triceps_Lateral_L",
+      "region": "Triceps_Lateral",
+      "ko": "상완삼두근·외측두",
+      "layer": "surface",
+      "triangles": 975
+    },
+    {
+      "id": "Triceps_Lateral_R",
+      "region": "Triceps_Lateral",
+      "ko": "상완삼두근·외측두",
+      "layer": "surface",
+      "triangles": 991
+    },
+    {
+      "id": "Triceps_Medial_L",
+      "region": "Triceps_Medial",
+      "ko": "상완삼두근·내측두",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Triceps_Medial_R",
+      "region": "Triceps_Medial",
+      "ko": "상완삼두근·내측두",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Brachialis_L",
+      "region": "Brachialis",
+      "ko": "상완근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Brachialis_R",
+      "region": "Brachialis",
+      "ko": "상완근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Forearm_Flexors_L",
+      "region": "Forearm_Flexors",
+      "ko": "전완·굴곡근",
+      "layer": "surface",
+      "triangles": 1518
+    },
+    {
+      "id": "Forearm_Flexors_R",
+      "region": "Forearm_Flexors",
+      "ko": "전완·굴곡근",
+      "layer": "surface",
+      "triangles": 1545
+    },
+    {
+      "id": "Forearm_Extensors_L",
+      "region": "Forearm_Extensors",
+      "ko": "전완·신전근",
+      "layer": "surface",
+      "triangles": 1433
+    },
+    {
+      "id": "Forearm_Extensors_R",
+      "region": "Forearm_Extensors",
+      "ko": "전완·신전근",
+      "layer": "surface",
+      "triangles": 1339
+    },
+    {
+      "id": "Brachioradialis_L",
+      "region": "Brachioradialis",
+      "ko": "상완요골근",
+      "layer": "surface",
+      "triangles": 1021
+    },
+    {
+      "id": "Brachioradialis_R",
+      "region": "Brachioradialis",
+      "ko": "상완요골근",
+      "layer": "surface",
+      "triangles": 1041
+    },
+    {
+      "id": "Serratus_Anterior_L",
+      "region": "Serratus_Anterior",
+      "ko": "전거근",
+      "layer": "surface",
+      "triangles": 2352
+    },
+    {
+      "id": "Serratus_Anterior_R",
+      "region": "Serratus_Anterior",
+      "ko": "전거근",
+      "layer": "surface",
+      "triangles": 2375
+    },
+    {
+      "id": "Rectus_Upper_L",
+      "region": "Rectus_Upper",
+      "ko": "복직근·상부",
+      "layer": "surface",
+      "triangles": 1239
+    },
+    {
+      "id": "Rectus_Upper_R",
+      "region": "Rectus_Upper",
+      "ko": "복직근·상부",
+      "layer": "surface",
+      "triangles": 1281
+    },
+    {
+      "id": "Rectus_Lower_L",
+      "region": "Rectus_Lower",
+      "ko": "복직근·하부",
+      "layer": "surface",
+      "triangles": 405
+    },
+    {
+      "id": "Rectus_Lower_R",
+      "region": "Rectus_Lower",
+      "ko": "복직근·하부",
+      "layer": "surface",
+      "triangles": 427
+    },
+    {
+      "id": "External_Oblique_L",
+      "region": "External_Oblique",
+      "ko": "외복사근",
+      "layer": "surface",
+      "triangles": 1726
+    },
+    {
+      "id": "External_Oblique_R",
+      "region": "External_Oblique",
+      "ko": "외복사근",
+      "layer": "surface",
+      "triangles": 1900
+    },
+    {
+      "id": "Internal_Oblique_L",
+      "region": "Internal_Oblique",
+      "ko": "내복사근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Internal_Oblique_R",
+      "region": "Internal_Oblique",
+      "ko": "내복사근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Transversus_Abdominis_L",
+      "region": "Transversus_Abdominis",
+      "ko": "복횡근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Transversus_Abdominis_R",
+      "region": "Transversus_Abdominis",
+      "ko": "복횡근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Erector_Spinae_L",
+      "region": "Erector_Spinae",
+      "ko": "척추기립근",
+      "layer": "surface",
+      "triangles": 393
+    },
+    {
+      "id": "Erector_Spinae_R",
+      "region": "Erector_Spinae",
+      "ko": "척추기립근",
+      "layer": "surface",
+      "triangles": 383
+    },
+    {
+      "id": "Multifidus_L",
+      "region": "Multifidus",
+      "ko": "다열근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Multifidus_R",
+      "region": "Multifidus",
+      "ko": "다열근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Quadratus_Lumborum_L",
+      "region": "Quadratus_Lumborum",
+      "ko": "요방형근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Quadratus_Lumborum_R",
+      "region": "Quadratus_Lumborum",
+      "ko": "요방형근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Gluteus_Maximus_L",
+      "region": "Gluteus_Maximus",
+      "ko": "대둔근",
+      "layer": "surface",
+      "triangles": 2470
+    },
+    {
+      "id": "Gluteus_Maximus_R",
+      "region": "Gluteus_Maximus",
+      "ko": "대둔근",
+      "layer": "surface",
+      "triangles": 2461
+    },
+    {
+      "id": "Gluteus_Medius_L",
+      "region": "Gluteus_Medius",
+      "ko": "중둔근",
+      "layer": "surface",
+      "triangles": 626
+    },
+    {
+      "id": "Gluteus_Medius_R",
+      "region": "Gluteus_Medius",
+      "ko": "중둔근",
+      "layer": "surface",
+      "triangles": 599
+    },
+    {
+      "id": "Gluteus_Minimus_L",
+      "region": "Gluteus_Minimus",
+      "ko": "소둔근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Gluteus_Minimus_R",
+      "region": "Gluteus_Minimus",
+      "ko": "소둔근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Rectus_Femoris_L",
+      "region": "Rectus_Femoris",
+      "ko": "대퇴직근",
+      "layer": "surface",
+      "triangles": 1478
+    },
+    {
+      "id": "Rectus_Femoris_R",
+      "region": "Rectus_Femoris",
+      "ko": "대퇴직근",
+      "layer": "surface",
+      "triangles": 1409
+    },
+    {
+      "id": "Vastus_Lateralis_L",
+      "region": "Vastus_Lateralis",
+      "ko": "외측광근",
+      "layer": "surface",
+      "triangles": 1866
+    },
+    {
+      "id": "Vastus_Lateralis_R",
+      "region": "Vastus_Lateralis",
+      "ko": "외측광근",
+      "layer": "surface",
+      "triangles": 1862
+    },
+    {
+      "id": "Vastus_Medialis_L",
+      "region": "Vastus_Medialis",
+      "ko": "내측광근",
+      "layer": "surface",
+      "triangles": 1160
+    },
+    {
+      "id": "Vastus_Medialis_R",
+      "region": "Vastus_Medialis",
+      "ko": "내측광근",
+      "layer": "surface",
+      "triangles": 1152
+    },
+    {
+      "id": "Vastus_Intermedius_L",
+      "region": "Vastus_Intermedius",
+      "ko": "중간광근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Vastus_Intermedius_R",
+      "region": "Vastus_Intermedius",
+      "ko": "중간광근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Biceps_Femoris_L",
+      "region": "Biceps_Femoris",
+      "ko": "대퇴이두근",
+      "layer": "surface",
+      "triangles": 1950
+    },
+    {
+      "id": "Biceps_Femoris_R",
+      "region": "Biceps_Femoris",
+      "ko": "대퇴이두근",
+      "layer": "surface",
+      "triangles": 1894
+    },
+    {
+      "id": "Semitendinosus_L",
+      "region": "Semitendinosus",
+      "ko": "반건양근",
+      "layer": "surface",
+      "triangles": 795
+    },
+    {
+      "id": "Semitendinosus_R",
+      "region": "Semitendinosus",
+      "ko": "반건양근",
+      "layer": "surface",
+      "triangles": 804
+    },
+    {
+      "id": "Semimembranosus_L",
+      "region": "Semimembranosus",
+      "ko": "반막양근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Semimembranosus_R",
+      "region": "Semimembranosus",
+      "ko": "반막양근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Adductors_L",
+      "region": "Adductors",
+      "ko": "내전근군",
+      "layer": "surface",
+      "triangles": 1481
+    },
+    {
+      "id": "Adductors_R",
+      "region": "Adductors",
+      "ko": "내전근군",
+      "layer": "surface",
+      "triangles": 1449
+    },
+    {
+      "id": "Hip_Flexors_L",
+      "region": "Hip_Flexors",
+      "ko": "고관절굴곡근군",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Hip_Flexors_R",
+      "region": "Hip_Flexors",
+      "ko": "고관절굴곡근군",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Gastrocnemius_L",
+      "region": "Gastrocnemius",
+      "ko": "비복근",
+      "layer": "surface",
+      "triangles": 2678
+    },
+    {
+      "id": "Gastrocnemius_R",
+      "region": "Gastrocnemius",
+      "ko": "비복근",
+      "layer": "surface",
+      "triangles": 2645
+    },
+    {
+      "id": "Soleus_L",
+      "region": "Soleus",
+      "ko": "가자미근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Soleus_R",
+      "region": "Soleus",
+      "ko": "가자미근",
+      "layer": "deep",
+      "triangles": 476
+    },
+    {
+      "id": "Tibialis_Anterior_L",
+      "region": "Tibialis_Anterior",
+      "ko": "전경골근",
+      "layer": "surface",
+      "triangles": 1499
+    },
+    {
+      "id": "Tibialis_Anterior_R",
+      "region": "Tibialis_Anterior",
+      "ko": "전경골근",
+      "layer": "surface",
+      "triangles": 1432
+    }
+  ]
+}
