@@ -12,7 +12,7 @@ function getPoses(){
 }
 import * as T from 'three';
 import {apparatus,framing,usesBells} from './equipment.js?v=10.1';
-import {makeSampler,makeArrows} from './trajectory.js?v=10.1';
+import {segment,makeSampler,makeArrows} from './trajectory.js?v=10.1';
 import {exercises} from './catalog.js?v=10.1';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from './heat.js?v=10.1';
@@ -29,10 +29,12 @@ const stage=$('space'),scene=new T.Scene(),cam=new T.PerspectiveCamera(28,.75,.0
 let renderer,canvas,current,loading,token=0,moving=false,request=0,previous=0,orbit=null;
 const pitchLimit=Math.PI/2,defaultPitch=Math.atan(.058);
 let pose={target:vec(0,.9,0),dist:4,yaw:0,pitch:defaultPitch},homeDistance=4,orientation=0,viewState={};
+let autoFrame=true;
 let fitTarget=pose.target.clone(),centering=null,manualOrbit=false;
 const pointer=new Map(),pick=new T.Raycaster();
 let lens={zoom:1,x:0,y:0};
 function resetLens(){
+ autoFrame=true;
  pointer.clear();gesture=null;
  centering=null;manualOrbit=false;
  lens={zoom:1,x:0,y:0};
@@ -245,6 +247,34 @@ function updateMotion(){
  equipment.update(weights,action.getClip().forwardAt?.(action.time)||0);
  arrows(current.trajectory(viewState.clip),action.time,current.height,cam)
 }
+// Follow the outer hand envelope while keeping the floor and head in frame.
+const handPoint=vec(),upAxis=vec(0,1,0);
+function fitRaise(){
+ if(!autoFrame||manualOrbit||orbit||pointer.size||lens.zoom!==1||!viewState.training||viewState.clip!==current.clip||!['Lateral_Raise','Bent_Over_Raise'].includes(current.clip))return;
+ const h=current.height,tan=Math.tan(cam.fov*Math.PI/360);
+ if(cam.aspect>=.92)return;
+ let desired=h*1.48/(2*tan);
+ for(const key of ['Hand_L','Hand_R']){
+  current.bones[key].getWorldPosition(handPoint);
+  handPoint.sub(pose.target);
+  const x=Math.abs(handPoint.x*Math.cos(pose.yaw)-handPoint.z*Math.sin(pose.yaw));
+  const depth=(handPoint.z*Math.cos(pose.yaw)+handPoint.x*Math.sin(pose.yaw))*Math.cos(pose.pitch)+handPoint.y*Math.sin(pose.pitch);
+  desired=Math.max(desired,depth+(x+.09*h)/(tan*cam.aspect*.94))
+ }
+ for(const track of current.trajectory(viewState.clip)){
+  const cue=segment(track,current.action.time,h);
+  if(!cue)continue;
+  for(const point of [...cue.path,cue.tip]){
+   handPoint.copy(point).sub(pose.target).applyAxisAngle(upAxis,-pose.yaw);
+   const depth=handPoint.z*Math.cos(pose.pitch)+handPoint.y*Math.sin(pose.pitch);
+   desired=Math.max(desired,depth+(Math.abs(handPoint.x)+.018*h)/(tan*cam.aspect*.96))
+  }
+ }
+ // Follow the smooth animation directly on extension, damp the inward travel.
+ if((pref.reduce||reduce.matches)&&moving)desired=Math.max(desired,h*1.24/(2*tan*cam.aspect));
+ const dt=Math.min(.15,Math.max(0,(performance.now()-previous)/1000));
+ pose.dist=desired>=pose.dist||!moving?desired:T.MathUtils.lerp(pose.dist,desired,1-Math.exp(-dt*9))
+}
 function positionCamera(){
  const {yaw,dist,target,pitch}=pose;
  // Keep the camera outside the body even when looking up from a tight close-up.
@@ -320,10 +350,11 @@ function render(now){
   if(t===1)orbit=null
  }
  if(centering)centerFrame(now);
+ if(moving){current.mixer.update(Math.max(0,Math.min(.15,(now-previous)/1000)));current.root.updateMatrixWorld(true)}
+ fitRaise();
  positionCamera();
  const {yaw}=pose;
  $('front').setAttribute('aria-pressed',Math.cos(yaw)>=0);$('back').setAttribute('aria-pressed',Math.cos(yaw)<0);
- if(moving){current.mixer.update(Math.max(0,Math.min(.15,(now-previous)/1000)));current.root.updateMatrixWorld(true)}
  if(viewState.clip===current.clip)updateMotion();
  previous=now;
  renderer.render(scene,cam);
@@ -417,7 +448,7 @@ function show(){
   })
  }
  weights.forEach(o=>{const fit=profiles[clip]?.fit116&&profiles[clip].bells;const h=o.children[0];h.scale.x=h.scale.z=fit?current.height*.0079/.014:1;h.scale.y=fit?1.24:1;for(const p of o.children.slice(1)){p.userData.bindY??=p.position.y;p.position.y=p.userData.bindY+(fit?Math.sign(p.userData.bindY)*.024:0)}});weights.forEach((o,n)=>o.visible=usesBells(clip)||(profiles[clip]?.bells===2||profiles[clip]?.bells===1&&n===profiles[clip].hand));arrows([],0,current.height);
- moving=!!clip&&!viewState.paused;
+ moving=!!clip&&!viewState.paused;canvas.dataset.motion=moving?'playing':'paused';
  previous=performance.now()
 }
 async function load(sex,retry=false){
@@ -482,6 +513,7 @@ function limitPan(){
  lens.y=T.MathUtils.clamp(lens.y,-max,max)
 }
 function beginZoom(mid){
+ autoFrame=false;
  centering=null;manualOrbit=false;
  return {mid,anchor:redFocus(),lens:{...lens},dist:pose.dist,target:pose.target.clone()}
 }
@@ -555,12 +587,13 @@ function bindPointers(){
  function end(e){
   if(!pointer.delete(e.pointerId))return;
   if(pointer.size){gesture=single(pointer.values().next().value,true);return}
-  if(e.type!=='pointerup'||gesture.continued||gesture.drag||Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7||moving||loading)return;
+  if(e.type!=='pointerup'||gesture.continued||gesture.drag||Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7||(moving&&!viewState.training)||waiting||loading)return;
   const r=canvas.getBoundingClientRect();
   pick.setFromCamera(new T.Vector2((e.clientX-r.x)/r.width*2-1,1-(e.clientY-r.y)/r.height*2),cam);
   for(const m of current.outer)if(!m.boundingSphere||viewState.clip){m.computeBoundingSphere();if(m.boundingBox)m.computeBoundingBox()}
   const hit=pick.intersectObjects(current.outer,false)[0];
   if(!hit)return;
+  if(viewState.training){toggleMotion();return}
   let selected=hit.object;
   if(!selected.userData.region&&!viewState.clip){
    // A touch on the unassigned shell can fall in a narrow inter-muscle gap.
@@ -599,6 +632,7 @@ export function frameBody(group){
  if(!current)return;
  resetLens();compose(true);
  if(!group)return;
+ autoFrame=false;
  const point=vec(),joint=current.bones[['','Chest','Pelvis','Shin_L'][group]];
  joint.getWorldPosition(point);point.x=0;
  aim(point,pose.dist*.66,pose.yaw,false,Math.tan(pose.pitch))
@@ -611,5 +645,5 @@ export function display(state={}){
  viewState=state;
  if(current){show();compose(!!state.record||!!state.preview)}
 }
-export function toggleMotion(){viewState.paused=!viewState.paused;moving=!waiting&&!viewState.paused;previous=performance.now();updateFrame();return moving}
+export function toggleMotion(){viewState.paused=!viewState.paused;canvas.dataset.motion=viewState.paused?'paused':'playing';moving=!waiting&&!viewState.paused;previous=performance.now();updateFrame();return moving}
 

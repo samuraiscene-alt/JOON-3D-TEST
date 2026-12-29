@@ -60,7 +60,8 @@ export function unpack(file){
  for(const k of ['work','mode','target','prep'])p[k]??=defaults().prefs[k];
  checkCycle(p);ok(Number.isInteger(p.target)&&p.target>0&&p.target<=999);
  for(const [id,x] of Object.entries(v.targets||{})){
-  ok(Object.keys(x).every(k=>['mode','goal','work','prep','rest','amount','seconds','customRest'].includes(k)));
+  ok(Object.keys(x).every(k=>['mode','goal','work','prep','rest','amount','seconds','customRest','explicit'].includes(k)));
+  if(x.explicit!==undefined)ok(Array.isArray(x.explicit)&&x.explicit.every(k=>['mode','goal','amount','work','rest','seconds','prep'].includes(k)));
   validatePlan({...x,id,kg:0,hands:1})
  }
  if(p.restEnabled===undefined)p.restEnabled=true;

@@ -81,8 +81,8 @@ screens.choose=()=>{
 function editItem(e){
  if(e.timer&&!e.timer.pause){pause(e.timer);if(e.break&&!e.break.pause)pause(e.break);save();refresh()}
  editor(e.id,e,x=>{
-  const prior=reached(e);applyPlan(e,x);
-  const d=draft();remember(e);
+  const prior=reached(e),changes=Object.keys(goalOf(x)).filter(k=>x[k]!==e[k]);applyPlan(e,x);
+  const d=draft();remember(e,changes);
   if(reached(e)){
    stop(d,d.items.indexOf(e));save();
    if(api.page.type==='train')go('start',{},true);else refresh()
@@ -90,7 +90,7 @@ function editItem(e){
    if(prior){e.done=false;d.index=d.items.indexOf(e)}
    changed()
   }
- },{previous:previous(e.id)?plan(e.id):null})
+ },{previous:previous(e.id)?{...plan(e.id),amount:previous(e.id).sets.at(-1)?.amount??e.amount}:null})
 }
 export function editSet(e,s,update){
  editor(e.id,s,x=>{Object.assign(s,x);update()},{mode:'set',remove:()=>{const prior=reached(e);e.sets=e.sets.filter(a=>a!==s);if(!e.sets.length||prior&&!reached(e))e.done=false;update()}})
@@ -173,13 +173,12 @@ screens.train=s=>{
   const action=(s,fn)=>btn(s,()=>{close();fn()});
 
   if(e.timer&&e.sets.length)box.append(action('종목 완료',()=>commitSet(true)));
-  box.append(action('오늘 운동',back),action('목표 설정',()=>editItem(e)),action('운동 방법',()=>go('detail',{exercise:e.id})),
+  box.append(action('동작 재생',()=>toggleMotion()),action('오늘 운동',back),action('목표 설정',()=>editItem(e)),action('운동 방법',()=>go('detail',{exercise:e.id})),
    action('운동 추가',()=>go('choose')),line(...['전신',...groups].map((g,i)=>action(g,()=>frameBody(i)))));
   if(e.sets.length)box.append(setsPanel(e,changed));
   if(e.break)box.append(action('휴식 종료',()=>{e.break=null;save();draw()}))
  })},'mini glass','운동 설정');
- const motion=btn(paused?'▶':'Ⅱ',()=>motion.textContent=toggleMotion()?'Ⅱ':'▶','mini glass','동작 재생');
- rail.append(div('restBox glass',rest,auto),motion,tools);
+ rail.append(div('restBox glass',rest,auto),tools);
  const bottom=div('caps glass');
  const center=div('cycleHint glass'),hint=text(''),digits=h('b'),extras=line(
   btn('+10'+t('초'),()=>{if(e.phase?.kind==='rest'&&!busy){e.phase.until+=10000;save();paint()}},'chip'),
@@ -274,7 +273,8 @@ screens.train=s=>{
   const start=cell('START',control,'go');
   bottom.replaceChildren(cell((e.sets.length+1)+'/'+e.goal,()=>editItem(e)),
    cell(hold(e.id)?'—':showWeight(slot(e)),()=>slot(e)===e?numPad(e,'kg',draw):changeSlot(e.sets.length)),cell(amount(e.id,slot(e)),()=>slot(e)===e?numPad(e,'amount',draw):changeSlot(e.sets.length)),
-   live?done:start,live?pauseButton:cell('···',()=>tools.click()));
+   live?done:start,live?pauseButton:cell('종목 완료',()=>commitSet(true)));
+  if(!live)bottom.children[4].disabled=!e.timer||!e.sets.length;
   bottom.children[1].disabled=hold(e.id);
   fit(bottom);sizeTitle();paint()
  }

@@ -37,7 +37,7 @@ export function hydrate(v){
  Object.assign(pref,next);Object.assign(db,fresh,v,{prefs:pref});
  const d=db.draft;
  if(d){
-  for(const e of d.items){e.mode??="manual";e.work??=pref.work;e.prep??=pref.prep}
+  for(const e of d.items){e.mode??="manual";e.work??=pref.work;e.prep??=pref.prep;if(!e.defaults1192){syncDefaults(e);e.defaults1192=true}}
   for(const e of d.items)if(reached(e)){delete e.timer;delete e.break;delete e.waiting;delete e.phase;e.done=true}
   if(d.items[d.index]&&reached(d.items[d.index]))stop(d,d.index)
  }
@@ -75,12 +75,28 @@ export function precise(ms){
  return (ms<0?'-':'')+pad(Math.floor(n/6000))+':'+pad(Math.floor(n/100)%60)+':'+pad(n%100)
 }
 export function previous(id){for(const h of [...db.history].sort((a,b)=>b.start-a.start)){const x=h.items.find(i=>i.id===id);if(x)return x}}
+const fields=['mode','goal','amount','seconds','rest','work','prep'];
+function overrides(id){
+ const saved=db.targets?.[id];
+ if(!saved)return {};
+ // Older versions stored a full snapshot even for a single rep edit.
+ const keys=saved.explicit??['seconds','rest','work','prep'];
+ return Object.fromEntries(keys.filter(k=>fields.includes(k)&&saved[k]!=null).map(k=>[k,saved[k]]))
+}
+export function syncDefaults(e,change){
+ if(e.timer||e.done||e.sets.length||db.draft?.routine)return;
+ const custom=overrides(e.id);
+ const mode=custom.mode??pref.mode;
+ const values={mode,goal:mode==='auto'?pref.target:0,amount:hold(e.id)?pref.hold:pref.reps,seconds:pref.seconds,rest:pref.rest,work:pref.work,prep:pref.prep};
+ for(const k of fields)if(!(k in custom)&&(!change||change===k||change==='mode'&&k==='goal'))e[k]=values[k];
+ if(e.mode==='auto'&&!e.goal)e.goal=pref.target
+}
 export function plan(id,prior=true){
- const last=prior&&previous(id)?.sets.at(-1),custom=db.targets?.[id]||{};
- return {id,kg:last?.kg??0,amount:last?.amount??(hold(id)?pref.hold:pref.reps),goal:pref.mode==='auto'?pref.target:0,seconds:pref.seconds,rest:pref.rest,hands:last?.hands||(["one-db-row","concentration-curl","db-overhead-tri","db-kickback","db-side-bend","goblet-squat","single-db-calf"].includes(id)?1:2),...origin(last),...custom}
+ const last=prior&&previous(id)?.sets.at(-1),custom=overrides(id);
+ return {id,kg:last?.kg??0,amount:hold(id)?pref.hold:pref.reps,goal:(custom.mode??pref.mode)==='auto'?pref.target:0,seconds:pref.seconds,rest:pref.rest,hands:last?.hands||(["one-db-row","concentration-curl","db-overhead-tri","db-kickback","db-side-bend","goblet-squat","single-db-calf"].includes(id)?1:2),...origin(last),...custom}
 }
 export const newDraft=()=>({id:uid(),items:[],index:0,start:null});
-export function entry(p){return {work:pref.work,prep:pref.prep,...p,mode:p.goal?(p.mode??pref.mode):'manual',sets:[],done:false}}
+export function entry(p){return {defaults1192:true,work:pref.work,prep:pref.prep,...p,mode:p.goal?(p.mode??pref.mode):'manual',sets:[],done:false}}
 export const reached=e=>e.goal>0&&e.sets.length>=e.goal;
 export function begin(d,i,now=Date.now()){
  const e=d.items[i];if(!e||reached(e)||d.items.some((x,j)=>j!==i&&x.timer))return false;
@@ -161,10 +177,13 @@ export function applyPlan(e,x,now=Date.now()){
   e.phase.until=Math.max(at,e.phase.until+diff)
  }
 }
-export function remember(e){
+export function remember(e,changes=['amount']){
  if(db.draft?.routine)return;
+ const keys=new Set(Object.keys(overrides(e.id)));
+ const defaults={mode:pref.mode,goal:e.mode==='auto'?pref.target:0,amount:hold(e.id)?pref.hold:pref.reps,seconds:pref.seconds,rest:pref.rest,work:pref.work,prep:pref.prep};
+ for(const k of changes)if(fields.includes(k)){if(e[k]===defaults[k])keys.delete(k);else keys.add(k)}
  const {mode,goal,prep,work,rest,amount,seconds}=e;
- (db.targets??={})[e.id]={mode:mode||'manual',goal,prep:prep??pref.prep,work:work??pref.work,rest,amount,seconds,customRest:true}
+ (db.targets??={})[e.id]={explicit:[...keys],mode:mode||'manual',goal,prep:prep??pref.prep,work:work??pref.work,rest,amount,seconds,customRest:true}
 }
 export const automatic=e=>e.phase||(!e.timer&&(e.mode??'manual')==='auto'&&e.goal>0);
 export const span=e=>1000*(hold(e.id)?slot(e).amount:e.work);
