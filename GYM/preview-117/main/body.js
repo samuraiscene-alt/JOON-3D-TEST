@@ -30,13 +30,13 @@ let renderer,canvas,current,loading,token=0,moving=false,request=0,previous=0,or
 const pitchLimit=Math.PI/2,defaultPitch=Math.atan(.058);
 let pose={target:vec(0,.9,0),dist:4,yaw:0,pitch:defaultPitch},homeDistance=4,orientation=0,viewState={};
 let autoFrame=true;
-let fitTarget=pose.target.clone(),centering=null,manualOrbit=false;
+let fitTarget=pose.target.clone(),manualOrbit=false;
 const pointer=new Map(),pick=new T.Raycaster();
 let lens={zoom:1,x:0,y:0};
 function resetLens(){
  autoFrame=true;
  pointer.clear();gesture=null;
- centering=null;manualOrbit=false;
+ manualOrbit=false;
  lens={zoom:1,x:0,y:0};
  cam.clearViewOffset()
 }
@@ -189,7 +189,7 @@ function aim(target,dist,yaw,snap=false,elevation=.058){
  const delta=Math.atan2(Math.sin(yaw-pose.yaw),Math.cos(yaw-pose.yaw));
  const pitch=Math.atan(elevation);
  fitTarget=(viewState.focus?vec(0,current.height*.481,0):target.clone());
- centering=null;manualOrbit=false;
+ manualOrbit=false;
  if(snap||reduce.matches){pose={target,dist,yaw,pitch};orbit=null}
  else orbit={from:pose,target,dist,delta,pitch,start:performance.now()};
  updateFrame()
@@ -293,39 +293,11 @@ function positionCamera(){
  floor.visible=above&&!equipment.hasMat&&!viewState.clip;
  equipment.viewFrom(above)
 }
-function beginOrbit(){
- if(centering||manualOrbit)return;
- manualOrbit=true;
- // Zoom may target either shoulder. Rotation always uses a single fixed
- // midline point, never a projected surface point or a moving hand/foot.
- const target=fitTarget.clone(),h=current.height;
- if(closeUp()){
-  const selected=redFocus();
-  if(selected){
-   target.y=selected.point.y;
-   if(viewState.clip)target.z=selected.point.z
-  }else{
-   const span=2*pose.dist*Math.tan(cam.fov*Math.PI/360)/lens.zoom;
-   target.y=T.MathUtils.clamp(pose.target.y+lens.y*span,0,h)
-  }
- }
- target.x=0;
- if(!viewState.clip)target.z=current.bones.Chest.getWorldPosition(vec()).z;
- centering={from:pose.target.clone(),target,x:lens.x,y:lens.y,start:performance.now()}
-}
-function centerFrame(now){
- const a=centering,t=reduce.matches?1:T.MathUtils.clamp((now-a.start)/180,0,1);
- const u=t*t*(3-2*t);
- pose.target.lerpVectors(a.from,a.target,u);
- lens.x=a.x*(1-u);lens.y=a.y*(1-u);
- if(t===1)centering=null;
- applyLens()
-}
 function render(now){
  request=0;
  if(!current||document.hidden)return;
  const cap=pref.quality==='low'?24:pref.quality==='high'?60:pref.quality==='balanced'?30:navigator.hardwareConcurrency<=4?24:45;
- if((moving||viewState.celebrate)&&!orbit&&!centering&&now-lastPaint<1000/cap-1){updateFrame();return}
+ if((moving||viewState.celebrate)&&!orbit&&now-lastPaint<1000/cap-1){updateFrame();return}
  lastPaint=now;
  if(ceremony){
   const quiet=pref.reduce||reduce.matches,ms=quiet?15000:Math.max(0,now-ceremony.start);
@@ -349,7 +321,6 @@ function render(now){
   pose={target:vec().lerpVectors(a.target,orbit.target,u),yaw:a.yaw+orbit.delta*u,dist:T.MathUtils.lerp(a.dist,orbit.dist,u),pitch:T.MathUtils.lerp(a.pitch,orbit.pitch,u)};
   if(t===1)orbit=null
  }
- if(centering)centerFrame(now);
  if(moving){current.mixer.update(Math.max(0,Math.min(.15,(now-previous)/1000)));current.root.updateMatrixWorld(true)}
  fitRaise();
  positionCamera();
@@ -514,7 +485,7 @@ function limitPan(){
 }
 function beginZoom(mid){
  autoFrame=false;
- centering=null;manualOrbit=false;
+ manualOrbit=false;
  return {mid,anchor:redFocus(),lens:{...lens},dist:pose.dist,target:pose.target.clone()}
 }
 function zoomFrom(start,factor,mid){
@@ -574,7 +545,8 @@ function bindPointers(){
   if(pointer.size>1){twoFingers();return}
   if(!gesture.drag&&Math.hypot(e.clientX-gesture.x,e.clientY-gesture.y)>7){
    gesture.drag=true;
-   beginOrbit()
+   // Rotate around the existing pivot without changing the pan or magnification.
+   manualOrbit=true;
   }
   if(!gesture.drag)return;
   const dx=(e.clientX-gesture.prev)/stage.clientWidth;
