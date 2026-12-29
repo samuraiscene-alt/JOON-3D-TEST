@@ -256,7 +256,7 @@ import './records.js?v=10.1';
 api.tools=tools;api.nav=Object.fromEntries(['records','week','daily','find','muscles','progress','backup'].map(k=>[k,'records']));
 import {seed} from './routines.js?v=10.1';
 Object.assign(api.nav,{routineEdit:'routines',routines:'routines',routineStats:'routines',schedule:'routines'});
-import {language} from './settings.js?v=10.1';
+import {language} from './settings.js?v=11.7.2';
 import {pref} from './state.js?v=10.1';
 api.nav.settings='settings';
 function startupFailed(err){
