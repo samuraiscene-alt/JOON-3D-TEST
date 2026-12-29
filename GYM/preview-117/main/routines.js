@@ -15,9 +15,10 @@ export function seed(){
 }
 export function execute(r,recent){
  const d=newDraft();d.routine=structuredClone(r);
- d.items=r.items.map(x=>{
+ d.routine.items=r.items.map(x=>goalOf(entry(x)));
+ d.items=d.routine.items.map(x=>{
   const source=recent&&previous(x.id)?.sets.at(-1);
-  return entry(source?{...x,amount:source.amount,kg:source.kg,hands:source.hands,unit:source.unit,original:source.original}:goalOf(x))
+  const config=source?{...x,amount:source.amount,kg:source.kg,hands:source.hands,unit:source.unit,original:source.original}:goalOf(x);return entry({...config,mode:config.mode??pref.mode,work:config.work??pref.work,prep:config.prep??pref.prep})
  });return d
 }
 function launch(r){

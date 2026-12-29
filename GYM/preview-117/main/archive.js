@@ -7,7 +7,13 @@ const num=(x,max=1e13)=>Number.isFinite(x)&&x>=0&&x<=max;
 export const validDay=x=>typeof x==='string'&&/^\d{4}-\d\d-\d\d$/.test(x)&&day(x+'T12:00:00')===x;
 export const safeId=x=>typeof x==='string'&&/^[a-zA-Z0-9-]{1,100}$/.test(x);
 const unique=a=>{ok(Array.isArray(a)&&new Set(a.map(x=>x.id)).size===a.length);return a};
+function checkCycle(x){
+ if(x.mode!=null)ok(['manual','auto'].includes(x.mode));
+ if(x.work!=null)ok(Number.isInteger(x.work)&&x.work>=1&&x.work<=9999);
+ if(x.prep!=null)ok(Number.isInteger(x.prep)&&num(x.prep,300))
+}
 export function validatePlan(x){
+ checkCycle(x);
  if(x.original!==undefined||x.unit!==undefined)ok(num(x.original,30000)&&['kg','lb'].includes(x.unit)&&Math.abs(kg(x.original,x.unit)-x.kg)<.001);
  ok(byId.has(x.id)&&num(x.kg,10000)&&num(x.amount,9999)&&Number.isInteger(x.amount)&&x.amount>0&&[1,2].includes(x.hands));
  for(const k of ['seconds','rest','goal'])ok(Number.isInteger(x[k])&&num(x[k],{seconds:86400,rest:3600,goal:999}[k]))
@@ -43,10 +49,17 @@ export function unpack(file){
  if(v.draft){
   const d=v.draft;ok(safeId(d.id)&&(d.start===null||num(d.start))&&!v.history.some(h=>h.id===d.id)&&Number.isInteger(d.index)&&num(d.index,Math.max(0,d.items.length-1)));
   if(d.routine)validateRoutine(d.routine);
-  for(const e of unique(d.items)){validatePlan(e);validateSets(e);validateClock(e.timer);validateClock(e.break)}
+  for(const e of unique(d.items)){validatePlan(e);validateSets(e);validateClock(e.timer);validateClock(e.break);
+   if(e.phase)ok(e.timer&&e.mode==='auto'&&e.goal>0&&e.work&&['prep','work','rest'].includes(e.phase.kind)&&num(e.phase.until))}
   ok(d.items.filter(e=>e.timer).length<=1)
  }
  const p=v.prefs;
+ for(const k of ['work','mode','target','prep'])p[k]??=defaults().prefs[k];
+ checkCycle(p);ok(Number.isInteger(p.target)&&p.target>0&&p.target<=999);
+ for(const [id,x] of Object.entries(v.targets||{})){
+  ok(Object.keys(x).every(k=>['mode','goal','work','prep','rest','amount','seconds','customRest'].includes(k)));
+  validatePlan({...x,id,kg:0,hands:1})
+ }
  if(p.restEnabled===undefined)p.restEnabled=true;
  if(p.heightCm!==undefined)ok(num(p.heightCm,305));
  for(const [k,value] of Object.entries(defaults().prefs))ok(typeof p[k]===typeof value);
@@ -68,6 +81,7 @@ export function combine(a,b){
    v[k].push(row)
   }
  }
+ v.targets={...b.targets,...a.targets};
  v.favorites=[...new Set([...a.favorites,...b.favorites])];
  if(!v.draft&&b.draft&&!v.history.some(h=>h.id===b.draft.id))v.draft=b.draft;
  return v

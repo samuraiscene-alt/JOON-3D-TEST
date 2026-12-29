@@ -1,6 +1,6 @@
 import {matchesTool} from './catalog.js?v=10.1';
 import {selectPoses} from './posing.js?v=10.1';
-import {db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.1';
+import {advance,automatic,remember,span,startCycle,db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.1';
 import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=10.1';
 import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=10.1';
 import {display,toggleMotion,frameBody} from './body.js?v=10.1';
@@ -68,9 +68,10 @@ screens.choose=()=>{
  }}))
 };
 function editItem(e){
+ if(e.phase&&!e.timer.pause){pause(e.timer);save();refresh()}
  editor(e.id,e,x=>{
   const prior=reached(e);Object.assign(e,goalOf(x),{customRest:x.customRest});
-  const d=draft();
+  const d=draft();remember(e);
   if(reached(e)){
    stop(d,d.items.indexOf(e));save();
    if(api.page.type==='train')go('start',{},true);else refresh()
@@ -92,8 +93,15 @@ function finish(d){
  if(!result){confirmAction('완료한 세트가 없습니다. 운동을 취소할까요?',()=>{db.draft=null;save();go('home')});return}
  modal('오늘 운동 종료',(box,close)=>{
   box.append(text(count(result.items.length,'종')+' · '+count(result.stats.sets,'세트')));
+  const pending=d.items.filter(e=>e.sets.some(x=>x.pending));
+  if(pending.length){
+   box.append(heading('자동 기록 확인 · 실제 횟수와 중량을 확인하세요'));
+   for(const e of pending)box.append(text(name(e.id)),setsPanel(e,()=>{save();close();refresh();finish(d)}))
+  }
   const commit=async choice=>{
-   if(d!==draft())return;
+   if(d!==draft()||!box.closest('dialog')?.open)return;
+   const result=summarize(d);
+   if(!result)return;
    const snapshot=structuredClone(db);db.history.push(result);db.draft=null;
    hooks.onFinish?.(choice,d,result);
    if(!await save()){Object.assign(db,snapshot,{prefs:pref});return}
@@ -116,16 +124,17 @@ screens.start=()=>{
   const main=btn(stack(text((e.done?'✓ ':'')+ex.name),small(subtitle)),()=>open(e),'pick grow'+(e.done?' completed':'')+(e===selected?' marked':''));
   return [stack(main,e.sets.length?setsPanel(e,changed):null),btn('▷',()=>go('detail',{exercise:e.id}),'iconBtn','운동 방법'),btn('···',()=>editItem(e),'iconBtn','목표 설정')]
  },()=>{d.index=Math.max(0,d.items.indexOf(selected));changed()},e=>[danger('삭제',()=>confirmAction('운동과 세트를 삭제할까요?',()=>{d.items=d.items.filter(x=>x!==e);d.index=Math.max(0,d.items.indexOf(selected));changed()}))]);
- content.append(stack(d.routine?heading(d.routine.name):null,primary((selected.timer?t('이어하기'):t('운동 시작'))+' · '+name(selected.id),()=>open(selected)),order,btn('+ '+t('운동 추가'),()=>go('choose')),btn('오늘 운동 종료',()=>finish(d),'chip finishBtn')))
+ content.append(stack(d.routine?heading(d.routine.name):null,d.items.every(e=>e.done)?null:primary((selected.timer?t('이어하기'):t('운동 시작'))+' · '+name(selected.id),()=>open(selected)),order,btn('+ '+t('운동 추가'),()=>go('choose')),btn('오늘 운동 종료',()=>finish(d),'chip finishBtn')))
 };
 function numPad(e,k,draw){
- if(k==='amount'&&hold(e.id))return pickDuration('유지 시간',e.amount,9999,v=>{e.amount=v;save();draw()},1);
+ if(e.phase&&!e.timer.pause){pause(e.timer);save();draw()}
+ if(k==='amount'&&hold(e.id))return pickDuration('유지 시간',e.amount,9999,v=>{e.amount=v;remember(e);save();draw()},1);
  const w=k==='kg',id=e.id,label=w?({barbell:'바 포함 총중량',dumbbell:'덤벨 1개 중량',body:'추가 중량'})[byId.get(id).tool]||'중량':hold(id)?'유지 시간 (초)':'횟수';
  modal(label,(box,close)=>{
   let n=w?inputWeight(e):e.amount;
   const input=field(label,n,x=>n=x,w?'decimal':'number');input.autofocus=true;
   function submit(){if(!input.checkValidity()||!w&&n<1)return input.focus();
-   if(w)Object.assign(e,{kg:kg(n,pref.unit),original:n,unit:pref.unit});else e.amount=n;
+   if(w)Object.assign(e,{kg:kg(n,pref.unit),original:n,unit:pref.unit});else {e.amount=n;remember(e)}
    save();close();draw()
   }
   input.onkeydown=ev=>{if(ev.key==='Enter')submit()};box.append(line(input,small(w?pref.unit:hold(id)?'초':'회')),primary('확인',submit))
@@ -137,7 +146,7 @@ screens.train=s=>{
  const ex=byId.get(e.id);gym.classList.add('full','training');
  let paused=pref.reduce||matchMedia('(prefers-reduced-motion: reduce)').matches;
  const back=()=>go('start',{},true);
- const timer=btn('',()=>{if(e.timer){pause(e.timer);save();draw()}else editItem(e)},'clock','타이머 일시정지 및 재개');
+ const timer=btn('',()=>{if(automatic(e)&&e.timer)return control();if(e.timer){pause(e.timer);save();draw()}else editItem(e)},'clock','타이머 일시정지 및 재개');
  const rest=btn('',()=>{
   if(e.break)pause(e.break);
   else if(e.waiting&&e.rest>0){e.waiting=false;e.break=clock();announce('휴식 시작')}
@@ -148,17 +157,78 @@ screens.train=s=>{
  auto.setAttribute('role','switch');
  const top=div('trainTop glass',btn(stack(h('strong','',ex.name),ex.name!==ex.englishName?small(ex.englishName):null),back,'pick grow','오늘 운동'),timer);
  const rail=div('rail');
- const tools=btn('···',()=>modal('운동 설정',(box,close)=>{
+ const tools=btn('···',()=>{if(e.phase&&!e.timer.pause)control();return modal('운동 설정',(box,close)=>{
   const action=(s,fn)=>btn(s,()=>{close();fn()});
 
   box.append(action('오늘 운동',back),action('목표 설정',()=>editItem(e)),action('운동 방법',()=>go('detail',{exercise:e.id})),
    action('운동 추가',()=>go('choose')),line(...['전신',...groups].map((g,i)=>action(g,()=>frameBody(i)))));
   if(e.sets.length)box.append(setsPanel(e,changed));
   if(e.break)box.append(action('휴식 종료',()=>{e.break=null;save();draw()}))
- }),'mini glass','운동 설정');
+ })},'mini glass','운동 설정');
  const motion=btn(paused?'▶':'Ⅱ',()=>motion.textContent=toggleMotion()?'Ⅱ':'▶','mini glass','동작 재생');
  rail.append(div('restBox glass',rest,auto),motion,tools);
  const bottom=div('caps glass');
+ const center=div('cycleHint glass'),hint=text(''),digits=h('b'),extras=line(
+  btn('+10'+t('초'),()=>{if(e.phase?.kind==='rest'&&!busy){e.phase.until+=10000;save();paint()}},'chip'),
+  btn('건너뛰기',()=>{if(e.phase?.kind==='rest'&&!e.timer.pause)transition(true)},'chip')
+ );
+ center.hidden=true;center.append(hint,digits,extras);
+ const preset=btn('',()=>editItem(e),'preset glass');
+ const setText=(el,str)=>{if(el.textContent!==str)el.textContent=str};
+ const autoMode=!!automatic(e);
+ if(autoMode)rail.firstChild.replaceWith(preset);
+ let cue='',warning='',lastSeen='';
+ const say=msg=>{if(pref.voice)window.speechSynthesis?.cancel();announce(msg)};
+ function paint(){
+  const p=e.phase,kind=p?.kind,paused=!!e.timer?.pause;
+  const left=p?Math.max(0,p.until-elapsed(e.timer)):span(e);
+  const n=Math.min(e.goal,e.sets.length+1),sec=Math.ceil(left/1000);
+  setText(timer,precise(left));timer.dataset.paused=paused;
+  timer.dataset.tone=kind==='rest'?'orange':'';
+  if(!p){center.hidden=true;return}
+  const token=kind+n;
+  let msg=kind==='prep'?t('준비'):kind==='rest'?t('휴식 시간입니다'):n===e.goal?t('마지막 세트입니다'):t('{n}세트 시작합니다').replace('{n}',n);
+  if(!paused&&cue!==token){
+   cue=token;say(kind==='prep'&&sec===5?t('5초 후 시작합니다'):msg);
+   if(kind==='prep'&&sec===5)warning=token
+  }
+  if(!paused&&kind!=='work'&&sec===5&&warning!==token){warning=token;say('5초 후 시작합니다')}
+  const hidden=!paused&&kind==='work'&&span(e)-left>=2200;
+  const key=[token,paused,hidden,sec].join('/');
+  if(key===lastSeen)return;
+  lastSeen=key;center.hidden=hidden;
+  center.dataset.phase=kind;
+  setText(hint,paused?t('일시정지'):kind!=='work'&&sec===5?t('5초 후 시작합니다'):msg);
+  digits.hidden=!paused&&kind==='work';
+  setText(digits,time(sec));
+  extras.hidden=kind!=='rest'||paused
+ }
+ function control(){
+  if(busy||!bottom.isConnected||reached(e))return;
+  if(e.timer){
+   if(!e.timer.pause&&e.phase.until<=elapsed(e.timer))return transition();
+   pause(e.timer)
+  }else if(!startCycle(d,e))return;
+  save();draw()
+ }
+ function transition(skip=false){
+  if(busy||!bottom.isConnected||!e.phase)return;
+  const old=structuredClone(e),index=d.index;
+  if(advance(d,e,Date.now(),skip))persist(old,index,false)
+ }
+ function drawCycle(){
+  const cell=(s,fn,c='')=>btn(s,fn,'cap fit '+c);
+  const live=e.timer&&!e.timer.pause;
+  const done=cell('종목 완료',()=>commitSet(true));
+  done.disabled=!e.sets.length||!e.timer;
+  preset.textContent=t('자동')+' · '+time(span(e)/1000)+' / '+time(e.rest);
+  bottom.replaceChildren(cell((e.sets.length+1)+'/'+e.goal,()=>editItem(e)),
+   cell(hold(e.id)?'—':showWeight(e),()=>numPad(e,'kg',draw)),cell(amount(e.id,e),()=>numPad(e,'amount',draw)),
+   cell(live?'Ⅱ':'START',control,'go'),done);
+  bottom.children[3].ariaLabel=live?t('일시정지'):'START';
+  bottom.children[1].disabled=hold(e.id);
+  fit(bottom);sizeTitle();paint()
+ }
  let over=false;
  function sizeTitle(){
   const label=top.querySelector('.stack');
@@ -177,6 +247,9 @@ screens.train=s=>{
   const old=structuredClone(e),index=d.index;
   if(early)stop(d,d.items.indexOf(e));
   else if(!logSet(d,e))return;
+  return persist(old,index,early)
+ }
+ async function persist(old,index,early){
   busy=true;bottom.inert=rail.inert=top.inert=true;
   if(e.done){rest.hidden=true;gym.classList.remove('alarm')}
   const saved=await save();
@@ -185,9 +258,15 @@ screens.train=s=>{
    Object.assign(e,old);d.index=index
   }
   if(!bottom.isConnected)return;
-  if(saved&&!early)announce('세트 완료');
+  if(saved&&!early&&!autoMode)announce('세트 완료');
   if(saved&&e.done){
    const badge=div('goalCheck',h('b','','✓'));badge.role='status';badge.ariaLabel=t('종목 완료');
+   if(autoMode){
+    center.hidden=true;
+    const msg=t('{n}세트 완료').replace('{n}',e.sets.length);
+    say(msg);badge.className='cycleHint glass achieved';badge.replaceChildren(text('✓ '+msg));
+    timer.textContent='00:00:00'
+   }
    overlay.append(badge);
    completion=setTimeout(()=>{
     if(!badge.isConnected)return;
@@ -198,10 +277,12 @@ screens.train=s=>{
    return
   }
   busy=false;bottom.inert=rail.inert=top.inert=false;
+  if(!saved&&e.phase&&!e.timer.pause)pause(e.timer);
   if(saved&&e.break)announce('휴식 시작');
   draw()
  }
  function draw(){
+  if(autoMode)return drawCycle();
   const live=!!e.timer&&!e.timer.pause&&!e.waiting&&!e.break;
   auto.setAttribute('aria-checked',String(pref.restEnabled));
   rest.disabled=!e.break&&(!e.waiting||!e.rest);
@@ -219,7 +300,7 @@ screens.train=s=>{
    save();announce('운동 시작');draw()
   },live?'stop':'go');
   action.disabled=!!e.break;
-  bottom.replaceChildren(cell(count(e.sets.length+1,'세트'),()=>editItem(e)),cell(hold(e.id)?'—':showWeight(e),()=>{if(!hold(e.id))numPad(e,'kg',draw)}),
+  bottom.replaceChildren(cell(e.goal?(e.sets.length+1)+'/'+e.goal:count(e.sets.length+1,'세트'),()=>editItem(e)),cell(hold(e.id)?'—':showWeight(e),()=>{if(!hold(e.id))numPad(e,'kg',draw)}),
    cell(amount(e.id,e),()=>numPad(e,'amount',draw)),done,action);
   bottom.children[1].disabled=hold(e.id);
   fit(bottom);tick();sizeTitle()
@@ -244,10 +325,14 @@ screens.train=s=>{
   }
 
  }
- overlay.append(top,rail,bottom);draw();
+ overlay.append(top,rail,bottom,center);draw();
  function step(){
   if(!timer.isConnected)return;
-  if(e.timer&&!e.timer.pause||e.break&&!e.break.pause)tick();
+  if(autoMode){
+   if(e.phase&&!busy&&!e.timer.pause){
+    if(elapsed(e.timer)>=e.phase.until)transition();else paint()
+   }
+  }else if(e.timer&&!e.timer.pause||e.break&&!e.break.pause)tick();
   interval=requestAnimationFrame(step)
  }
  interval=requestAnimationFrame(step);

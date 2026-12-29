@@ -4,7 +4,7 @@ export const pad=x=>String(x).padStart(2,'0');
 export function day(t=Date.now()){
  const d=new Date(t);return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
 }
-export const defaults=()=>({version:1,history:[],favorites:[],routines:[],draft:null,schedule:{mode:'week',week:{},cycle:[],anchor:day(),exceptions:{}},prefs:{unit:'kg',height:'cm',month:0,week:1,seconds:600,rest:60,restEnabled:true,reps:12,hold:30,sex:'Male',quality:'auto',glow:true,shadows:true,light:true,warning:true,reduce:false,voice:false,sound:false,vibrate:false,language:'auto'}});
+export const defaults=()=>({version:1,history:[],favorites:[],routines:[],draft:null,schedule:{mode:'week',week:{},cycle:[],anchor:day(),exceptions:{}},prefs:{unit:'kg',height:'cm',month:0,week:1,seconds:600,mode:"auto",target:6,work:40,prep:5,rest:30,restEnabled:true,reps:12,hold:30,sex:'Male',quality:'auto',glow:true,shadows:true,light:true,warning:true,reduce:false,voice:true,sound:false,vibrate:false,language:'auto'}});
 export const db=defaults(),pref=db.prefs;
 const key='joon-gym-lab:local:v1';
 let base,serial=Promise.resolve(),last,failed=false;
@@ -37,7 +37,8 @@ export function hydrate(v){
  Object.assign(pref,next);Object.assign(db,fresh,v,{prefs:pref});
  const d=db.draft;
  if(d){
-  for(const e of d.items)if(reached(e)){delete e.timer;delete e.break;delete e.waiting;e.done=true}
+  for(const e of d.items){e.mode??="manual";e.work??=pref.work;e.prep??=pref.prep}
+  for(const e of d.items)if(reached(e)){delete e.timer;delete e.break;delete e.waiting;delete e.phase;e.done=true}
   if(d.items[d.index]&&reached(d.items[d.index]))stop(d,d.index)
  }
 }
@@ -75,25 +76,25 @@ export function precise(ms){
 }
 export function previous(id){for(const h of [...db.history].sort((a,b)=>b.start-a.start)){const x=h.items.find(i=>i.id===id);if(x)return x}}
 export function plan(id,prior=true){
- const last=prior&&previous(id)?.sets.at(-1);
- return {id,kg:last?.kg??0,amount:last?.amount??(hold(id)?pref.hold:pref.reps),goal:0,seconds:pref.seconds,rest:pref.rest,hands:last?.hands||(["one-db-row","concentration-curl","db-overhead-tri","db-kickback","db-side-bend","goblet-squat","single-db-calf"].includes(id)?1:2),...origin(last)}
+ const last=prior&&previous(id)?.sets.at(-1),custom=db.targets?.[id]||{};
+ return {id,kg:last?.kg??0,amount:last?.amount??(hold(id)?pref.hold:pref.reps),goal:pref.mode==='auto'?pref.target:0,seconds:pref.seconds,rest:pref.rest,hands:last?.hands||(["one-db-row","concentration-curl","db-overhead-tri","db-kickback","db-side-bend","goblet-squat","single-db-calf"].includes(id)?1:2),...origin(last),...custom}
 }
 export const newDraft=()=>({id:uid(),items:[],index:0,start:null});
-export function entry(p){return {...p,sets:[],done:false}}
+export function entry(p){return {work:pref.work,prep:pref.prep,...p,mode:p.goal?(p.mode??pref.mode):'manual',sets:[],done:false}}
 export const reached=e=>e.goal>0&&e.sets.length>=e.goal;
 export function begin(d,i,now=Date.now()){
  const e=d.items[i];if(!e||reached(e)||d.items.some((x,j)=>j!==i&&x.timer))return false;
  d.index=i;d.start??=now;e.timer??=clock(now);e.done=false;return true
 }
 export function stop(d,i){
- const e=d.items[i];delete e.timer;delete e.break;delete e.waiting;e.done=e.sets.length>0;
+ const e=d.items[i];delete e.timer;delete e.break;delete e.waiting;delete e.phase;e.done=e.sets.length>0;
  let next=d.items.findIndex((x,j)=>j>i&&!x.done);if(next<0)next=d.items.findIndex(x=>!x.done);
  d.index=next<0?i:next
 }
 export function complete(e,now=Date.now()){
- if(e.break||e.waiting||reached(e)||!e.timer||e.timer.pause!=null||now-(e.lastTap??0)<900||!Number.isInteger(e.amount)||e.amount<1||e.amount>9999||!Number.isFinite(e.kg)||e.kg<0)return false;
+ if(e.phase||e.break||e.waiting||reached(e)||!e.timer||e.timer.pause!=null||now-(e.lastTap??0)<900||!Number.isInteger(e.amount)||e.amount<1||e.amount>9999||!Number.isFinite(e.kg)||e.kg<0)return false;
  e.lastTap=now;e.sets.push({id:uid(),kg:e.kg,original:e.original??weight(e.kg),unit:e.unit??pref.unit,amount:e.amount,hands:e.hands});
- if(reached(e)){delete e.timer;delete e.break;delete e.waiting;e.done=true;return true}
+ if(reached(e)){delete e.timer;delete e.break;delete e.waiting;delete e.phase;e.done=true;return true}
  e.break=pref.restEnabled&&e.rest>0?clock(now):null;
  e.waiting=!e.break;return true
 }
@@ -114,11 +115,13 @@ function origin(s){
 }
 export const goalOf=x=>{
  const {id,kg,amount,goal,seconds,rest,hands}=x;
- return {id,kg,amount,goal,seconds,rest,hands,...origin(x)}
+ const config={};
+ for(const k of ['work','prep','mode'])if(x[k]!=null)config[k]=x[k];
+ return {id,kg,amount,goal,seconds,rest,hands,...config,...origin(x)}
 };
 export function summarize(d,now=Date.now()){
  const items=d.items.filter(e=>e.sets.length).map(({id,sets})=>{
-  const ex=byId.get(id);return {id,sets:structuredClone(sets),primary:ex.primary,secondary:ex.secondary,zones:zones(ex)}
+  const ex=byId.get(id);return {id,sets:sets.map(({pending,...s})=>({...s})),primary:ex.primary,secondary:ex.secondary,zones:zones(ex)}
  });
  if(!d.start||!items.length)return null;
  const date=day(d.start);
@@ -127,4 +130,35 @@ export function summarize(d,now=Date.now()){
 export function activation(items){
  const regions=[...new Set(items.flatMap(x=>x.primary))];
  return {regions,assist:[...new Set(items.flatMap(x=>x.secondary))].filter(k=>!regions.includes(k)),lit:true}
+}
+
+export function remember(e){
+ if(db.draft?.routine)return;
+ const {mode,goal,prep,work,rest,amount,seconds}=e;
+ (db.targets??={})[e.id]={mode:mode||'manual',goal,prep:prep??pref.prep,work:work??pref.work,rest,amount,seconds,customRest:true}
+}
+export const automatic=e=>e.phase||(!e.timer&&(e.mode??'manual')==='auto'&&e.goal>0);
+export const span=e=>1000*(hold(e.id)?e.amount:e.work);
+export function startCycle(d,e,now=Date.now()){
+ if(e.timer||!automatic(e)||!begin(d,d.items.indexOf(e),now))return false;
+ e.phase={kind:e.prep?'prep':'work',until:e.prep?e.prep*1000:span(e)};
+ return true
+}
+// Deadlines are milliseconds on the exercise clock, which excludes pauses.
+export function advance(d,e,now=Date.now(),skip=false){
+ if(!e.phase||!e.goal||!e.timer||e.timer.pause!=null||!d.items.includes(e))return false;
+ const at=elapsed(e.timer,now);
+ let changed=false;
+ if(skip&&e.phase.kind==='rest')e.phase.until=at;
+ while(e.phase&&at>=e.phase.until){
+  const {kind,until}=e.phase;
+  changed=true;
+  if(kind==='work'){
+   if(!reached(e))e.sets.push({id:uid(),kg:e.kg,original:e.original??weight(e.kg),unit:e.unit??pref.unit,amount:e.amount,hands:e.hands,pending:true});
+   if(reached(e)){stop(d,d.items.indexOf(e));break}
+   if(e.rest){e.phase={kind:'rest',until:until+1000*e.rest};continue}
+  }
+  e.phase={kind:'work',until:until+span(e)}
+ }
+ return changed
 }

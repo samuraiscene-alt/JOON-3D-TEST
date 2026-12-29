@@ -24,7 +24,19 @@ export async function language(requested){
  try{loc=code==='en'?english:await load(code)}catch{loc=english;code='en'}
  if(gen!==epoch)return;
  const data=fill(english,loc);
- api.dict=data.dict;document.documentElement.lang=code;
+ api.dict=data.dict;
+ const extra={
+ ko:'운동 모드|수동|목표 세트|세트 운동 시간|시작 준비 시간|준비|5초 후 시작합니다|마지막 세트입니다|휴식 시간입니다|건너뛰기|일시정지|자동 기록 확인 · 실제 횟수와 중량을 확인하세요|{n}세트 시작합니다|{n}세트 완료',
+ en:'Workout mode|Manual|Target sets|Time per set|Countdown|Get ready|Starting in 5 seconds|Last set|Rest now|Skip|Pause|Check timed sets, reps and weights|Starting set {n}|{n} sets complete',
+ ja:'運動モード|手動|目標セット数|セット時間|準備時間|準備|5秒後に開始|最終セット|休憩です|スキップ|一時停止|自動記録の回数と重量を確認|第{n}セット開始|{n}セット完了',
+ 'zh-CN':'训练模式|手动|目标组数|每组时间|准备时间|准备|5秒后开始|最后一组|休息时间|跳过|暂停|请确认自动记录的次数和重量|第{n}组开始|完成{n}组',
+ 'zh-TW':'訓練模式|手動|目標組數|每組時間|準備時間|準備|5秒後開始|最後一組|休息時間|跳過|暫停|請確認自動記錄的次數和重量|第{n}組開始|完成{n}組',
+ es:'Modo|Manual|Series objetivo|Tiempo por serie|Preparación|Prepárate|Empieza en 5 segundos|Última serie|Descanso|Saltar|Pausa|Revisa las repeticiones y los pesos registrados|Empieza la serie {n}|{n} series completas',
+ fr:'Mode|Manuel|Séries prévues|Durée par série|Préparation|Préparez-vous|Début dans 5 secondes|Dernière série|Repos|Passer|Pause|Vérifiez les répétitions et les charges|Début de la série {n}|{n} séries terminées',
+ de:'Modus|Manuell|Satzziel|Satzdauer|Vorbereitung|Bereit|Start in 5 Sekunden|Letzter Satz|Pause|Weiter|Pause|Wiederholungen und Gewichte prüfen|Satz {n} beginnt|{n} Sätze beendet'
+ };
+ const terms=extra[code].split('|');extra.ko.split('|').forEach((key,i)=>api.dict[key]=terms[i]);
+ document.documentElement.lang=code;
  Object.assign(muscleLabels,data.labels);
  for(const [key,v] of Object.entries(originalTools))tools[key]=t(v);
  for(const [key,v] of Object.entries(originalAreas))areas[key][0]=t(v);
@@ -82,30 +94,40 @@ function dataMenu(){
  });
  dialog.classList.add('dataSheet')
 }
+function updateDefault(k,v){
+ const before=pref[k];pref[k]=v;
+ if(!db.draft||db.draft.routine)return;
+ for(const e of db.draft.items){
+  if(e.timer||e.sets.length||db.targets?.[e.id])continue;
+  if(k==='mode'){e.mode=v;if(v==='auto'&&!e.goal)e.goal=pref.target}
+  if(k==='target'&&e.mode==='auto'&&e.goal===before)e.goal=v;
+  if(['work','prep','seconds','rest'].includes(k)&&e[k]===before&&!(k==='rest'&&e.customRest))e[k]=v
+ }
+}
 function durationSetting(label,key,max){
  return durationRow(label,pref[key],max,v=>{
-  const prev=pref[key];pref[key]=v;
-  if(key==='rest'&&db.draft&&!db.draft.routine)for(const e of db.draft.items)if(!e.customRest&&e.rest===prev)e.rest=v;
+  updateDefault(key,v);
   save();refresh()
- },key==='hold'?1:0)
+ },['work','hold'].includes(key)?1:0)
 }
 screens.settings=()=>{
  title('설정');
  const options=(label,k,values,cb)=>labeled(label,select(values,pref[k],async v=>{
-  pref[k]=typeof pref[k]==='number'?+v:v;await save();
+  updateDefault(k,typeof pref[k]==='number'?+v:v);await save();
   if(cb)await cb(v);refresh()
  }));
- const number=(label,k,max)=>{const el=field(label,pref[k],v=>{if(v||!['hold','reps'].includes(k)){pref[k]=v;save()}},'number',max);
+ const number=(label,k,max)=>{const el=field(label,pref[k],v=>{if(v||!['hold','reps','target'].includes(k)){updateDefault(k,v);save()}},'number',max);
   el.onblur=()=>el.value=pref[k];return labeled(label,el)};
  const weekdays=Array.from({length:7},(_,i)=>[i,new Date(2026,11,27+i).toLocaleDateString(document.documentElement.lang,{weekday:'long'})]);
  const host=stack(heading('일반'),options('언어','language',[['auto','자동'],...Object.entries(languages)],language),
  options('중량','unit',[['kg','kg'],['lb','lb']]),
  options('월간 시작 요일','month',weekdays),options('주간 시작 요일','week',weekdays),
- heading('운동 설정'),durationSetting('운동 시간','seconds',86400),toggle(t('휴식')+' · '+t('자동'),'restEnabled'),durationSetting('휴식 시간','rest',3600),number('횟수','reps',9999),durationSetting('유지 시간','hold',9999),
+ heading('운동 설정'),options('운동 모드','mode',[['auto','자동'],['manual','수동']]),
+ ...(pref.mode==='auto'?[number('목표 세트','target',999),durationSetting('세트 운동 시간','work',9999),durationSetting('시작 준비 시간','prep',300)]:[durationSetting('운동 시간','seconds',86400),toggle(t('휴식')+' · '+t('자동'),'restEnabled')]),durationSetting('휴식 시간','rest',3600),number('횟수','reps',9999),durationSetting('유지 시간','hold',9999),
  toggle('음성 안내','voice'),toggle('효과음','sound'),toggle('진동','vibrate'),toggle('경고 조명','warning'),toggle('동작 줄이기','reduce'),
  heading('3D'),options('3D','sex',[['Male','남성'],['Female','여성']],model),
  options('그래픽 품질','quality',[['auto','자동'],['low','절전'],['balanced','균형'],['high','고품질']]),toggle('조명','light'),toggle('그림자','shadows'),toggle('근육 발광','glow'),btn([text('데이터'),text('›')],dataMenu,'dataLink pair'));
- host.append(heading('앱 정보'),small('GYM 11.7.2 Test · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
+ host.append(heading('앱 정보'),small('GYM 11.8 Test · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
  const refs=h('details','guide',h('summary','','참고 문헌'));
  for(const ref of Object.values(sources)){const a=h('a','',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}
  host.append(refs);content.append(host)
