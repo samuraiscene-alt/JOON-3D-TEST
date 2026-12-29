@@ -27,6 +27,11 @@ export function title(s){$('title').textContent=t(s)}
 export function tab(options,value,fn,multi=false){
  return div('tabs',options.map(([k,s])=>{const on=multi?value.includes(k):k===value;const b=btn(s,()=>fn(k),'chip'+(on?' on':''));b.setAttribute('aria-pressed',on);return b}))
 }
+export function modeSwitch(mode,change){
+ const choices=tab([['auto','자동'],['manual','수동']],mode,v=>{if(v!==mode)change(v)});
+ choices.classList.add('modeSwitch');
+ return div('pair',text('운동 모드'),choices)
+}
 export function select(options,value,fn){
  const el=h('select','field');for(const [k,s] of options)el.add(new Option(t(s),k));el.value=String(value);el.onchange=()=>fn(el.value);return el
 }
@@ -68,14 +73,13 @@ export function editor(id,source,done,{mode='plan',remove,previous}={}){
    box.append(timed?durationRow('유지 시간',e.amount,9999,v=>{e.amount=v;draw()},1):input('횟수','amount',9999));
    if(mode!=='set'){
     e.mode??=e.timer?'manual':pref.mode;e.work??=pref.work;e.prep??=pref.prep;
-    const modeBox=select([['auto','자동'],['manual','수동']],e.mode,v=>{e.mode=v;if(v==='auto'&&!e.goal)e.goal=pref.target;draw()});
-    modeBox.disabled=!!e.timer;
-    box.append(labeled('운동 모드',modeBox),input(e.mode==='auto'?'목표 세트':'목표 세트 (선택)','goal',999));
+    const modes=modeSwitch(e.mode,v=>{e.mode=v;if(v==='auto'&&!e.goal)e.goal=Math.max(pref.target,(e.sets?.length||0)+1);draw()});
+    box.append(modes,input(e.mode==='auto'?'목표 세트':'목표 세트 (선택)','goal',999),durationRow('종목 전체 운동 시간',e.seconds,86400,v=>{e.seconds=v;draw()}));
     if(e.mode==='auto'){
-     if(!timed)box.append(durationRow('세트 운동 시간',e.work,9999,v=>{e.work=v;draw()},1));
+     if(!timed)box.append(durationRow('1세트 운동 시간',e.work,9999,v=>{e.work=v;draw()},1));
      box.append(durationRow('시작 준비 시간',e.prep,300,v=>{e.prep=v;draw()}))
-    }else box.append(durationRow('운동 시간',e.seconds,86400,v=>{e.seconds=v;draw()}));
-    box.append(durationRow('휴식 시간',e.rest,3600,v=>{e.rest=v;e.customRest=true;draw()}))
+    }
+    box.append(durationRow('세트 간 휴식 시간',e.rest,3600,v=>{e.rest=v;e.customRest=true;draw()}))
    }
    if(previous)box.append(btn('이전 기록 불러오기',()=>{Object.assign(e,{original:undefined,unit:undefined},previous,{id,goal:e.goal,seconds:e.seconds,rest:e.rest,mode:e.mode,prep:e.prep,work:e.work});draw()}));
    box.append(primary('저장',()=>{if(!d.querySelectorAll('input:invalid').length&&e.amount>0&&(mode==='set'||e.mode!=='auto'||e.goal>0)){close();done(e)}else notify('입력값 확인')}));

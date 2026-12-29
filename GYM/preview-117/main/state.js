@@ -137,6 +137,30 @@ export function activation(items){
  return {regions,assist:[...new Set(items.flatMap(x=>x.secondary))].filter(k=>!regions.includes(k)),lit:true}
 }
 
+// Translate the current interval without changing the exercise clock or logged sets.
+export function applyPlan(e,x,now=Date.now()){
+ const oldSpan=span(e),oldRest=e.rest;
+ Object.assign(e,goalOf(x),{customRest:x.customRest});
+ if(!e.timer||reached(e))return;
+ const at=elapsed(e.timer,now);
+ if(e.mode==='manual'){
+  if(e.phase?.kind==='rest'){
+   const remaining=Math.max(0,e.phase.until-at+(e.rest-oldRest)*1000);
+   if(remaining>0){
+    e.break=clock(now+remaining-e.rest*1000);
+    if(e.timer.pause!=null)pause(e.break,now)
+   }else e.break=null
+  }
+  delete e.phase;
+ }else if(!e.phase){
+  const remaining=e.break?Math.max(0,e.rest*1000-elapsed(e.break,now)):0;
+  e.phase=remaining?{kind:'rest',until:at+remaining}:{kind:'work',until:at+span(e)};
+  delete e.break;delete e.waiting
+ }else{
+  const diff=e.phase.kind==='work'?span(e)-oldSpan:e.phase.kind==='rest'?(e.rest-oldRest)*1000:0;
+  e.phase.until=Math.max(at,e.phase.until+diff)
+ }
+}
 export function remember(e){
  if(db.draft?.routine)return;
  const {mode,goal,prep,work,rest,amount,seconds}=e;
@@ -150,11 +174,11 @@ export function startCycle(d,e,now=Date.now()){
  return true
 }
 // Deadlines are milliseconds on the exercise clock, which excludes pauses.
-export function advance(d,e,now=Date.now(),skip=false){
+export function advance(d,e,now=Date.now(),skip=false,finishWork=false){
  if(!e.phase||!e.goal||!e.timer||e.timer.pause!=null||!d.items.includes(e))return false;
  const at=elapsed(e.timer,now);
  let changed=false;
- if(skip&&e.phase.kind==='rest')e.phase.until=at;
+ if(skip&&e.phase.kind==='rest'||finishWork&&e.phase.kind==='work')e.phase.until=at;
  while(e.phase&&at>=e.phase.until){
   const {kind,until}=e.phase;
   changed=true;

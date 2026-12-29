@@ -264,3 +264,17 @@ body[data-ready=Female] .exTile{background-image:url('./tiles-Female.webp')}
 @media(max-height:530px){.expanded .setCards{max-height:44px}.cycleHint[data-phase=rest]{top:35%}.setDrawer.expanded{max-width:55%;margin-left:0}}
 
 .setCards{scrollbar-width:none}.setCards::-webkit-scrollbar{display:none}.setDrawer:not(.expanded) .setCards{visibility:hidden}
+
+.modeSwitch{border-radius:30px;background:#0004;padding:3px;border:1px solid #ffffff35;min-width:48%}
+.modeSwitch .chip{background:none;border:0;color:#fff;font-weight:650;padding-inline:9px}
+.modeSwitch .chip[aria-pressed=true]{background:#4ff5b8;color:#03251a;text-shadow:none}
+#gym.training .glass:not(.cycleHint[data-phase=rest]),#gym.training~dialog.popup,body:has(#gym.training) dialog.popup,body:has(#gym.training) .cycleHint[data-phase=rest] :is(span,b){
+ background:rgba(5,22,21,.44);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #ffffff48;text-shadow:0 1px 4px #000b
+}
+body:has(#gym.training) .popup::backdrop{background:#07151630;backdrop-filter:none;-webkit-backdrop-filter:none}
+body:has(#gym.training) .popup :is(input,select,.duration,.digit),.training .glass :is(button,.planRow span){text-shadow:0 1px 4px #000b}
+body:has(#gym.training) .popup :is(input,select,.duration){background:#05191445}
+.training .cap.go{background:#00795f}
+.training .clock[data-paused=true]{opacity:1}
+.training .preset{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-transparency:reduce){body:has(#gym.training) .popup,#gym.training .glass:not(.cycleHint[data-phase=rest]){background:#10221ff5}}
