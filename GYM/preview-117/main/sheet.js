@@ -43,7 +43,7 @@ function setDrawer(next,picker=false){
  }
  title.tabIndex=0;title.setAttribute('role','button');title.setAttribute('aria-controls','content');
  const middle=page.type==='results'||page.type==='part';
- let start=middle?1:0;
+ let start=picker||page.type==='choose'?2:middle?1:0;
  if(prior&&page.type==='results')start=Math.max(1,level);
  if(prior&&page.type==='part'&&before?.type==='part'&&!page.body)start=Math.max(1,level);
  if(prior&&page===before)start=level;

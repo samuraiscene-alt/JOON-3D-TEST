@@ -50,6 +50,9 @@ export function unpack(file){
   const d=v.draft;ok(safeId(d.id)&&(d.start===null||num(d.start))&&!v.history.some(h=>h.id===d.id)&&Number.isInteger(d.index)&&num(d.index,Math.max(0,d.items.length-1)));
   if(d.routine)validateRoutine(d.routine);
   for(const e of unique(d.items)){validatePlan(e);validateSets(e);validateClock(e.timer);validateClock(e.break);
+   if(e.targets)for(const [i,x] of Object.entries(e.targets)){
+    ok(/^\d{1,4}$/.test(i));validateSets({id:e.id,sets:[{...x,id:'slot'}]})
+   }
    if(e.phase)ok(e.timer&&e.mode==='auto'&&e.goal>0&&e.work&&['prep','work','rest'].includes(e.phase.kind)&&num(e.phase.until))}
   ok(d.items.filter(e=>e.timer).length<=1)
  }

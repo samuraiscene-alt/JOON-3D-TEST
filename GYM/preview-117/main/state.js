@@ -91,9 +91,14 @@ export function stop(d,i){
  let next=d.items.findIndex((x,j)=>j>i&&!x.done);if(next<0)next=d.items.findIndex(x=>!x.done);
  d.index=next<0?i:next
 }
+export const slot=(e,i=e.sets.length)=>e.targets?.[i]??e;
+function capture(e,auto=false){
+ const x=slot(e);
+ e.sets.push({id:uid(),kg:x.kg,original:x.original??weight(x.kg),unit:x.unit??pref.unit,amount:x.amount,hands:x.hands,...(auto?{pending:true}:{})})
+}
 export function complete(e,now=Date.now()){
  if(e.phase||e.break||e.waiting||reached(e)||!e.timer||e.timer.pause!=null||now-(e.lastTap??0)<900||!Number.isInteger(e.amount)||e.amount<1||e.amount>9999||!Number.isFinite(e.kg)||e.kg<0)return false;
- e.lastTap=now;e.sets.push({id:uid(),kg:e.kg,original:e.original??weight(e.kg),unit:e.unit??pref.unit,amount:e.amount,hands:e.hands});
+ e.lastTap=now;capture(e);
  if(reached(e)){delete e.timer;delete e.break;delete e.waiting;delete e.phase;e.done=true;return true}
  e.break=pref.restEnabled&&e.rest>0?clock(now):null;
  e.waiting=!e.break;return true
@@ -138,7 +143,7 @@ export function remember(e){
  (db.targets??={})[e.id]={mode:mode||'manual',goal,prep:prep??pref.prep,work:work??pref.work,rest,amount,seconds,customRest:true}
 }
 export const automatic=e=>e.phase||(!e.timer&&(e.mode??'manual')==='auto'&&e.goal>0);
-export const span=e=>1000*(hold(e.id)?e.amount:e.work);
+export const span=e=>1000*(hold(e.id)?slot(e).amount:e.work);
 export function startCycle(d,e,now=Date.now()){
  if(e.timer||!automatic(e)||!begin(d,d.items.indexOf(e),now))return false;
  e.phase={kind:e.prep?'prep':'work',until:e.prep?e.prep*1000:span(e)};
@@ -154,7 +159,7 @@ export function advance(d,e,now=Date.now(),skip=false){
   const {kind,until}=e.phase;
   changed=true;
   if(kind==='work'){
-   if(!reached(e))e.sets.push({id:uid(),kg:e.kg,original:e.original??weight(e.kg),unit:e.unit??pref.unit,amount:e.amount,hands:e.hands,pending:true});
+   if(!reached(e))capture(e,true);
    if(reached(e)){stop(d,d.items.indexOf(e));break}
    if(e.rest){e.phase={kind:'rest',until:until+1000*e.rest};continue}
   }
