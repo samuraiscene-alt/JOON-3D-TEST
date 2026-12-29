@@ -186,7 +186,37 @@ export function remember(e,changes=['amount']){
  (db.targets??={})[e.id]={explicit:[...keys],mode:mode||'manual',goal,prep:prep??pref.prep,work:work??pref.work,rest,amount,seconds,customRest:true}
 }
 export const automatic=e=>e.phase||(!e.timer&&(e.mode??'manual')==='auto'&&e.goal>0);
-export const span=e=>1000*(hold(e.id)?slot(e).amount:e.work);
+// Split cumulative milliseconds, so e.g. 100 seconds over 3 sets stays exactly 100 seconds.
+function boundary(e,i){
+ return Math.round((e.seconds||e.work*e.goal)*1000*i/e.goal)
+}
+export function span(e,i=e.sets?.length||0){
+ if(hold(e.id))return slot(e,i).amount*1000;
+ return e.goal?boundary(e,i+1)-boundary(e,i):e.work*1000
+}
+function remainingWork(e,i){
+ if(!hold(e.id))return boundary(e,e.goal)-boundary(e,i);
+ let ms=(e.goal-i)*e.amount*1000;
+ if(e.targets)for(const [key,x] of Object.entries(e.targets))if(+key>=i&&+key<e.goal)ms+=(x.amount-e.amount)*1000;
+ return ms
+}
+export function planned(e){
+ if(!e.goal)return e.seconds*1000;
+ return remainingWork(e,0)+Math.max(0,e.goal-1)*e.rest*1000
+}
+export function remaining(e,now=Date.now()){
+ const at=elapsed(e.timer,now);
+ if(!automatic(e)){
+  if(!e.seconds)return at;
+  return planned(e)-at
+ }
+ const n=e.sets.length,p=e.phase;
+ if(n>=e.goal)return 0;
+ const rest=(e.goal-n-1)*e.rest*1000;
+ if(!p||p.kind==='prep')return remainingWork(e,n)+rest;
+ const future=remainingWork(e,n+(p.kind==='work'?1:0));
+ return Math.max(0,p.until-at+future+rest)
+}
 export function startCycle(d,e,now=Date.now()){
  if(e.timer||!automatic(e)||!begin(d,d.items.indexOf(e),now))return false;
  e.phase={kind:e.prep?'prep':'work',until:e.prep?e.prep*1000:span(e)};

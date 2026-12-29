@@ -1,6 +1,6 @@
 import {matchesTool} from './catalog.js?v=10.1';
 import {selectPoses} from './posing.js?v=10.1';
-import {applyPlan,slot,advance,automatic,remember,span,startCycle,db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.1';
+import {remaining,applyPlan,slot,advance,automatic,remember,span,startCycle,db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.1';
 import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=10.1';
 import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=10.1';
 import {display,toggleMotion,frameBody} from './body.js?v=10.1';
@@ -228,7 +228,7 @@ screens.train=s=>{
   const left=p?Math.max(0,p.until-elapsed(e.timer)):span(e);
   const n=Math.min(e.goal,e.sets.length+1),sec=Math.ceil(left/1000);
   tick();
-  setText(preset,t('자동')+' · '+(kind==='prep'?t('준비'):t('세트'))+' '+time(kind==='rest'?span(e)/1000:sec));
+  setText(preset,t('자동')+' · '+(kind==='prep'?t('준비'):t('세트'))+' '+time(kind==='rest'?Math.ceil(span(e)/1000):sec));
   if(!p){center.hidden=true;return}
   const token=kind+n;
   let msg=kind==='prep'?t('준비'):kind==='rest'?t('{n}세트 완료').replace('{n}',e.sets.length):n===e.goal?t('마지막 세트입니다'):t('{n}세트 시작합니다').replace('{n}',n);
@@ -361,14 +361,13 @@ screens.train=s=>{
  }
  function tick(){
   if(!e.timer&&timer.dataset.running==='yes')return;
-  const elapsedSec=elapsed(e.timer);
-  const left=e.seconds?e.seconds*1000-elapsedSec:elapsedSec;
+  const left=remaining(e);
   const stamp=precise(left);
   if(timer.textContent!==stamp)timer.textContent=stamp;
   timer.dataset.paused=!!e.timer?.pause;
   timer.classList.toggle('long',Math.abs(left)>=6000000||e.seconds>=6000);
   timer.dataset.running=e.timer?'yes':'no';
-  timer.dataset.tone=left<0?'red':e.seconds&&left<=10000?'orange':'';
+  timer.dataset.tone=left<0?'red':(autoMode||e.seconds)&&left<=10000?'orange':'';
   gym.classList.toggle('alarm',left<0&&pref.warning&&!pref.reduce&&!e.timer?.pause);
   if(left<0&&!over){over=true;announce('시간 초과')}
   
