@@ -130,7 +130,7 @@ screens.settings=()=>{
  toggle('음성 안내','voice'),toggle('효과음','sound'),toggle('진동','vibrate'),toggle('경고 조명','warning'),toggle('동작 줄이기','reduce'),
  heading('3D'),options('3D','sex',[['Male','남성'],['Female','여성']],model),
  options('그래픽 품질','quality',[['auto','자동'],['low','절전'],['balanced','균형'],['high','고품질']]),toggle('조명','light'),toggle('그림자','shadows'),toggle('근육 발광','glow'),btn([text('데이터'),text('›')],dataMenu,'dataLink pair'));
- host.append(heading('앱 정보'),small('GYM 11.9.6 Test · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
+ host.append(heading('앱 정보'),small('GYM 11.9.7 Test · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
  const refs=h('details','guide',h('summary','','참고 문헌'));
  for(const ref of Object.values(sources)){const a=h('a','',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}
  host.append(refs);content.append(host)

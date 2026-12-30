@@ -278,3 +278,17 @@ body:has(#gym.training) .popup :is(input,select,.duration){background:#05191445}
 .training .clock[data-paused=true]{opacity:1}
 .training .preset{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-transparency:reduce){body:has(#gym.training) .popup,#gym.training .glass:not(.cycleHint[data-phase=rest]){background:#10221ff5}}
+
+/* Portrait home: keep controls at their intrinsic heights and give the stage all spare space. */
+@media (orientation:portrait) and (max-width:600px){
+ #gym:not(.panel):not(.full){
+  padding-bottom:max(8px,env(safe-area-inset-bottom,0px));
+  grid-template-rows:max(52px,7%) minmax(0,1fr) auto auto
+ }
+ #gym:not(.panel):not(.full) #actions{
+  grid-template-rows:clamp(32px,4.1cqh,50px) clamp(10px,1.35cqh,16px) clamp(40px,5.87cqh,55px) clamp(11px,1.55cqh,18px) clamp(52px,8.01cqh,76px) clamp(13px,1.9cqh,21px)
+ }
+ @media (display-mode:standalone){
+  #gym:not(.panel):not(.full){position:fixed;inset:0;height:auto}
+ }
+}
