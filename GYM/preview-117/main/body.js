@@ -1,4 +1,4 @@
-import {bind15} from './moves15.js';
+import {bind15,motion15} from './moves15.js';
 /* GYM112 */
 import {attachGuides,paintGuideMap} from './guides.js';
 import {guideSets} from './guideSets.js';
@@ -245,6 +245,10 @@ function updateMotion(){
  for(const [i,k] of ['Hand_L','Hand_R'].entries()){
   const bell=weights[i];bones[k].matrixWorld.clone().multiply(grip[i]).decompose(bell.position,bell.quaternion,bell.scale);
  }
+ if(profiles[viewState.clip]?.i===128){
+  weights[0].position.lerp(weights[1].position,.5);
+  weights[0].quaternion.setFromUnitVectors(vec(0,1,0),vec(1,0,0))
+ }
  equipment.update(weights,action.getClip().forwardAt?.(action.time)||0);
  arrows(current.trajectory(viewState.clip),action.time,current.height,cam)
 }
@@ -478,7 +482,7 @@ function show(){
    b.binding=bindPoses(b,data[0][b.sex],data[1]);seq.start=performance.now();updateFrame()
   })
  }
- weights.forEach(o=>{const fit=profiles[clip]?.fit116&&profiles[clip].bells;const h=o.children[0];h.scale.x=h.scale.z=fit?current.height*.0079/.014:1;h.scale.y=fit?1.24:1;for(const p of o.children.slice(1)){p.userData.bindY??=p.position.y;p.position.y=p.userData.bindY+(fit?Math.sign(p.userData.bindY)*.024:0)}});weights.forEach((o,n)=>o.visible=usesBells(clip)||(profiles[clip]?.bells===2||profiles[clip]?.bells===1&&n===profiles[clip].hand));arrows([],0,current.height);
+ weights.forEach(o=>{const fit=profiles[clip]?.fit116&&profiles[clip].bells;const h=o.children[0];h.scale.x=h.scale.z=fit?current.height*.0079/.014:1;h.scale.y=fit?1.24:1;for(const p of o.children.slice(1)){p.userData.bindY??=p.position.y;p.position.y=p.userData.bindY+(fit?Math.sign(p.userData.bindY)*.024:0)}});weights.forEach((o,n)=>o.visible=usesBells(clip)||(profiles[clip]?.bells===2||profiles[clip]?.bells===1&&n===(profiles[clip].i===144&&current.sides?.[clip]===-1?1:profiles[clip].hand)));arrows([],0,current.height);
  moving=!!clip&&!viewState.paused;canvas.dataset.motion=moving?'playing':'paused';
  previous=performance.now()
 }
@@ -673,6 +677,16 @@ export function frameBody(group){
 }
 export function face(yaw){if(current){resetLens();aim(vec(0,current.height*.481,0),homeDistance,yaw)}}
 export function model(sex){if(current?.sex!==sex||loading&&loading!==sex)load(sex)}
+export const canSwap=clip=>[124,131,137,144,146,148,151,152].includes(profiles[clip]?.i);
+export function swapSide(){
+ const b=current,clip=viewState.clip;
+ if(!b||waiting||!canSwap(clip)||b.clip!==clip)return;
+ b.sides??={}; b.sides[clip]=-(b.sides[clip]||1);
+ const old=b.clips.get(clip),fraction=b.action.time/old.duration;
+ const c=motion15(b,exercises.find(x=>x.clip===clip),profiles[clip].i);
+ b.mixer.stopAllAction();b.mixer.uncacheClip(old);b.clips.set(clip,c);b.clip=null;
+ show();b.action.time=fraction*c.duration;b.mixer.update(0);b.root.updateMatrixWorld(true);updateFrame()
+}
 export function display(state={}){
  resetLens();
  if(!state.focus&&!state.clip&&(viewState.focus||viewState.clip))orientation=0;

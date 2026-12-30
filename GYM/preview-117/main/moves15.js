@@ -16,9 +16,11 @@ export function bind15(b){
  }
  b.bind15={base,rest,bones:b.bones,scale,f:b.sex==='Female'}
 }
-function frame(r,i,t){
+function frame(r,i,t,side){
  const {base,rest,bones,scale,f}=r,G={},P={},tracks={};
- const is=(...ids)=>ids.includes(i),u=(1-Math.cos(2*Math.PI*t))/2;
+ const is=(...ids)=>ids.includes(i),cycle=(1-Math.cos(2*Math.PI*t))/2;
+ const u=i===140?T.MathUtils.smootherstep(cycle,.19,1):cycle;
+ const plus=i===140?1-T.MathUtils.smootherstep(cycle,0,.19):0;
  const wave=Math.sin(2*Math.PI*t),half=s=>((t<.5)===(s>0))?wave**2:0;
  const delta=(j,k)=>base[k].clone().sub(base[j]);
  const locate=k=>{const j=bones[k].parent.name;return P[k]=P[j].clone().add(delta(j,k).applyQuaternion(G[j]))};
@@ -41,19 +43,19 @@ function frame(r,i,t){
  if(bench){pitch=incline?-60:-90;torso.set(0,27,0)}
  if(push){
   const height=i===129?23:0,drop=i===143?0:14*u;
-  const h=29+height-drop+(i===140?1.6*(1-u):0);
-  pitch=Math.acos((h-10)/74)/rad;torso.set(i===143?-3*wave:0,10+46*Math.cos(pitch*rad),-42+46*Math.sin(pitch*rad))
+  const h=27.5+height-drop+(i===140?1.5*plus:0);
+  pitch=Math.acos((h-10)/74)/rad;torso.set(i===143?-1.7*wave*Math.abs(wave):0,10+46*Math.cos(pitch*rad),-42+(i===143?45.25:46)*Math.sin(pitch*rad))
  }
  if(i===131)torso.set(0,25,0);
  if(i===133){pitch=-74+15*u;torso.set(0,6+46*Math.cos(pitch*rad),46+46*Math.sin(pitch*rad))}
  if(is(134,135)){pitch=i===134?77:49;torso.set(0,i===134?36:45,i===134?-18:-11)}
- if(i===141){pitch=-90;bend=22+9*wave**2;roll=24*wave;torso.set(0,8,0)}
+ if(i===141){pitch=-90;bend=22+9*wave**2;roll=24*wave;torso.set(0,f?7:8.75,0)}
  if(i===142){pitch=-29;torso.set(0,7,0);yaw=45*wave}
- if(i===144){torso.x=1.6*wave;torso.y=50-.85*Math.cos(4*Math.PI*t);yaw=4*wave}
+ if(i===144){torso.x=1.6*wave;torso.y=49.7-.62*Math.cos(4*Math.PI*t);yaw=4*wave}
  if(i===145){pitch=90;torso.set(0,34,0)}
- if(i===146){pitch=64*u;torso.set(3*u,51-3*u,-1-9*u)}
- if(i===147){pitch=43*(1-u);torso.set(0,26+23*u,-14+13*u)}
- if(i===148)torso.set(0,47-16*u,-3);
+ if(i===146){pitch=64*u;torso.set(side*(2+3*u),50.6-3.5*u,-2-13*u)}
+ if(i===147){pitch=43*(1-u);torso.set(0,24+24*u,-14+13*u)}
+ if(i===148)torso.set(0,46-15*u,-3);
  if(i===149){pitch=59*u;torso.set(0,51-9*u,-1-15*u)}
  if(i===150)torso.set(0,28,0);
  P.Pelvis=torso;G.Pelvis=X(bench?-65:pitch);
@@ -67,19 +69,19 @@ function frame(r,i,t){
   let target=base[c].clone(),heel=0,turn=0;
   function leg(x,y,z){target=null;G[a]=X(x);G[b]=X(y);G[c]=X(z);locate(b)}
   if(sit||bench){target.z+=21;target.x+=s*3}
-  if(i===121)target.z-=17;
-  if(push){target.set(s*(i===143?13:8),f?10:10.8,-42);heel=48}
-  if(i===131){if(s>0)leg(0,90,140);else target.set(-8,6,20)}
-  if(i===133){target.set(s*7,6,46);heel=-42}
-  if(i===141)leg(-109-56*half(s),-105+93*half(s),-100+83*half(s));
+  if(i===121){target.z-=26;target.x=13*s}
+  if(push){target.set(s*(i===143?11:8),f?10:10.8,-42);heel=48}
+  if(i===131){if(s===side)leg(0,90,140);else target.set(-8*side,6,20)}
+  if(i===133){target.set(s*7,f?5.83:6.36,46);heel=-42}
+  if(i===141)leg(-110-43*half(s),-108+58*half(s),-100+58*half(s));
   if(i===142)target.set(s*8,6,37);
   if(i===144){
    const g=stride('farmer-carry',t).foot(s);target.y+=g.lift;target.z+=g.z
   }
   if(i===145)leg(90,90+98*u,125+77*u);
-  if(i===146&&s<0)leg(4+60*u,10+62*u,12+55*u);
+  if(i===146&&s!==side)leg(10+54*u,35+36*u,10+57*u);
   if(i===147){target.x=20*s;turn=30}
-  if(i===148){target.z=s>0?14:-23;if(s<0){target.y=10;heel=46}}
+  if(i===148){target.z=s===side?14:-23;if(s!==side){target.y=f?11.72:12.52;heel=46}}
   if(i===149)target.x=14*s;
   if(i===150)target.z=21;
   if(target){
@@ -88,41 +90,52 @@ function frame(r,i,t){
   }
   G[d]=push?X(0):G[c];locate(c);locate(d);
   const clav='Clavicle'+end,arm='UpperArm'+end,fore='Forearm'+end,hand='Hand'+end,palm='Grip'+end;
-  locate(clav);G[clav]=G.Chest.clone();if(i===140)G[clav].multiply(Y(-s*17*Math.max(0,1-4*u)));
+  locate(clav);G[clav]=G.Chest.clone();
+  if(is(121,123))G[clav].multiply(Z(s*(i===121?13:8)*u));
+  if(is(125,126,127,128))G[clav].multiply(Y(s*(4+3*u)));
+  if(is(130,132,133,134,135)||i===131&&s===side)G[clav].multiply(Y(s*(15*u-7))).multiply(Z(s*5*(1-u)));
+  if(push)G[clav].multiply(Y(s*(6*u-16*plus)));
+  if(i===143)G[clav].multiply(Y(-s*13*half(s)));
   locate(arm);
   const h=P[arm],down=Z(-s*90),out=(x,y,z)=>V(s*x,y,z);
   let goal,pole=out(.4,-1,-.6),wrist=false;
   const reach=(x,y,z)=>goal=h.clone().add(out(x,y,z));
   if(i===121){
-   const v=V(s*.56*u,-1+1.58*u,.8*u).normalize();goal=h.clone().addScaledVector(v,30);pole=out(.3,-1,-1)
+   const a=122*u*rad,v=V(s*.56*Math.sin(a),-Math.cos(a),.8285*Math.sin(a)).normalize();goal=h.clone().addScaledVector(v,delta(arm,fore).length()+delta(fore,palm).length()-.25);pole=out(.3,-1,-1)
   }
   if(i===122){
    const ang=(9+76*u)*rad;
-   reach(14*Math.sin(ang),-14*Math.cos(ang)-2,17);pole=out(Math.sin(ang),-Math.cos(ang),-.2)
+   const length=delta(arm,fore).length();
+   reach(length*Math.sin(ang),-length*Math.cos(ang),delta(fore,palm).length());pole=out(Math.sin(ang),-Math.cos(ang),0)
   }
   if(i===123){reach(1+4*u,-29+23*u,10);pole=out(1,.25,-.3)}
-  if(is(124,151,152)&&s>0){
-   const rot=Y(i===124?-19+73*u:42-79*u);
+  if(is(124,151,152)&&s===side){
+   const rot=Y(s*(i===124?-18+67*u:37-70*u));
    for(const [j,k,v] of [[arm,fore,V(0,-1,0)],[fore,palm,V(0,0,1)]]){
     const ref=j===arm?down:X(-90).multiply(down);
     G[j]=rot.clone().multiply(Q().setFromUnitVectors(delta(j,k).normalize().applyQuaternion(ref),v)).multiply(ref)
    }
    locate(fore)
   }
-  if(is(125,126)){goal=out(17,h.y+28-16*u,h.z+(incline?7:5));pole=out(1,-.5,.62)}
-  if(i===127){const ang=(10+68*u)*rad;reach(-6+23*Math.sin(ang),27*Math.cos(ang),6);pole=out(1,-.5,.58)}
-  if(i===128){const ang=86*u*rad;reach(-Math.abs(h.x)+2,28*Math.cos(ang),-29*Math.sin(ang));pole=out(1,-.3,.1)}
+  if(is(125,126)){goal=out(17,h.y+27.5-15.5*u,incline?-18:-23);pole=out(1,-.5,.62)}
+  if(i===127){const ang=(-6+71*u)*rad;
+   const len=delta(arm,fore).length()+delta(fore,palm).length()-1.35;
+   reach(len*Math.sin(ang),len*Math.cos(ang)*.966,len*Math.cos(ang)*.259);pole=out(.8,-.3,.9)}
+  if(i===128){const ang=(-8+91*u)*rad;
+   const len=Math.sqrt((delta(arm,fore).length()+delta(fore,palm).length()-1.65)**2-(Math.abs(h.x)-1.85)**2);
+   reach(-Math.abs(h.x)+1.85,len*Math.cos(ang),-len*Math.sin(ang));pole=out(1,-.3,.1)}
   if(push){
-   goal=out(15,i===129?25:2.2,i===129?18:30);pole=out(1,0,-1);wrist=true;
-   if(i===143)goal.lerp(P.Chest.clone().add(out(-9,-5,11)),half(s))
+   goal=out(15,i===129?(f?25.7:26.4):(f?2.88:3.6),i===129?18:30);pole=out(1,0,-1);wrist=true;
+   if(i===143)goal.lerp(P.Chest.clone().add(out(-9,-5,11)),half(s)).add(V(0,2*Math.sin(Math.PI*half(s)),0))
   }
   if(i===130){goal=out(5,89-23*u,10);pole=out(1,-1,-1)}
-  if(i===131&&s>0){reach(2,26-32*u,16-4*u);pole=out(.8,-1,-1)}
-  if(i===132){reach(4,17-21*u,24-13*u);pole=out(.68,-.45,-1)}
+  if(i===131&&s===side){reach(2,26-32*u,16-4*u);pole=out(.8,-1,-1)}
+  if(i===132){const ang=(9+53*u)*rad;goal=out(16,83-26*Math.sin(ang),2+26*Math.cos(ang));pole=out(.68,-.45,-1)}
   if(i===133){goal=out(17,53,-20);pole=out(.8,-1,.85)}
-  if(is(134,135)){reach(4,-29+19*u,2-10*u);pole=out(.3,.3,-1)}
-  if(i===136||i===137&&s>0){
-   const ang=(88-77*u)*rad;reach(-2,-13-17*Math.cos(ang),4+17*Math.sin(ang));pole=out(.3,-1,-1)
+  if(is(134,135)){if(i===134)goal=out(16,15+16*u,10-9*u);else reach(4,-29+19*u,2-10*u);pole=out(.3,.3,-1)}
+  if(i===136||i===137&&s===side){
+   const ang=(86-66*u)*rad,L=delta(fore,palm).length();
+   reach(0,-delta(arm,fore).length()-L*Math.cos(ang),L*Math.sin(ang));pole=out(0,-1,-.15)
   }
   if(is(138,139)){
    const v=i===138?half(s):u,ang=(9+110*v)*rad;
@@ -131,11 +144,11 @@ function frame(r,i,t){
   if(i===141){goal=P.Head.clone().add(out(7,1,0));pole=out(1,0,.3);wrist=true}
   if(i===142){goal=h.clone().add(out(-9,-8,23).applyQuaternion(G.Chest));pole=out(.6,-1,-1)}
   if(i===145){reach(6,-9,20);pole=out(1,-1,-1)}
-  if(i===146)reach(3,-29,3);
-  if(i===147){goal=out(10,15+33*u,8);pole=out(.3,-.5,-1)}
+  if(i===146)reach(1,-29,2-6*u);
+  if(i===147){goal=out(10,15+33*u,8.2);pole=out(.3,-.5,-1)}
   if(i===148){goal=out(24,h.y+1,-10);pole=out(.5,-1,-.3)}
-  if(i===149){goal=out(4,48-24*u,10-22*u);pole=out(.4,-1,-.1)}
-  if(i===150)reach(-8,-6,15);
+  if(i===149){goal=out(4,51-20*u,9-16*u);pole=out(.4,-1,-.1)}
+  if(i===150)reach(-6,-6,15);
   if(!G[arm]){
    if(!goal)reach(5,-29,3);
    const ref=bench||is(130,131,133)?X(-93).multiply(down):down;
@@ -161,7 +174,7 @@ export function motion15(body,ex,i){
  const times=[],values={};
  for(let a=0;a<=n;a++){
   times.push(duration*a/n);
-  for(const [key,v] of Object.entries(frame(body.bind15,i,a/n))){
+  for(const [key,v] of Object.entries(frame(body.bind15,i,a/n,body.sides?.[ex.clip]||1))){
    const data=values[key]??=[];
    if(v.length===4&&a&&v.reduce((x,b,j)=>x+b*data[data.length-4+j],0)<0)for(let j=0;j<4;j++)v[j]*=-1;
    data.push(...v)

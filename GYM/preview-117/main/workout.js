@@ -3,7 +3,7 @@ import {selectPoses} from './posing.js?v=10.1';
 import {remaining,applyPlan,slot,advance,automatic,remember,span,startCycle,db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.1';
 import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=10.1';
 import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=10.1';
-import {display,toggleMotion,frameBody} from './body.js?v=10.1';
+import {canSwap,swapSide,display,toggleMotion,frameBody} from './body.js?v=10.1';
 let interval,resize,filter,completion;
 const draft=()=>db.draft;
 const active=()=>draft()?.items.findIndex(x=>!!x.timer)??-1;
@@ -173,6 +173,7 @@ screens.train=s=>{
   const action=(s,fn)=>btn(s,()=>{close();fn()});
 
   if(e.timer&&e.sets.length)box.append(action('종목 완료',()=>commitSet(true)));
+  if(canSwap(ex.clip))box.append(action('좌우 전환',swapSide));
   box.append(action('동작 재생',()=>toggleMotion()),action('오늘 운동',back),action('목표 설정',()=>editItem(e)),action('운동 방법',()=>go('detail',{exercise:e.id})),
    action('운동 추가',()=>go('choose')),line(...['전신',...groups].map((g,i)=>action(g,()=>frameBody(i)))));
   if(e.sets.length)box.append(setsPanel(e,changed));

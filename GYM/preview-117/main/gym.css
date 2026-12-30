@@ -293,4 +293,4 @@ body:has(#gym.training) .popup :is(input,select,.duration){background:#05191445}
  }
 }
 
-.exTile.tile15{background-image:url('./tiles15-Male.webp');background-size:800% 400%}body[data-ready=Female] .exTile.tile15{background-image:url('./tiles15-Female.webp')}
+.exTile.tile15{background-image:url('./tiles15-Male.webp?v=15.2');background-size:800% 400%}body[data-ready=Female] .exTile.tile15{background-image:url('./tiles15-Female.webp?v=15.2')}

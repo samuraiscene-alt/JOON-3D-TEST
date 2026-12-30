@@ -19,13 +19,13 @@ export function makeSampler(body){
  const mixer=new T.AnimationMixer(root),cache=new Map();
  const h=body.height;
  function targets(clip){
-  const kind=keys[clip];
+  const kind=keys[clip],active=body.sides?.[clip]===-1?1:0;
   if(kind===undefined)throw Error('Missing trajectory target '+clip);
   if(!kind)return [];
   const result=[];
   for(const base of [kind].flat()){
    const mid=['Chest','Neck','Pelvis'].includes(base);
-   for(const i of mid?[0]:[0,1]){if(base==="grip"&&((profiles[clip]?.bells===1&&i!==profiles[clip].hand)||([34,124,131,137,151,152].includes(profiles[clip]?.i)&&i!==0)))continue;
+   for(const i of mid?[0]:[0,1]){if(base==="grip"&&((profiles[clip]?.bells===1&&i!==profiles[clip].hand)||([34,124,131,137,151,152].includes(profiles[clip]?.i)&&i!==active)))continue;
     const sign=i?-1:1;
     const name=mid?base:(base==='grip'?'Hand':base)+(i?'_R':'_L');
     const bone=root.getObjectByName(name);
@@ -43,6 +43,12 @@ export function makeSampler(body){
     else if(clip==='Bench_Press'||clip==='Lat_Pulldown')offset.set(sign*.052,0,0);
     else if(clip==='Lateral_Raise'||clip==='Bent_Over_Raise')offset.set(sign*.046,-.048,0);
     else offset.set(sign*.05,.012,.015);
+    const ix=profiles[clip]?.i;
+    if([124,151,152].includes(ix))offset.set(0,.066,.015);
+    if([125,126,134,147,148].includes(ix))offset.set(sign*.056,.016,.06);
+    if(ix===144)offset.set(.16,-.39,0);
+    if(ix===145)offset.set(sign*.09,0,0);
+    if(ix===122)offset.set(sign*.09,.03,0);
     result.push({name,local,bone,offset:offset.multiplyScalar(h),points:[]})
    }
   }
@@ -50,7 +56,7 @@ export function makeSampler(body){
  }
  return clip=>{
   if(!clip)return [];
-  if(cache.has(clip))return cache.get(clip);
+  const key=clip+(body.sides?.[clip]===-1?"_R":"_L");if(cache.has(key))return cache.get(key);
   const tracks=targets(clip);
   if(tracks.length){
    const action=mixer.clipAction(body.clips.get(clip));
@@ -66,7 +72,7 @@ export function makeSampler(body){
     for(let j=1;j<=n;j++)t.lengths.push(t.lengths[j-1]+t.points[j].distanceTo(t.points[j-1]));
    }
   }
-  if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(clip,tracks);
+  if(cache.size>=4)cache.delete(cache.keys().next().value);cache.set(key,tracks);
   return tracks
  }
 }

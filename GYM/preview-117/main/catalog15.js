@@ -1,3 +1,5 @@
+import reviews from './review152.js?v=15.2';
+const changesById=new Map(reviews.map(({id,...patch})=>[id,patch]));
 export * from './anatomy12.js?v=12.0';
 import {studyAreas,exercises,inventory,metadata,byId,tools,sources,categories} from './anatomy12.js?v=12.0';
 import {guideSets} from './guideSets.js';
@@ -37,6 +39,18 @@ for(const [i,[id,name,englishName,group,kit,p,a,alt,startPosition,move,tip]] of 
  trajectory:{mode,description:move,coordinateSystem:'body-relative'},sourceIds:n===121?['Y15']:n===140?['P15']:[124,151,152].includes(n)?['AA15']:[],evidenceStatus:'pending',uncertainty:'개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중'};
  if(byId.has(id))throw Error(id);
  exercises.push(ex);byId.set(id,ex);
+ const {changes,...review}=changesById.get(id);
+ const original=ex.sourceIds.slice();
+ Object.assign(ex,changes,review);
+ exp.verification.source=review.verificationStatus.content;
+ exp.verification.anatomy=review.verificationStatus.anatomy;
+ ex.sourceMap=ex.evidenceUrls.map((url,index)=>{
+  const match=Object.keys(sources).find(key=>sources[key].url===url);
+  const key=match||'review152-'+id+'-'+index;
+  if(!match)sources[key]={url,title:new URL(url).hostname+' · '+url.split('/').filter(Boolean).at(-1).replaceAll('-',' ')};
+  return {key,url}
+ });
+ ex.sourceIds=[...new Set([...original,...ex.sourceMap.map(x=>x.key)])];
  const internal=k=>studyAreas[k];
- if([...primary,...secondary].some(internal))guideSets.clips[clip]={primary:primary.filter(internal),secondary:secondary.filter(internal),stabilizer:[],held:[]}
+ if([...ex.primary,...ex.secondary].some(internal))guideSets.clips[clip]={primary:ex.primary.filter(internal),secondary:ex.secondary.filter(internal),stabilizer:[],held:[]}
 }

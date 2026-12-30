@@ -5,7 +5,7 @@ import {api,screens,hooks,btn,t,searchMatch} from './ui.js?v=10.1';
 import {openStore} from './state.js?v=10.1';
 import {clearSessionUI,homeLabel,addExercise} from './workout.js?v=10.1';
 import {studyAreas,areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=10.1';
-import {init,display,toggleMotion,toggleDeep} from './body.js?v=10.1';
+import {canSwap,swapSide,init,display,toggleMotion,toggleDeep} from './body.js?v=10.1';
 const names={"Pectoralis_Upper":"대흉근·상부","Pectoralis_Middle":"대흉근·중부","Pectoralis_Lower":"대흉근·하부","Deltoid_Anterior":"삼각근·전면","Deltoid_Lateral":"삼각근·측면","Deltoid_Posterior":"삼각근·후면","Latissimus_Dorsi":"광배근","Trapezius_Upper":"승모근·상부","Trapezius_Middle":"승모근·중부","Trapezius_Lower":"승모근·하부","Rhomboids":"능형근","Biceps_Long":"상완이두근·장두","Biceps_Short":"상완이두근·단두","Triceps_Long":"상완삼두근·장두","Triceps_Lateral":"상완삼두근·외측두","Triceps_Medial":"상완삼두근·내측두","Brachialis":"상완근","Forearm_Flexors":"전완·굴곡근","Forearm_Extensors":"전완·신전근","Brachioradialis":"상완요골근","Serratus_Anterior":"전거근","Rectus_Upper":"복직근·상부","Rectus_Lower":"복직근·하부","External_Oblique":"외복사근","Internal_Oblique":"내복사근","Transversus_Abdominis":"복횡근","Erector_Spinae":"척추기립근","Multifidus":"다열근","Quadratus_Lumborum":"요방형근","Gluteus_Maximus":"대둔근","Gluteus_Medius":"중둔근","Gluteus_Minimus":"소둔근","Rectus_Femoris":"대퇴직근","Vastus_Lateralis":"외측광근","Vastus_Medialis":"내측광근","Vastus_Intermedius":"중간광근","Biceps_Femoris":"대퇴이두근","Semitendinosus":"반건양근","Semimembranosus":"반막양근","Adductors":"내전근군","Hip_Flexors":"고관절굴곡근군","Gastrocnemius":"비복근","Soleus":"가자미근","Tibialis_Anterior":"전경골근"};
 const $=id=>document.getElementById(id),gym=$('gym'),content=$('content');
 const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
@@ -120,7 +120,7 @@ function guideDetails(ex){
   }
   if(study.held.length)paragraph(info,'겹침 보정 중 · 표시 보류',namesOf(study.held));
   info.append(node('p','내부 모형은 해부학 검토 전입니다. 안정근은 강조하지 않습니다.','note'))
- }else if(ex.unmappedMuscles.length)paragraph(info,'모델에 표시되지 않는 근육',ex.unmappedMuscles.join(', '));
+ }else if(ex.unmappedMuscles.length)paragraph(info,'모델에 표시되지 않는 근육',ex.unmappedMuscles.map(m=>m.nameKo||m).join(', '));
  if(document.documentElement.lang==='ko'&&[...ex.primary,...ex.secondary,...ex.stabilizers].some(k=>/^Pectoralis_|^Rectus_(Upper|Lower)$/.test(k)))
   info.append(node('p','대흉근의 상·중·하부와 복직근의 상·하부는 각 근육 안의 강조 영역을 뜻합니다.','note'));
  if(ex.expansion){
@@ -134,6 +134,11 @@ function guideDetails(ex){
  paragraph(info,'검토 상태',status);
  const limits={'db-press':'그립의 세부 각도는 확인되지 않았습니다.','leg-curl':'시연은 앉은형 기준입니다.','pushdown':'시연은 로프 기준입니다.'};
  info.append(node('p',document.documentElement.lang==='ko'?(limits[ex.id]||ex.uncertainty):ex.uncertainty,'note'),node('p',interpretation.evidence,'note'));
+ if(ex.rationaleKo){
+  paragraph(info,'분류 근거',ex.rationaleKo);
+  paragraph(info,'동작 구분',ex.animationNotes.duplicateAssessment);
+  paragraph(info,'변형 및 대체',ex.animationNotes.variantsAndAlternatives)
+ }
  if(ex.sourceIds.length)info.append(node('h3','참고 문헌'));
  for(const id of ex.sourceIds){
   const ref=sources[id],a=node('a',ref.title);
@@ -149,6 +154,7 @@ function detail(id,selection,alternative){
   const control=node('button',paused?'동작 재생':'일시 정지','action');
   control.onclick=()=>{control.textContent=t(toggleMotion()?'일시 정지':'동작 재생')};heading.append(control)
  }
+ if(canSwap(ex.clip))heading.append(btn('좌우 전환',swapSide,'action'));
  const mode=ex.trajectory.mode;
  const tag=ex.expansion?'검증 진행 중 · 개발 전용':mode==='hold'?'자세 유지':mode==='alternating'?'좌우 교대':ex.id==='leg-curl'?'앉은 자세':ex.id==='db-press'?'선 자세':'';
  content.append(heading,node('p',[tools[ex.tool],t(tag)].filter(Boolean).join(' · '),'caption'),node('p',ex.guide,'intro'));
