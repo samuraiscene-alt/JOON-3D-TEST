@@ -1,0 +1,3497 @@
+{
+  "version": "15.0",
+  "status": "development_only",
+  "muscleIds": [
+    "Deltoid_Anterior",
+    "Deltoid_Lateral",
+    "Deltoid_Posterior",
+    "Pectoralis_Upper",
+    "Pectoralis_Middle",
+    "Pectoralis_Lower",
+    "Latissimus_Dorsi",
+    "Trapezius_Upper",
+    "Trapezius_Middle",
+    "Trapezius_Lower",
+    "Rhomboids",
+    "Erector_Spinae",
+    "Biceps_Long",
+    "Biceps_Short",
+    "Triceps_Long",
+    "Triceps_Lateral",
+    "Triceps_Medial",
+    "Brachialis",
+    "Forearm_Flexors",
+    "Forearm_Extensors",
+    "Brachioradialis",
+    "Rectus_Upper",
+    "Rectus_Lower",
+    "External_Oblique",
+    "Internal_Oblique",
+    "Transversus_Abdominis",
+    "Serratus_Anterior",
+    "Multifidus",
+    "Quadratus_Lumborum",
+    "Gluteus_Maximus",
+    "Gluteus_Medius",
+    "Gluteus_Minimus",
+    "Rectus_Femoris",
+    "Vastus_Lateralis",
+    "Vastus_Medialis",
+    "Vastus_Intermedius",
+    "Biceps_Femoris",
+    "Semitendinosus",
+    "Semimembranosus",
+    "Adductors",
+    "Hip_Flexors",
+    "Gastrocnemius",
+    "Soleus",
+    "Tibialis_Anterior",
+    "Supraspinatus",
+    "Infraspinatus",
+    "Teres_Minor",
+    "Subscapularis",
+    "Teres_Major",
+    "Levator_Scapulae",
+    "Tensor_Fasciae_Latae"
+  ],
+  "equipmentIds": [
+    "db",
+    "bb",
+    "ez",
+    "kb",
+    "plate",
+    "flat-bench",
+    "adj-bench",
+    "decline-bench",
+    "preacher-bench",
+    "rack",
+    "smith",
+    "back-extension",
+    "dap",
+    "lat-machine",
+    "cable-row-machine",
+    "rope",
+    "straight-handle",
+    "d-handle",
+    "ankle-strap",
+    "lat-bar",
+    "v-handle",
+    "pad",
+    "shoulder-machine",
+    "chest-machine",
+    "incline-machine",
+    "pec-deck",
+    "row-machine",
+    "tbar",
+    "preacher-machine",
+    "assist-machine",
+    "ab-machine",
+    "hip-thrust-machine",
+    "hip-abd-machine",
+    "hip-add-machine",
+    "hack-machine",
+    "leg-press45",
+    "leg-press-horizontal",
+    "leg-extension-machine",
+    "leg-curl-machine",
+    "stand-calf-machine",
+    "seat-calf-machine",
+    "pullup-bar",
+    "dip-bars",
+    "band",
+    "mat",
+    "ab-wheel",
+    "step",
+    "nordic-anchor",
+    "support",
+    "lateral-machine",
+    "high-row-machine",
+    "lying-curl-machine"
+  ],
+  "existing": [
+    {
+      "id": "db-press",
+      "name": "덤벨 숄더프레스"
+    },
+    {
+      "id": "db-lateral",
+      "name": "덤벨 레터럴 레이즈"
+    },
+    {
+      "id": "db-reverse",
+      "name": "벤트오버 레터럴 레이즈"
+    },
+    {
+      "id": "db-front",
+      "name": "덤벨 프런트 레이즈"
+    },
+    {
+      "id": "face-pull",
+      "name": "페이스 풀"
+    },
+    {
+      "id": "push-up",
+      "name": "푸시업"
+    },
+    {
+      "id": "incline-db",
+      "name": "인클라인 덤벨 프레스"
+    },
+    {
+      "id": "bench",
+      "name": "벤치프레스"
+    },
+    {
+      "id": "cable-fly",
+      "name": "하이 투 로우 케이블 플라이"
+    },
+    {
+      "id": "pulldown",
+      "name": "랫 풀다운"
+    },
+    {
+      "id": "row",
+      "name": "시티드 케이블 로우"
+    },
+    {
+      "id": "shrug",
+      "name": "덤벨 슈러그"
+    },
+    {
+      "id": "curl",
+      "name": "덤벨 컬"
+    },
+    {
+      "id": "hammer",
+      "name": "해머 컬"
+    },
+    {
+      "id": "pushdown",
+      "name": "케이블 푸시다운"
+    },
+    {
+      "id": "wrist",
+      "name": "리스트 컬"
+    },
+    {
+      "id": "reverse-wrist",
+      "name": "리버스 리스트 컬"
+    },
+    {
+      "id": "crunch",
+      "name": "크런치"
+    },
+    {
+      "id": "side-plank",
+      "name": "사이드 플랭크"
+    },
+    {
+      "id": "bird-dog",
+      "name": "버드독"
+    },
+    {
+      "id": "knee-raise",
+      "name": "니 레이즈"
+    },
+    {
+      "id": "squat",
+      "name": "스쿼트"
+    },
+    {
+      "id": "abduction",
+      "name": "힙 어브덕션"
+    },
+    {
+      "id": "leg-curl",
+      "name": "레그 컬"
+    },
+    {
+      "id": "calf",
+      "name": "스탠딩 카프 레이즈"
+    },
+    {
+      "id": "tibialis",
+      "name": "토 레이즈"
+    },
+    {
+      "id": "bb-overhead",
+      "name": "바벨 오버헤드 프레스"
+    },
+    {
+      "id": "machine-shoulder",
+      "name": "머신 숄더프레스"
+    },
+    {
+      "id": "smith-shoulder",
+      "name": "스미스 머신 숄더프레스"
+    },
+    {
+      "id": "cable-lateral",
+      "name": "원암 케이블 레터럴 레이즈"
+    },
+    {
+      "id": "cable-front",
+      "name": "케이블 프런트 레이즈"
+    },
+    {
+      "id": "cable-reverse",
+      "name": "케이블 리버스 플라이"
+    },
+    {
+      "id": "reverse-pec",
+      "name": "리버스 펙덱 플라이"
+    },
+    {
+      "id": "arnold-press",
+      "name": "아놀드 프레스"
+    },
+    {
+      "id": "band-er",
+      "name": "밴드 어깨 외회전"
+    },
+    {
+      "id": "flat-db",
+      "name": "플랫 덤벨 프레스"
+    },
+    {
+      "id": "incline-bb",
+      "name": "인클라인 바벨 프레스"
+    },
+    {
+      "id": "decline-bb",
+      "name": "디클라인 바벨 프레스"
+    },
+    {
+      "id": "machine-chest",
+      "name": "머신 체스트 프레스"
+    },
+    {
+      "id": "machine-incline",
+      "name": "인클라인 머신 체스트 프레스"
+    },
+    {
+      "id": "pec-fly",
+      "name": "펙덱 플라이"
+    },
+    {
+      "id": "flat-db-fly",
+      "name": "플랫 덤벨 플라이"
+    },
+    {
+      "id": "cable-mid-fly",
+      "name": "미드 케이블 플라이"
+    },
+    {
+      "id": "cable-low-high",
+      "name": "로우 투 하이 케이블 플라이"
+    },
+    {
+      "id": "chest-dip",
+      "name": "체스트 딥스"
+    },
+    {
+      "id": "pull-up",
+      "name": "풀업"
+    },
+    {
+      "id": "chin-up",
+      "name": "친업"
+    },
+    {
+      "id": "assisted-pullup",
+      "name": "어시스트 풀업"
+    },
+    {
+      "id": "bb-row",
+      "name": "바벨 벤트오버 로우"
+    },
+    {
+      "id": "one-db-row",
+      "name": "원암 덤벨 로우"
+    },
+    {
+      "id": "chest-db-row",
+      "name": "체스트 서포티드 덤벨 로우"
+    },
+    {
+      "id": "tbar-row",
+      "name": "T바 로우"
+    },
+    {
+      "id": "machine-row",
+      "name": "머신 시티드 로우"
+    },
+    {
+      "id": "straight-pulldown",
+      "name": "스트레이트 암 풀다운"
+    },
+    {
+      "id": "one-cable-row",
+      "name": "원암 케이블 로우"
+    },
+    {
+      "id": "bb-shrug",
+      "name": "바벨 슈러그"
+    },
+    {
+      "id": "back-extension",
+      "name": "45도 백 익스텐션"
+    },
+    {
+      "id": "bb-curl",
+      "name": "바벨 컬"
+    },
+    {
+      "id": "incline-curl",
+      "name": "인클라인 덤벨 컬"
+    },
+    {
+      "id": "preacher-ez",
+      "name": "EZ바 프리처 컬"
+    },
+    {
+      "id": "cable-curl",
+      "name": "케이블 바이셉스 컬"
+    },
+    {
+      "id": "concentration-curl",
+      "name": "컨센트레이션 컬"
+    },
+    {
+      "id": "spider-curl",
+      "name": "덤벨 스파이더 컬"
+    },
+    {
+      "id": "machine-preacher",
+      "name": "머신 프리처 컬"
+    },
+    {
+      "id": "db-overhead-tri",
+      "name": "덤벨 오버헤드 트라이셉스 익스텐션"
+    },
+    {
+      "id": "cable-overhead-tri",
+      "name": "케이블 오버헤드 트라이셉스 익스텐션"
+    },
+    {
+      "id": "ez-skull",
+      "name": "라잉 EZ바 트라이셉스 익스텐션"
+    },
+    {
+      "id": "close-bench",
+      "name": "클로즈 그립 벤치프레스"
+    },
+    {
+      "id": "assist-tri-dip",
+      "name": "어시스트 트라이셉스 딥스"
+    },
+    {
+      "id": "db-kickback",
+      "name": "덤벨 킥백"
+    },
+    {
+      "id": "reverse-bb-curl",
+      "name": "리버스 바벨 컬"
+    },
+    {
+      "id": "farmer-carry",
+      "name": "파머스 캐리"
+    },
+    {
+      "id": "plate-pinch",
+      "name": "플레이트 핀치 홀드"
+    },
+    {
+      "id": "dead-hang",
+      "name": "데드 행"
+    },
+    {
+      "id": "front-plank",
+      "name": "프런트 플랭크"
+    },
+    {
+      "id": "dead-bug",
+      "name": "데드버그"
+    },
+    {
+      "id": "reverse-crunch",
+      "name": "리버스 크런치"
+    },
+    {
+      "id": "lying-leg-raise",
+      "name": "라잉 레그 레이즈"
+    },
+    {
+      "id": "hanging-knee",
+      "name": "행잉 니 레이즈"
+    },
+    {
+      "id": "hanging-leg",
+      "name": "행잉 레그 레이즈"
+    },
+    {
+      "id": "cable-crunch",
+      "name": "케이블 크런치"
+    },
+    {
+      "id": "machine-crunch",
+      "name": "머신 크런치"
+    },
+    {
+      "id": "pallof",
+      "name": "팔로프 프레스"
+    },
+    {
+      "id": "woodchop",
+      "name": "케이블 우드촙"
+    },
+    {
+      "id": "db-side-bend",
+      "name": "덤벨 사이드 벤드"
+    },
+    {
+      "id": "ab-rollout",
+      "name": "AB 휠 롤아웃"
+    },
+    {
+      "id": "mountain-climber",
+      "name": "마운틴 클라이머"
+    },
+    {
+      "id": "bb-hip-thrust",
+      "name": "바벨 힙 쓰러스트"
+    },
+    {
+      "id": "glute-bridge",
+      "name": "글루트 브리지"
+    },
+    {
+      "id": "machine-hip-thrust",
+      "name": "머신 힙 쓰러스트"
+    },
+    {
+      "id": "cable-kickback",
+      "name": "케이블 글루트 킥백"
+    },
+    {
+      "id": "cable-hip-abd",
+      "name": "케이블 힙 어브덕션"
+    },
+    {
+      "id": "band-lateral",
+      "name": "밴드 래터럴 워크"
+    },
+    {
+      "id": "side-lying-abd",
+      "name": "사이드 라잉 힙 어브덕션"
+    },
+    {
+      "id": "machine-adduction",
+      "name": "머신 힙 어덕션"
+    },
+    {
+      "id": "cable-hip-add",
+      "name": "케이블 힙 어덕션"
+    },
+    {
+      "id": "cable-hip-flex",
+      "name": "케이블 스탠딩 힙 플렉션"
+    },
+    {
+      "id": "single-glute-bridge",
+      "name": "싱글 레그 글루트 브리지"
+    },
+    {
+      "id": "bb-back-squat",
+      "name": "바벨 백 스쿼트"
+    },
+    {
+      "id": "bb-front-squat",
+      "name": "바벨 프런트 스쿼트"
+    },
+    {
+      "id": "goblet-squat",
+      "name": "덤벨 고블릿 스쿼트"
+    },
+    {
+      "id": "smith-squat",
+      "name": "스미스 스쿼트"
+    },
+    {
+      "id": "hack-squat",
+      "name": "핵 스쿼트"
+    },
+    {
+      "id": "leg-press45",
+      "name": "45도 레그 프레스"
+    },
+    {
+      "id": "leg-press-horizontal",
+      "name": "수평 레그 프레스"
+    },
+    {
+      "id": "leg-extension",
+      "name": "레그 익스텐션"
+    },
+    {
+      "id": "reverse-lunge",
+      "name": "덤벨 리버스 런지"
+    },
+    {
+      "id": "walking-lunge",
+      "name": "덤벨 워킹 런지"
+    },
+    {
+      "id": "bulgarian-split",
+      "name": "덤벨 불가리안 스플릿 스쿼트"
+    },
+    {
+      "id": "side-lunge",
+      "name": "맨몸 사이드 런지"
+    },
+    {
+      "id": "db-stepup",
+      "name": "덤벨 스텝업"
+    },
+    {
+      "id": "bb-rdl",
+      "name": "바벨 루마니안 데드리프트"
+    },
+    {
+      "id": "db-rdl",
+      "name": "덤벨 루마니안 데드리프트"
+    },
+    {
+      "id": "bb-deadlift",
+      "name": "바벨 컨벤셔널 데드리프트"
+    },
+    {
+      "id": "nordic-curl",
+      "name": "노르딕 햄스트링 컬"
+    },
+    {
+      "id": "kb-sumo",
+      "name": "케틀벨 스모 데드리프트"
+    },
+    {
+      "id": "standing-machine-calf",
+      "name": "스탠딩 머신 카프 레이즈"
+    },
+    {
+      "id": "seated-machine-calf",
+      "name": "시티드 머신 카프 레이즈"
+    },
+    {
+      "id": "press-calf",
+      "name": "레그 프레스 카프 레이즈"
+    },
+    {
+      "id": "single-db-calf",
+      "name": "덤벨 싱글 레그 카프 레이즈"
+    }
+  ],
+  "exercises": [
+    {
+      "number": 121,
+      "id": "incline-y-raise",
+      "name": "인클라인 Y 레이즈",
+      "englishName": "Incline Y Raise",
+      "clip": "GYM15_incline-y-raise",
+      "tool": "dumbbell",
+      "primary": [
+        "Trapezius_Lower"
+      ],
+      "secondary": [
+        "Deltoid_Posterior",
+        "Trapezius_Middle"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "shoulder",
+        "equipmentIds": [
+          "db",
+          "adj-bench"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "db-reverse"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "덤벨 · 각도 조절 벤치",
+      "unmappedMuscles": [],
+      "guide": "엄지를 위로 두고 팔을 Y자로 들어 올립니다.",
+      "startPosition": "경사 벤치에 가슴을 대고 양팔을 늘어뜨립니다.",
+      "steps": [
+        "엄지를 위로 두고 팔을 Y자로 들어 올립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "어깨를 귀 쪽으로 으쓱하지 않습니다."
+      ],
+      "commonMistakes": [
+        "팔을 들면서 허리를 젖히기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "엄지를 위로 두고 팔을 Y자로 들어 올립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [
+        "Y15"
+      ],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 121,
+        "kit": [
+          "db",
+          "adj-bench"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 2,
+        "camera": [
+          48,
+          8,
+          2.36,
+          112,
+          97,
+          0.36
+        ]
+      },
+      "referenceLinks": [
+        "https://pubmed.ncbi.nlm.nih.gov/37458020/"
+      ]
+    },
+    {
+      "number": 122,
+      "id": "machine-lateral-raise",
+      "name": "머신 레터럴 레이즈",
+      "englishName": "Machine Lateral Raise",
+      "clip": "GYM15_machine-lateral-raise",
+      "tool": "machine",
+      "primary": [
+        "Deltoid_Lateral"
+      ],
+      "secondary": [
+        "Supraspinatus"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "shoulder",
+        "equipmentIds": [
+          "lateral-machine"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "db-lateral"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "레터럴 레이즈 머신",
+      "unmappedMuscles": [],
+      "guide": "양팔로 패드를 옆으로 들어 올립니다.",
+      "startPosition": "앉아서 위팔 바깥쪽을 패드에 댑니다.",
+      "steps": [
+        "양팔로 패드를 옆으로 들어 올립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "몸통을 흔들지 않습니다."
+      ],
+      "commonMistakes": [
+        "패드에서 팔이 떨어지도록 반동 주기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "양팔로 패드를 옆으로 들어 올립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 122,
+        "kit": [
+          "lateral-machine"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 123,
+      "id": "db-upright-row",
+      "name": "덤벨 업라이트 로우",
+      "englishName": "Dumbbell Upright Row",
+      "clip": "GYM15_db-upright-row",
+      "tool": "dumbbell",
+      "primary": [
+        "Deltoid_Lateral",
+        "Trapezius_Upper"
+      ],
+      "secondary": [
+        "Biceps_Long",
+        "Biceps_Short"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "shoulder",
+        "equipmentIds": [
+          "db"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "db-lateral"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "덤벨",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 옆으로 벌리며 덤벨을 몸 가까이 끌어올립니다.",
+      "startPosition": "두 덤벨을 허벅지 앞에 둡니다.",
+      "steps": [
+        "팔꿈치를 옆으로 벌리며 덤벨을 몸 가까이 끌어올립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "불편한 높이까지 당기지 않습니다."
+      ],
+      "commonMistakes": [
+        "손을 팔꿈치보다 먼저 높이기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 옆으로 벌리며 덤벨을 몸 가까이 끌어올립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 123,
+        "kit": [
+          "db"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 2,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 124,
+      "id": "cable-er",
+      "name": "케이블 어깨 외회전",
+      "englishName": "Cable External Rotation",
+      "clip": "GYM15_cable-er",
+      "tool": "cable",
+      "primary": [
+        "Infraspinatus",
+        "Teres_Minor"
+      ],
+      "secondary": [
+        "Deltoid_Posterior"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "shoulder",
+        "equipmentIds": [
+          "dap",
+          "d-handle"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "band-er"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "듀얼 어저스터블 풀리 · D형 손잡이",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치는 제자리에 두고 손을 몸 바깥으로 돌립니다.",
+      "startPosition": "도르래에서 먼 손으로 손잡이를 잡고 팔꿈치를 옆구리에 붙입니다.",
+      "steps": [
+        "팔꿈치는 제자리에 두고 손을 몸 바깥으로 돌립니다.",
+        "반동 없이 시작 자세로 돌아옵니다.",
+        "반대쪽도 같은 방식으로 수행합니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "허리로 회전하지 않습니다."
+      ],
+      "commonMistakes": [
+        "팔꿈치를 몸에서 떼기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치는 제자리에 두고 손을 몸 바깥으로 돌립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [
+        "AA15"
+      ],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 124,
+        "kit": [
+          "dap",
+          "d-handle"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          58,
+          4,
+          0.39,
+          109,
+          106,
+          0.55
+        ]
+      },
+      "referenceLinks": [
+        "https://orthoinfo.aaos.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/"
+      ]
+    },
+    {
+      "number": 125,
+      "id": "smith-bench",
+      "name": "스미스 머신 벤치프레스",
+      "englishName": "Smith Machine Bench Press",
+      "clip": "GYM15_smith-bench",
+      "tool": "machine",
+      "primary": [
+        "Pectoralis_Middle"
+      ],
+      "secondary": [
+        "Deltoid_Anterior",
+        "Triceps_Lateral",
+        "Triceps_Long"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "chest",
+        "equipmentIds": [
+          "smith",
+          "flat-bench"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "bench"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "스미스 머신 · 플랫 벤치",
+      "unmappedMuscles": [],
+      "guide": "바를 가슴 쪽으로 내린 후 레일을 따라 위로 밉니다.",
+      "startPosition": "평벤치에 누워 안전 걸쇠를 조절하고 바를 잡습니다.",
+      "steps": [
+        "바를 가슴 쪽으로 내린 후 레일을 따라 위로 밉니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "손목과 팔꿈치를 정렬합니다."
+      ],
+      "commonMistakes": [
+        "바를 가슴에 튕기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "바를 가슴 쪽으로 내린 후 레일을 따라 위로 밉니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 125,
+        "kit": [
+          "smith",
+          "flat-bench"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          36,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 126,
+      "id": "smith-incline-bench",
+      "name": "스미스 머신 인클라인 벤치프레스",
+      "englishName": "Smith Machine Incline Bench Press",
+      "clip": "GYM15_smith-incline-bench",
+      "tool": "machine",
+      "primary": [
+        "Pectoralis_Upper"
+      ],
+      "secondary": [
+        "Deltoid_Anterior",
+        "Triceps_Lateral",
+        "Triceps_Long"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "chest",
+        "equipmentIds": [
+          "smith",
+          "adj-bench"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "incline-bb"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "스미스 머신 · 각도 조절 벤치",
+      "unmappedMuscles": [],
+      "guide": "바를 윗가슴 쪽으로 내린 후 레일을 따라 위로 밉니다.",
+      "startPosition": "경사 벤치에 기대고 안전 걸쇠를 조절합니다.",
+      "steps": [
+        "바를 윗가슴 쪽으로 내린 후 레일을 따라 위로 밉니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "목 쪽으로 내리지 않습니다."
+      ],
+      "commonMistakes": [
+        "벤치를 레일에서 너무 멀리 놓기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "바를 윗가슴 쪽으로 내린 후 레일을 따라 위로 밉니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 126,
+        "kit": [
+          "smith",
+          "adj-bench"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          36,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 127,
+      "id": "incline-db-fly",
+      "name": "인클라인 덤벨 플라이",
+      "englishName": "Incline Dumbbell Fly",
+      "clip": "GYM15_incline-db-fly",
+      "tool": "dumbbell",
+      "primary": [
+        "Pectoralis_Upper"
+      ],
+      "secondary": [
+        "Pectoralis_Middle",
+        "Deltoid_Anterior"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "chest",
+        "equipmentIds": [
+          "db",
+          "adj-bench"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "flat-db-fly"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "덤벨 · 각도 조절 벤치",
+      "unmappedMuscles": [],
+      "guide": "팔을 양옆으로 열었다가 호를 그리며 모읍니다.",
+      "startPosition": "경사 벤치에 기대고 덤벨을 윗가슴 위로 듭니다.",
+      "steps": [
+        "팔을 양옆으로 열었다가 호를 그리며 모읍니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "팔꿈치의 작은 굽힘을 유지합니다."
+      ],
+      "commonMistakes": [
+        "팔을 벌릴 때 팔꿈치를 잠그기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔을 양옆으로 열었다가 호를 그리며 모읍니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 127,
+        "kit": [
+          "db",
+          "adj-bench"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 2,
+        "camera": [
+          36,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 128,
+      "id": "db-pullover",
+      "name": "덤벨 풀오버",
+      "englishName": "Dumbbell Pullover",
+      "clip": "GYM15_db-pullover",
+      "tool": "dumbbell",
+      "primary": [
+        "Latissimus_Dorsi",
+        "Pectoralis_Middle"
+      ],
+      "secondary": [
+        "Teres_Major",
+        "Triceps_Long"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "chest",
+        "equipmentIds": [
+          "db",
+          "flat-bench"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "straight-pulldown"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "덤벨 · 플랫 벤치",
+      "unmappedMuscles": [],
+      "guide": "덤벨을 머리 뒤로 내렸다가 가슴 위로 되돌립니다.",
+      "startPosition": "누워 양손으로 덤벨 하나를 가슴 위에 받칩니다.",
+      "steps": [
+        "덤벨을 머리 뒤로 내렸다가 가슴 위로 되돌립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "갈비뼈가 들리지 않는 범위에서 움직입니다."
+      ],
+      "commonMistakes": [
+        "무게를 머리 뒤로 떨어뜨리기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "덤벨을 머리 뒤로 내렸다가 가슴 위로 되돌립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 128,
+        "kit": [
+          "db",
+          "flat-bench"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 1,
+        "camera": [
+          36,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 129,
+      "id": "incline-pushup",
+      "name": "인클라인 푸시업",
+      "englishName": "Incline Push-Up",
+      "clip": "GYM15_incline-pushup",
+      "tool": "body",
+      "primary": [
+        "Pectoralis_Middle",
+        "Pectoralis_Lower"
+      ],
+      "secondary": [
+        "Triceps_Lateral",
+        "Deltoid_Anterior"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "chest",
+        "equipmentIds": [
+          "flat-bench"
+        ],
+        "difficulty": "beginner",
+        "alternatives": [
+          "push-up"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "플랫 벤치",
+      "unmappedMuscles": [],
+      "guide": "가슴을 벤치 쪽으로 내렸다가 양손으로 밀어 올립니다.",
+      "startPosition": "움직이지 않는 벤치에 손을 짚고 몸을 길게 폅니다.",
+      "steps": [
+        "가슴을 벤치 쪽으로 내렸다가 양손으로 밀어 올립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "골반이 처지지 않게 합니다."
+      ],
+      "commonMistakes": [
+        "배부터 벤치 쪽으로 내리기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "가슴을 벤치 쪽으로 내렸다가 양손으로 밀어 올립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 129,
+        "kit": [
+          "flat-bench"
+        ],
+        "follow": "Chest",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          25,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 130,
+      "id": "neutral-pulldown",
+      "name": "뉴트럴 그립 랫 풀다운",
+      "englishName": "Neutral-Grip Lat Pulldown",
+      "clip": "GYM15_neutral-pulldown",
+      "tool": "machine",
+      "primary": [
+        "Latissimus_Dorsi"
+      ],
+      "secondary": [
+        "Brachialis",
+        "Biceps_Long",
+        "Teres_Major"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "back",
+        "equipmentIds": [
+          "lat-machine",
+          "v-handle"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "pulldown"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "랫 풀다운 머신 · V형 손잡이",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 아래로 당겨 손잡이를 윗가슴 쪽으로 내립니다.",
+      "startPosition": "앉아 손바닥이 마주 보도록 손잡이를 잡습니다.",
+      "steps": [
+        "팔꿈치를 아래로 당겨 손잡이를 윗가슴 쪽으로 내립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "몸을 뒤로 젖혀 당기지 않습니다."
+      ],
+      "commonMistakes": [
+        "목 뒤로 손잡이를 당기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 아래로 당겨 손잡이를 윗가슴 쪽으로 내립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 130,
+        "kit": [
+          "lat-machine",
+          "v-handle"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 131,
+      "id": "one-arm-lat-pulldown",
+      "name": "원암 랫 풀다운",
+      "englishName": "Single-Arm Lat Pulldown",
+      "clip": "GYM15_one-arm-lat-pulldown",
+      "tool": "cable",
+      "primary": [
+        "Latissimus_Dorsi"
+      ],
+      "secondary": [
+        "Teres_Major",
+        "Biceps_Long"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "back",
+        "equipmentIds": [
+          "dap",
+          "d-handle"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "pulldown"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "듀얼 어저스터블 풀리 · D형 손잡이",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 같은 쪽 옆구리로 당깁니다.",
+      "startPosition": "한쪽 무릎을 바닥에 대고 한 손으로 높은 풀리를 잡습니다.",
+      "steps": [
+        "팔꿈치를 같은 쪽 옆구리로 당깁니다.",
+        "반동 없이 시작 자세로 돌아옵니다.",
+        "반대쪽도 같은 방식으로 수행합니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "몸통을 옆으로 꺾지 않습니다."
+      ],
+      "commonMistakes": [
+        "당기는 쪽으로 몸을 기울이기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 같은 쪽 옆구리로 당깁니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 131,
+        "kit": [
+          "dap",
+          "d-handle"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 132,
+      "id": "machine-high-row",
+      "name": "머신 하이 로우",
+      "englishName": "Machine High Row",
+      "clip": "GYM15_machine-high-row",
+      "tool": "machine",
+      "primary": [
+        "Latissimus_Dorsi",
+        "Rhomboids"
+      ],
+      "secondary": [
+        "Teres_Major",
+        "Deltoid_Posterior",
+        "Biceps_Long"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "back",
+        "equipmentIds": [
+          "high-row-machine"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "machine-row"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "하이 로우 머신",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 아래와 뒤로 보내며 손잡이를 당깁니다.",
+      "startPosition": "가슴을 패드에 대고 높은 손잡이를 잡습니다.",
+      "steps": [
+        "팔꿈치를 아래와 뒤로 보내며 손잡이를 당깁니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "가슴이 패드에서 떨어지지 않게 합니다."
+      ],
+      "commonMistakes": [
+        "상체 반동으로 손잡이를 당기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 아래와 뒤로 보내며 손잡이를 당깁니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 132,
+        "kit": [
+          "high-row-machine"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          47,
+          14,
+          2.49,
+          109,
+          95,
+          0.24
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 133,
+      "id": "inverted-row",
+      "name": "인버티드 로우",
+      "englishName": "Inverted Row",
+      "clip": "GYM15_inverted-row",
+      "tool": "body",
+      "primary": [
+        "Rhomboids",
+        "Trapezius_Middle",
+        "Latissimus_Dorsi"
+      ],
+      "secondary": [
+        "Biceps_Long",
+        "Deltoid_Posterior"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "back",
+        "equipmentIds": [
+          "rack"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "row"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "파워랙·안전 스토퍼",
+      "unmappedMuscles": [],
+      "guide": "몸을 일직선으로 유지하며 가슴을 바 쪽으로 당깁니다.",
+      "startPosition": "고정 바 아래에서 뒤꿈치를 바닥에 대고 바를 잡습니다.",
+      "steps": [
+        "몸을 일직선으로 유지하며 가슴을 바 쪽으로 당깁니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "골반만 먼저 올리지 않습니다."
+      ],
+      "commonMistakes": [
+        "턱만 앞으로 내밀기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "몸을 일직선으로 유지하며 가슴을 바 쪽으로 당깁니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 133,
+        "kit": [
+          "rack"
+        ],
+        "follow": "Chest",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          25,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 134,
+      "id": "pendlay-row",
+      "name": "펜들레이 로우",
+      "englishName": "Pendlay Row",
+      "clip": "GYM15_pendlay-row",
+      "tool": "barbell",
+      "primary": [
+        "Latissimus_Dorsi",
+        "Rhomboids",
+        "Trapezius_Middle"
+      ],
+      "secondary": [
+        "Biceps_Long",
+        "Deltoid_Posterior"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "back",
+        "equipmentIds": [
+          "bb"
+        ],
+        "difficulty": "advanced",
+        "alternatives": [
+          "bb-row"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "바벨",
+      "unmappedMuscles": [],
+      "guide": "바를 몸통 쪽으로 당긴 뒤 매회 바닥에 내려놓습니다.",
+      "startPosition": "엉덩이를 뒤로 보내고 바닥에 놓인 바를 잡습니다.",
+      "steps": [
+        "바를 몸통 쪽으로 당긴 뒤 매회 바닥에 내려놓습니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "상체를 세우는 반동을 피합니다."
+      ],
+      "commonMistakes": [
+        "바를 바닥에서 튕기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "바를 몸통 쪽으로 당긴 뒤 매회 바닥에 내려놓습니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 134,
+        "kit": [
+          "bb"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 135,
+      "id": "db-bent-row",
+      "name": "덤벨 벤트오버 로우",
+      "englishName": "Bent-Over Dumbbell Row",
+      "clip": "GYM15_db-bent-row",
+      "tool": "dumbbell",
+      "primary": [
+        "Latissimus_Dorsi",
+        "Rhomboids"
+      ],
+      "secondary": [
+        "Deltoid_Posterior",
+        "Biceps_Long",
+        "Teres_Major"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "back",
+        "equipmentIds": [
+          "db"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "bb-row"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "덤벨",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 뒤로 보내며 두 덤벨을 옆구리로 당깁니다.",
+      "startPosition": "두 덤벨을 들고 고관절을 접어 상체를 숙입니다.",
+      "steps": [
+        "팔꿈치를 뒤로 보내며 두 덤벨을 옆구리로 당깁니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "몸통 각도를 일정하게 유지합니다."
+      ],
+      "commonMistakes": [
+        "등을 둥글게 말며 당기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 뒤로 보내며 두 덤벨을 옆구리로 당깁니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 135,
+        "kit": [
+          "db"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 2,
+        "camera": [
+          48,
+          5,
+          1.16,
+          114,
+          114,
+          0.24
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 136,
+      "id": "straight-bar-pushdown",
+      "name": "스트레이트 바 푸시다운",
+      "englishName": "Straight-Bar Pushdown",
+      "clip": "GYM15_straight-bar-pushdown",
+      "tool": "cable",
+      "primary": [
+        "Triceps_Long",
+        "Triceps_Lateral",
+        "Triceps_Medial"
+      ],
+      "secondary": [],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "arms",
+        "equipmentIds": [
+          "dap",
+          "straight-handle"
+        ],
+        "difficulty": "beginner",
+        "alternatives": [
+          "pushdown"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "듀얼 어저스터블 풀리 · 스트레이트 바 손잡이",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 펴며 바를 허벅지 앞으로 누릅니다.",
+      "startPosition": "위쪽 풀리의 직선 바를 양손으로 잡습니다.",
+      "steps": [
+        "팔꿈치를 펴며 바를 허벅지 앞으로 누릅니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "위팔을 몸 옆에 고정합니다."
+      ],
+      "commonMistakes": [
+        "팔꿈치를 뒤로 빼기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 펴며 바를 허벅지 앞으로 누릅니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 136,
+        "kit": [
+          "dap",
+          "straight-handle"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 137,
+      "id": "one-arm-pushdown",
+      "name": "원암 케이블 푸시다운",
+      "englishName": "Single-Arm Cable Pushdown",
+      "clip": "GYM15_one-arm-pushdown",
+      "tool": "cable",
+      "primary": [
+        "Triceps_Long",
+        "Triceps_Lateral",
+        "Triceps_Medial"
+      ],
+      "secondary": [],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "arms",
+        "equipmentIds": [
+          "dap",
+          "d-handle"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "pushdown"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "듀얼 어저스터블 풀리 · D형 손잡이",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 펴 손잡이를 아래로 누릅니다.",
+      "startPosition": "상단 손잡이를 한 손으로 잡습니다.",
+      "steps": [
+        "팔꿈치를 펴 손잡이를 아래로 누릅니다.",
+        "반동 없이 시작 자세로 돌아옵니다.",
+        "반대쪽도 같은 방식으로 수행합니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "어깨를 앞으로 밀지 않습니다."
+      ],
+      "commonMistakes": [
+        "몸을 비틀며 누르기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 펴 손잡이를 아래로 누릅니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 137,
+        "kit": [
+          "dap",
+          "d-handle"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 138,
+      "id": "cross-hammer",
+      "name": "크로스 바디 해머 컬",
+      "englishName": "Cross-Body Hammer Curl",
+      "clip": "GYM15_cross-hammer",
+      "tool": "dumbbell",
+      "primary": [
+        "Brachialis",
+        "Brachioradialis"
+      ],
+      "secondary": [
+        "Biceps_Long",
+        "Biceps_Short"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "arms",
+        "equipmentIds": [
+          "db"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "hammer"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "덤벨",
+      "unmappedMuscles": [],
+      "guide": "한 손씩 반대쪽 가슴을 향해 올립니다.",
+      "startPosition": "덤벨 두 개를 몸 옆에 세로로 잡습니다.",
+      "steps": [
+        "한 손씩 반대쪽 가슴을 향해 올립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "손목을 꺾지 않습니다."
+      ],
+      "commonMistakes": [
+        "덤벨을 휘둘러 올리기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "alternating",
+        "description": "한 손씩 반대쪽 가슴을 향해 올립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 138,
+        "kit": [
+          "db"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 2,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 139,
+      "id": "cable-hammer",
+      "name": "케이블 해머 컬",
+      "englishName": "Cable Hammer Curl",
+      "clip": "GYM15_cable-hammer",
+      "tool": "cable",
+      "primary": [
+        "Brachialis",
+        "Brachioradialis"
+      ],
+      "secondary": [
+        "Biceps_Long",
+        "Biceps_Short"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "arms",
+        "equipmentIds": [
+          "dap",
+          "rope"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "hammer"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "듀얼 어저스터블 풀리 · 로프",
+      "unmappedMuscles": [],
+      "guide": "손바닥을 마주 보게 한 채 팔꿈치를 굽힙니다.",
+      "startPosition": "아래쪽 풀리에 연결한 로프 양끝을 잡습니다.",
+      "steps": [
+        "손바닥을 마주 보게 한 채 팔꿈치를 굽힙니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "팔꿈치를 앞으로 내밀지 않습니다."
+      ],
+      "commonMistakes": [
+        "허리를 뒤로 젖히며 당기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "손바닥을 마주 보게 한 채 팔꿈치를 굽힙니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 139,
+        "kit": [
+          "dap",
+          "rope"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 140,
+      "id": "pushup-plus",
+      "name": "푸시업 플러스",
+      "englishName": "Push-Up Plus",
+      "clip": "GYM15_pushup-plus",
+      "tool": "body",
+      "primary": [
+        "Serratus_Anterior"
+      ],
+      "secondary": [
+        "Pectoralis_Middle",
+        "Triceps_Lateral"
+      ],
+      "stabilizers": [
+        "Multifidus"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "core",
+        "group": "core",
+        "equipmentIds": [
+          "mat"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "push-up"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "매트",
+      "unmappedMuscles": [],
+      "guide": "푸시업을 마치며 바닥을 한 번 더 밀어 양쪽 날개뼈를 벌립니다.",
+      "startPosition": "양손과 발끝으로 몸을 지지합니다.",
+      "steps": [
+        "푸시업을 마치며 바닥을 한 번 더 밀어 양쪽 날개뼈를 벌립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "허리 대신 날개뼈를 움직입니다."
+      ],
+      "commonMistakes": [
+        "날개뼈를 벌릴 때 팔꿈치를 다시 굽히기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "푸시업을 마치며 바닥을 한 번 더 밀어 양쪽 날개뼈를 벌립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [
+        "P15"
+      ],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 140,
+        "kit": [
+          "mat"
+        ],
+        "follow": "Chest",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          25,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": [
+        "https://pubmed.ncbi.nlm.nih.gov/31584855/"
+      ]
+    },
+    {
+      "number": 141,
+      "id": "bicycle-crunch",
+      "name": "바이시클 크런치",
+      "englishName": "Bicycle Crunch",
+      "clip": "GYM15_bicycle-crunch",
+      "tool": "body",
+      "primary": [
+        "Rectus_Upper",
+        "External_Oblique",
+        "Internal_Oblique"
+      ],
+      "secondary": [
+        "Hip_Flexors"
+      ],
+      "stabilizers": [
+        "Multifidus"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "core",
+        "group": "core",
+        "equipmentIds": [
+          "mat"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "crunch"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "매트",
+      "unmappedMuscles": [],
+      "guide": "반대편 어깨와 무릎을 가까이하며 양쪽을 번갈아 돌립니다.",
+      "startPosition": "누워 무릎을 들고 양손을 머리 옆에 둡니다.",
+      "steps": [
+        "반대편 어깨와 무릎을 가까이하며 양쪽을 번갈아 돌립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "손으로 목을 당기지 않습니다."
+      ],
+      "commonMistakes": [
+        "목을 양손으로 당기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "alternating",
+        "description": "반대편 어깨와 무릎을 가까이하며 양쪽을 번갈아 돌립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 141,
+        "kit": [
+          "mat"
+        ],
+        "follow": [
+          "Shin",
+          "UpperArm"
+        ],
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          25,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 142,
+      "id": "russian-twist",
+      "name": "러시안 트위스트",
+      "englishName": "Russian Twist",
+      "clip": "GYM15_russian-twist",
+      "tool": "body",
+      "primary": [
+        "External_Oblique",
+        "Internal_Oblique"
+      ],
+      "secondary": [
+        "Rectus_Upper"
+      ],
+      "stabilizers": [
+        "Multifidus"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "core",
+        "group": "core",
+        "equipmentIds": [
+          "mat"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "woodchop"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "매트",
+      "unmappedMuscles": [],
+      "guide": "양손을 모아 가슴과 함께 좌우로 회전합니다.",
+      "startPosition": "앉아 무릎을 굽히고 발을 바닥에 둡니다.",
+      "steps": [
+        "양손을 모아 가슴과 함께 좌우로 회전합니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "팔만 흔들지 않습니다."
+      ],
+      "commonMistakes": [
+        "속도를 높이며 좌우로 튕기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "alternating",
+        "description": "양손을 모아 가슴과 함께 좌우로 회전합니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 142,
+        "kit": [
+          "mat"
+        ],
+        "follow": "Hand",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          25,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 143,
+      "id": "shoulder-tap",
+      "name": "플랭크 숄더 탭",
+      "englishName": "Plank Shoulder Tap",
+      "clip": "GYM15_shoulder-tap",
+      "tool": "body",
+      "primary": [
+        "Transversus_Abdominis",
+        "External_Oblique"
+      ],
+      "secondary": [
+        "Serratus_Anterior",
+        "Rectus_Upper"
+      ],
+      "stabilizers": [
+        "Multifidus"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "core",
+        "group": "core",
+        "equipmentIds": [
+          "mat"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "front-plank"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "매트",
+      "unmappedMuscles": [],
+      "guide": "한 손으로 반대쪽 어깨를 번갈아 짚습니다.",
+      "startPosition": "하이 플랭크에서 양발을 약간 벌립니다.",
+      "steps": [
+        "한 손으로 반대쪽 어깨를 번갈아 짚습니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "골반의 좌우 흔들림을 줄입니다."
+      ],
+      "commonMistakes": [
+        "지지하는 어깨가 무너지기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "alternating",
+        "description": "한 손으로 반대쪽 어깨를 번갈아 짚습니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 143,
+        "kit": [
+          "mat"
+        ],
+        "follow": "Hand",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          25,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 144,
+      "id": "suitcase-carry",
+      "name": "수트케이스 캐리",
+      "englishName": "Suitcase Carry",
+      "clip": "GYM15_suitcase-carry",
+      "tool": "dumbbell",
+      "primary": [
+        "Quadratus_Lumborum",
+        "External_Oblique"
+      ],
+      "secondary": [
+        "Forearm_Flexors",
+        "Gluteus_Medius"
+      ],
+      "stabilizers": [
+        "Multifidus"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "core",
+        "group": "core",
+        "equipmentIds": [
+          "db"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "farmer-carry"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "duration",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "덤벨",
+      "unmappedMuscles": [],
+      "guide": "양쪽 어깨 높이를 유지하며 걷습니다.",
+      "startPosition": "한 손에 덤벨 하나를 들고 몸을 세웁니다.",
+      "steps": [
+        "양쪽 어깨 높이를 유지하며 걷습니다.",
+        "걸음을 멈추고 무게를 내려놓습니다.",
+        "반대쪽도 같은 방식으로 수행합니다."
+      ],
+      "breathing": "호흡을 멈추지 않고 일정하게 이어갑니다.",
+      "correctForm": [
+        "덤벨 쪽으로 기울지 않습니다."
+      ],
+      "commonMistakes": [
+        "무게 반대쪽으로 몸을 기울이기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "carry",
+        "description": "양쪽 어깨 높이를 유지하며 걷습니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 144,
+        "kit": [
+          "db"
+        ],
+        "follow": "Foot",
+        "hand": 0,
+        "bells": 1,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 145,
+      "id": "lying-leg-curl",
+      "name": "라잉 레그 컬",
+      "englishName": "Lying Leg Curl",
+      "clip": "GYM15_lying-leg-curl",
+      "tool": "machine",
+      "primary": [
+        "Biceps_Femoris",
+        "Semitendinosus",
+        "Semimembranosus"
+      ],
+      "secondary": [
+        "Gastrocnemius"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "lower",
+        "group": "lower",
+        "equipmentIds": [
+          "lying-curl-machine"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "leg-curl"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "라잉 레그 컬 머신",
+      "unmappedMuscles": [],
+      "guide": "뒤꿈치를 엉덩이 쪽으로 당겨 패드를 올립니다.",
+      "startPosition": "엎드려 무릎 축을 기구에 맞추고 발목 위에 패드를 댑니다.",
+      "steps": [
+        "뒤꿈치를 엉덩이 쪽으로 당겨 패드를 올립니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "골반을 패드에 붙입니다."
+      ],
+      "commonMistakes": [
+        "무릎이 기구 회전축에서 벗어나기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "뒤꿈치를 엉덩이 쪽으로 당겨 패드를 올립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 145,
+        "kit": [
+          "lying-curl-machine"
+        ],
+        "follow": "Foot",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          25,
+          0,
+          1.12,
+          98,
+          136,
+          0.33
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 146,
+      "id": "one-leg-rdl",
+      "name": "싱글 레그 루마니안 데드리프트",
+      "englishName": "Single-Leg Romanian Deadlift",
+      "clip": "GYM15_one-leg-rdl",
+      "tool": "dumbbell",
+      "primary": [
+        "Gluteus_Maximus",
+        "Biceps_Femoris",
+        "Semitendinosus",
+        "Semimembranosus"
+      ],
+      "secondary": [
+        "Gluteus_Medius"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "lower",
+        "group": "lower",
+        "equipmentIds": [
+          "db"
+        ],
+        "difficulty": "advanced",
+        "alternatives": [
+          "db-rdl"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "덤벨",
+      "unmappedMuscles": [],
+      "guide": "반대 다리를 뒤로 뻗으며 고관절을 접었다가 폅니다.",
+      "startPosition": "양손에 덤벨을 들고 한 발로 섭니다.",
+      "steps": [
+        "반대 다리를 뒤로 뻗으며 고관절을 접었다가 폅니다.",
+        "반동 없이 시작 자세로 돌아옵니다.",
+        "반대쪽도 같은 방식으로 수행합니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "골반이 옆으로 열리지 않게 합니다."
+      ],
+      "commonMistakes": [
+        "뒷다리를 들며 골반 열기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "반대 다리를 뒤로 뻗으며 고관절을 접었다가 폅니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 146,
+        "kit": [
+          "db"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 2,
+        "camera": [
+          48,
+          5,
+          1.16,
+          114,
+          114,
+          0.24
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 147,
+      "id": "bb-sumo-deadlift",
+      "name": "바벨 스모 데드리프트",
+      "englishName": "Sumo Barbell Deadlift",
+      "clip": "GYM15_bb-sumo-deadlift",
+      "tool": "barbell",
+      "primary": [
+        "Gluteus_Maximus",
+        "Adductors",
+        "Vastus_Lateralis",
+        "Vastus_Medialis"
+      ],
+      "secondary": [
+        "Biceps_Femoris",
+        "Semitendinosus"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "lower",
+        "group": "lower",
+        "equipmentIds": [
+          "bb"
+        ],
+        "difficulty": "advanced",
+        "alternatives": [
+          "bb-deadlift"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "바벨",
+      "unmappedMuscles": [],
+      "guide": "발로 바닥을 밀고 무릎과 고관절을 펴며 바를 듭니다.",
+      "startPosition": "발을 넓게 벌리고 다리 안쪽에서 바를 잡습니다.",
+      "steps": [
+        "발로 바닥을 밀고 무릎과 고관절을 펴며 바를 듭니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "무릎을 발끝 방향으로 움직입니다."
+      ],
+      "commonMistakes": [
+        "무릎보다 엉덩이부터 급히 들어 올리기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "발로 바닥을 밀고 무릎과 고관절을 펴며 바를 듭니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 147,
+        "kit": [
+          "bb"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 148,
+      "id": "smith-lunge",
+      "name": "스미스 머신 런지",
+      "englishName": "Smith Machine Lunge",
+      "clip": "GYM15_smith-lunge",
+      "tool": "machine",
+      "primary": [
+        "Gluteus_Maximus",
+        "Rectus_Femoris",
+        "Vastus_Lateralis",
+        "Vastus_Medialis"
+      ],
+      "secondary": [
+        "Gluteus_Medius"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "lower",
+        "group": "lower",
+        "equipmentIds": [
+          "smith"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "reverse-lunge"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "스미스 머신",
+      "unmappedMuscles": [],
+      "guide": "레일을 따라 무릎을 굽혀 내려갔다가 앞발로 일어납니다.",
+      "startPosition": "바를 등 위에 얹고 발을 앞뒤로 벌립니다.",
+      "steps": [
+        "레일을 따라 무릎을 굽혀 내려갔다가 앞발로 일어납니다.",
+        "반동 없이 시작 자세로 돌아옵니다.",
+        "반대쪽도 같은 방식으로 수행합니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "앞발 뒤꿈치를 들지 않습니다."
+      ],
+      "commonMistakes": [
+        "뒷발로만 밀어 올리기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "레일을 따라 무릎을 굽혀 내려갔다가 앞발로 일어납니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 148,
+        "kit": [
+          "smith"
+        ],
+        "follow": "Pelvis",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 149,
+      "id": "cable-pull-through",
+      "name": "케이블 풀스루",
+      "englishName": "Cable Pull-Through",
+      "clip": "GYM15_cable-pull-through",
+      "tool": "cable",
+      "primary": [
+        "Gluteus_Maximus",
+        "Biceps_Femoris",
+        "Semitendinosus"
+      ],
+      "secondary": [
+        "Semimembranosus"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "lower",
+        "group": "lower",
+        "equipmentIds": [
+          "dap",
+          "rope"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "bb-rdl"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "듀얼 어저스터블 풀리 · 로프",
+      "unmappedMuscles": [],
+      "guide": "고관절을 접었다가 엉덩이를 앞으로 보내 일어섭니다.",
+      "startPosition": "낮은 도르래에 등을 대고 다리 사이로 로프를 잡습니다.",
+      "steps": [
+        "고관절을 접었다가 엉덩이를 앞으로 보내 일어섭니다.",
+        "반동 없이 시작 자세로 돌아옵니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "마지막에 허리를 뒤로 꺾지 않습니다."
+      ],
+      "commonMistakes": [
+        "로프를 팔로 당기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "고관절을 접었다가 엉덩이를 앞으로 보내 일어섭니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 149,
+        "kit": [
+          "dap",
+          "rope"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          48,
+          5,
+          1.16,
+          114,
+          114,
+          0.24
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 150,
+      "id": "wall-sit",
+      "name": "월 싯",
+      "englishName": "Wall Sit",
+      "clip": "GYM15_wall-sit",
+      "tool": "body",
+      "primary": [
+        "Rectus_Femoris",
+        "Vastus_Lateralis",
+        "Vastus_Medialis",
+        "Vastus_Intermedius"
+      ],
+      "secondary": [
+        "Gluteus_Maximus"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "lower",
+        "group": "lower",
+        "equipmentIds": [
+          "support"
+        ],
+        "difficulty": "beginner",
+        "alternatives": [
+          "squat"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "duration",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "균형 지지대",
+      "unmappedMuscles": [],
+      "guide": "무릎을 굽힌 채 편안한 깊이에서 자세를 유지합니다.",
+      "startPosition": "벽에 등을 대고 발을 앞으로 내딛습니다.",
+      "steps": [
+        "무릎을 굽힌 채 편안한 깊이에서 자세를 유지합니다.",
+        "손으로 허벅지를 누르지 않고 천천히 일어납니다."
+      ],
+      "breathing": "호흡을 멈추지 않고 일정하게 이어갑니다.",
+      "correctForm": [
+        "무릎이 안쪽으로 모이지 않게 합니다."
+      ],
+      "commonMistakes": [
+        "무릎 위에 양손을 얹어 버티기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "hold",
+        "description": "무릎을 굽힌 채 편안한 깊이에서 자세를 유지합니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 150,
+        "kit": [
+          "support"
+        ],
+        "follow": null,
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          51,
+          1,
+          0.74,
+          120,
+          105,
+          0.16
+        ]
+      },
+      "referenceLinks": []
+    },
+    {
+      "number": 151,
+      "id": "band-ir",
+      "name": "밴드 어깨 내회전",
+      "englishName": "Band Internal Rotation",
+      "clip": "GYM15_band-ir",
+      "tool": "band",
+      "primary": [
+        "Subscapularis"
+      ],
+      "secondary": [
+        "Pectoralis_Middle",
+        "Latissimus_Dorsi",
+        "Teres_Major"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "shoulder",
+        "equipmentIds": [
+          "band"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "cable-ir"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "저항 밴드",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 고정하고 손을 배 쪽으로 당깁니다.",
+      "startPosition": "밴드 고정점에 가까운 손으로 밴드를 잡고 팔꿈치를 옆구리에 댑니다.",
+      "steps": [
+        "팔꿈치를 고정하고 손을 배 쪽으로 당깁니다.",
+        "반동 없이 시작 자세로 돌아옵니다.",
+        "반대쪽도 같은 방식으로 수행합니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "몸통이 함께 돌아가지 않게 합니다."
+      ],
+      "commonMistakes": [
+        "팔꿈치를 뒤로 빼면서 당기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 고정하고 손을 배 쪽으로 당깁니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [
+        "AA15"
+      ],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 151,
+        "kit": [
+          "band"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          58,
+          4,
+          0.39,
+          109,
+          106,
+          0.55
+        ]
+      },
+      "referenceLinks": [
+        "https://orthoinfo.aaos.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/"
+      ]
+    },
+    {
+      "number": 152,
+      "id": "cable-ir",
+      "name": "케이블 어깨 내회전",
+      "englishName": "Cable Internal Rotation",
+      "clip": "GYM15_cable-ir",
+      "tool": "cable",
+      "primary": [
+        "Subscapularis"
+      ],
+      "secondary": [
+        "Pectoralis_Middle",
+        "Latissimus_Dorsi",
+        "Teres_Major"
+      ],
+      "stabilizers": [
+        "Transversus_Abdominis"
+      ],
+      "expansion": {
+        "origin": "new",
+        "area": "upper",
+        "group": "shoulder",
+        "equipmentIds": [
+          "dap",
+          "d-handle"
+        ],
+        "difficulty": "intermediate",
+        "alternatives": [
+          "band-ir"
+        ],
+        "variantOptions": [],
+        "releaseState": "development_only",
+        "verification": {
+          "source": "pending_individual_review",
+          "anatomy": "pending",
+          "maleAnimation": "prototype",
+          "femaleAnimation": "prototype",
+          "equipment": "prototype",
+          "iPhone": "pending",
+          "recording": "pending",
+          "translation": "pending"
+        },
+        "recordType": "repetitions",
+        "loadTransfer": "never_automatic"
+      },
+      "equipment": "듀얼 어저스터블 풀리 · D형 손잡이",
+      "unmappedMuscles": [],
+      "guide": "팔꿈치를 몸 옆에 두고 손을 배 쪽으로 돌립니다.",
+      "startPosition": "팔꿈치 높이의 풀리에 가까운 손으로 손잡이를 잡습니다.",
+      "steps": [
+        "팔꿈치를 몸 옆에 두고 손을 배 쪽으로 돌립니다.",
+        "반동 없이 시작 자세로 돌아옵니다.",
+        "반대쪽도 같은 방식으로 수행합니다."
+      ],
+      "breathing": "힘을 쓰며 내쉬고 돌아오며 들이쉽니다.",
+      "correctForm": [
+        "손목을 구부려 당기지 않습니다."
+      ],
+      "commonMistakes": [
+        "상체를 돌려 손잡이를 당기기"
+      ],
+      "precautions": [
+        "통증이 생기면 중단합니다."
+      ],
+      "trajectory": {
+        "mode": "repeat",
+        "description": "팔꿈치를 몸 옆에 두고 손을 배 쪽으로 돌립니다.",
+        "coordinateSystem": "body-relative"
+      },
+      "sourceIds": [
+        "AA15"
+      ],
+      "evidenceStatus": "pending",
+      "uncertainty": "개발용 시연 · 자세와 기구 접촉, 근육 분류 검토 중",
+      "motion": {
+        "i": 152,
+        "kit": [
+          "dap",
+          "d-handle"
+        ],
+        "follow": "grip",
+        "hand": 0,
+        "bells": 0,
+        "camera": [
+          58,
+          4,
+          0.39,
+          109,
+          106,
+          0.55
+        ]
+      },
+      "referenceLinks": [
+        "https://orthoinfo.aaos.org/en/recovery/rotator-cuff-and-shoulder-conditioning-program/"
+      ]
+    }
+  ]
+}
