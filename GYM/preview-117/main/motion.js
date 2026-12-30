@@ -16,7 +16,7 @@ export function decode({name,duration,table,tracks,rootMotion}){
  return clip
 }
 export async function requestMotion(ex,body){
- const path='./clips/'+body.sex+'-'+ex.id+'.json?v=11.7';
+ const path='./clips/'+body.sex+'-'+ex.id+'.json?v='+(ex.id==='arnold-press'?'11.9.6':'11.7');
  const res=await fetch(path);
  if(!res.ok)throw Error('Motion '+res.status);
  const data=await res.text();
