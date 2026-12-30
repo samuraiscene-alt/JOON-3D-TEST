@@ -13,7 +13,7 @@ function getPoses(){
 import * as T from 'three';
 import {apparatus,framing,usesBells} from './equipment.js?v=10.1';
 import {segment,makeSampler,makeArrows} from './trajectory.js?v=10.1';
-import {exercises} from './catalog.js?v=10.1';
+import {studyAreas,exercises} from './catalog.js?v=10.1';
 import {GLTFLoader} from '../vendor/loaders/GLTFLoader.js';
 import {makeHeat,heatShader} from './heat.js?v=10.1';
 import {setup,phase,strength,pulse} from './visual.js?v=10.1';
@@ -221,20 +221,20 @@ function compose(snap=false){
  }
  if(box.isEmpty())return aim(center,homeDistance,orientation,snap);
  const target=box.getCenter(vec()),dim=box.getSize(vec()),id=regions[0];
- const rear=/Trapezius|Latissimus|Rhomboids|Gluteus|Posterior|Erector|Multifidus|Gastrocnemius|Semitendinosus|Semimembranosus|Biceps_Femoris|Soleus|Triceps|Quadratus/.test(id);
+ const rear=/Infraspinatus|Teres_|Levator_|Supraspinatus|Trapezius|Latissimus|Rhomboids|Gluteus|Posterior|Erector|Multifidus|Gastrocnemius|Semitendinosus|Semimembranosus|Biceps_Femoris|Soleus|Triceps|Quadratus/.test(id);
  let yaw=side*(rear?Math.PI-.23:.23);
  if(viewState.fromBody&&regions.length>1)yaw=side*(Math.cos(pose.yaw)<0?Math.PI-.34:.34);
- if(/Lateral|Oblique|Serratus|Medius|Minimus|Brachioradialis/.test(id)&&regions.length===1)yaw=side*1.15;
+ if(/Tensor_Fasciae|Lateral|Oblique|Serratus|Medius|Minimus|Brachioradialis/.test(id)&&regions.length===1)yaw=side*1.15;
  let dist=Math.max(.76,dim.y*1.32/(2*fov),dim.length()*.66/(fov*Math.min(cam.aspect,1)));
- if(id.startsWith('Deltoid_')&&regions.length>1){
+ if(studyAreas[id]||id.startsWith('Deltoid_')&&regions.length>1){
   // Show the paired caps first, then inspect the tapped side in the detail view.
-  target.x*=.19;
+  target.x*=studyAreas[id]?0:.19;
   const width=Math.max(Math.abs(box.min.x),Math.abs(box.max.x))+Math.abs(target.x);
   dist=Math.max(dist,width*1.13/(cam.aspect*fov));
  }else if(/Pectoralis|Rectus_|Trapezius/.test(id)){
   target.x*=.48;dist=Math.max(dist,(Math.abs(target.x)+Math.max(Math.abs(box.min.x),Math.abs(box.max.x)))*1.12/(cam.aspect*fov))
  }
- const focusDistance=Math.min(homeDistance*.77,dist);
+ const focusDistance=Math.min(homeDistance*.77,dist*(studyAreas[id]?1.12:1));
  // Place the selection above the half-open sheet, without resizing the canvas on drag.
  if(stage.closest('.drawer'))target.y-=focusDistance*fov*.36;
  aim(target,focusDistance,yaw,snap)
@@ -327,7 +327,22 @@ function render(now){
  const {yaw}=pose;
  $('front').setAttribute('aria-pressed',Math.cos(yaw)>=0);$('back').setAttribute('aria-pressed',Math.cos(yaw)<0);
  if(viewState.clip===current.clip)updateMotion();
+ if(viewState.showDeep&&current.guideReady){
+  const beat=pref.glow&&!pref.reduce&&!reduce.matches?heartbeat(now):0;
+  for(const o of current.all)if(o.visible&&o.userData.review==='draft')o.material.emissiveIntensity=.8+beat*.65
+ }
  previous=now;
+ if(windowsOn){
+  cam.updateMatrixWorld();
+  for(const [i,s] of ['_L','_R'].entries()){
+   const o=current.index.get(windowKey+s);
+   if(!o)continue;
+   o.computeBoundingBox();
+   const c=o.boundingBox.getCenter(vec()).applyMatrix4(o.matrixWorld).applyMatrix4(cam.matrixWorldInverse);
+   const radius=Math.max(.065,o.boundingBox.getSize(vec()).length()*(viewState.clip?1.08:.86));
+   windows[i].set(c.x/c.z,c.y/c.z,0,radius/Math.abs(c.z))
+  }
+ }
  renderer.render(scene,cam);
  if(!current.poster&&current.clip==='Standing'&&!viewState.regions?.length&&canvas.width&&canvas.height&&!orbit){
   const tmp=document.createElement('canvas');tmp.width=128;tmp.height=230;
@@ -338,6 +353,26 @@ function render(now){
  if(current.poster&&stage.dataset.poster!==current.sex){document.documentElement.style.setProperty('--poster',current.poster);stage.dataset.poster=current.sex}
  if(moving||orbit||viewState.celebrate&&!pref.reduce&&!reduce.matches)updateFrame()
 }
+const windows=[new T.Vector4(),new T.Vector4()];
+let windowsOn=false,windowKey;
+// Feather the cutaway in view space so it follows the two posed muscle bellies while orbiting.
+function studyWindow(m){
+ if(m.userData.studyWindow)return;
+ m.userData.studyWindow=true;
+ const heat=m.onBeforeCompile;
+ m.customProgramCacheKey=()=> 'GYM-heat-window-12';
+ m.onBeforeCompile=shader=>{
+  heat(shader);
+  shader.uniforms.cut={value:windows};
+  shader.fragmentShader='uniform vec4 cut[2];\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+   if(cut[0].w>0.0){
+    float a=length(vViewPosition.xy/vViewPosition.z-cut[0].xy)/cut[0].w;
+    float b=length(vViewPosition.xy/vViewPosition.z-cut[1].xy)/cut[1].w;
+    diffuseColor.a*=mix(.17,1.,smoothstep(.52,1.,min(a,b)));
+   }
+   #include <opaque_fragment>`)
+ }
+}
 function paintMuscles(){
  const {regions=[],assist=[],clip}=viewState;
  const map=new Map();
@@ -346,16 +381,30 @@ function paintMuscles(){
  const deep=study||current.all.some(o=>o.userData.layer==='deep'&&map.has(o.name));
  const xray=deep&&(!clip&&!viewState.lit||viewState.showDeep===true);
  if(clip)viewState.onDeep?.(deep,xray,viewState.guideStatus);
+  windowKey=clip==='X10_band-er'?'Infraspinatus':!clip?viewState.selected:null;
+ windowsOn=!!(xray&&studyAreas[windowKey]&&current.index.has(windowKey+'_L'));
+ for(const w of windows)w.w=0;
  current.paint(map,viewState.levels);
  current.all.forEach(o=>{
   const inside=o.userData.layer==='deep',m=o.material,mode=map.get(o.name);
   o.visible=!inside||(xray&&!!mode);
   if(inside){m.color.set(mode===2?0xff8718:0xf51531);m.emissive.set(mode===2?0x782600:0x690007)}
   const transparent=!inside&&xray;
+  if(!inside&&windowsOn&&!m.userData.studyWindow){studyWindow(m);m.needsUpdate=true}
+  if(inside&&o.userData.review==='draft'){
+   m.transparent=false;m.depthWrite=true;
+   m.emissiveIntensity=1
+  }
   if(m.transparent!==transparent){m.transparent=transparent;m.depthWrite=!transparent;m.needsUpdate=true}
-  m.opacity=transparent?(mode?.46:.13):1
+  m.depthWrite=!transparent||windowsOn; m.opacity=transparent&&!windowsOn?(mode?.46:.13):1
  });
  current.reflect=!clip&&!xray;
+}
+async function loadStudy(b){
+ if(b.guideReady)return;
+ const file='../assets/GYM_'+b.sex+'_Guides112.glb?v='+guideSets.versions[b.sex];
+ b.guideLoad??=readGLB(file,false).then(gltf=>attachGuides(b,gltf.scene)).catch(err=>{b.guideLoad=null;throw err});
+ await b.guideLoad
 }
 export async function toggleDeep(){
  if(!current||!viewState.clip)return;
@@ -364,9 +413,7 @@ export async function toggleDeep(){
  if(!view.showDeep&&!b.guideReady&&view.onDeep&&paintGuideMap(new Map(),view.clip)){
   view.guideStatus='loading';view.onDeep(true,false,'loading');
   try{
-   const file='../assets/GYM_'+b.sex+'_Guides112.glb?v='+guideSets.versions[b.sex];
-   b.guideLoad??=readGLB(file,false).then(gltf=>attachGuides(b,gltf.scene));
-   await b.guideLoad;view.guideStatus=null
+   await loadStudy(b);view.guideStatus=null
   }catch(err){
    b.guideLoad=null;view.guideStatus='error';
    if(current===b&&viewState===view)view.onDeep(true,false,'error');
@@ -389,8 +436,20 @@ async function getMotion(b,ex){
 }
 let waiting;
 function show(){
- if(waiting){canvas.style.visibility='';$('error').hidden=true;waiting=null}
+ if(waiting){$('loading').hidden=true;canvas.style.visibility='';$('error').hidden=true;waiting=null}
  const b=current,view=viewState,ex=exercises.find(x=>x.clip===view.clip);
+ if(!view.clip&&view.focus&&studyAreas[view.selected]&&!b.guideReady){
+  const job=waiting={};
+  $('loading').hidden=false;
+  loadStudy(b).then(()=>{
+   if(waiting!==job||current!==b||viewState!==view)return;
+   $('loading').hidden=true;show();compose();updateFrame()
+  }).catch(()=>{
+   if(waiting!==job||current!==b||viewState!==view)return;
+   $('loading').hidden=true;$('error').hidden=false;$('retry').onclick=()=>show()
+  });
+  return
+ }
  if(ex&&!b.clips.has(ex.clip)){
   moving=false;ceremony=null;canvas.style.visibility='hidden';
   const id=b.sex+'/'+ex.id,job=waiting={};
@@ -563,7 +622,9 @@ function bindPointers(){
   const r=canvas.getBoundingClientRect();
   pick.setFromCamera(new T.Vector2((e.clientX-r.x)/r.width*2-1,1-(e.clientY-r.y)/r.height*2),cam);
   for(const m of current.outer)if(!m.boundingSphere||viewState.clip){m.computeBoundingSphere();if(m.boundingBox)m.computeBoundingBox()}
-  const hit=pick.intersectObjects(current.outer,false)[0];
+  const inner=current.guideReady&&!viewState.training?current.all.filter(m=>m.visible&&studyAreas[m.userData.region]):[];
+  for(const m of inner)m.computeBoundingSphere();
+  const hit=pick.intersectObjects(inner,false)[0]||pick.intersectObjects(current.outer,false)[0];
   if(!hit)return;
   if(viewState.training){toggleMotion();return}
   let selected=hit.object;

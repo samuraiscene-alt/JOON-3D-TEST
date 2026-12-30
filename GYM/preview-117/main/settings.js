@@ -1,6 +1,6 @@
 import {hold,syncDefaults,db,pref,save,notify,defaults,day} from './state.js?v=10.1';
 import {timingSummary,modeSwitch,durationRow,modal,api,hooks,screens,$,content,go,refresh,h,div,line,stack,small,text,heading,btn,primary,title,select,field,labeled,t,announce} from './ui.js?v=10.1';
-import {byId,tools,areas,exercises,muscleLabels,interpretation,sources} from './catalog.js?v=10.1';
+import {studyLanguage,byId,tools,areas,exercises,muscleLabels,interpretation,sources} from './catalog.js?v=10.1';
 import {model} from './body.js?v=10.1';
 import {archiveUI} from './archive.js?v=10.1';
 export const languages={ko:'한국어',en:'English',ja:'日本語','zh-CN':'简体中文','zh-TW':'繁體中文',es:'Español',fr:'Français',de:'Deutsch'};
@@ -41,7 +41,7 @@ export async function language(requested){
  const budget={ko:['순수 운동 시간','휴식 포함 총 시간'],en:['Active time','Total with rests'],ja:['運動時間（休憩除く）','休憩込みの合計'],es:['Tiempo activo','Total con descansos'],fr:['Temps actif','Total avec pauses'],de:['Trainingszeit','Gesamt mit Pausen'],'zh-CN':['净训练时间','含休息总时间'],'zh-TW':['淨訓練時間','含休息總時間']};
  budget.ko.forEach((k,i)=>api.dict[k]=budget[code][i]);
  clocks.ko.split('|').forEach((k,i)=>api.dict[k]=clocks[code].split('|')[i]);
- Object.assign(muscleLabels,data.labels);
+ Object.assign(muscleLabels,data.labels);studyLanguage(code);
  for(const [key,v] of Object.entries(originalTools))tools[key]=t(v);
  for(const [key,v] of Object.entries(originalAreas))areas[key][0]=t(v);
  for(const e of exercises)Object.assign(e,data.ex[e.id]);
@@ -130,7 +130,7 @@ screens.settings=()=>{
  toggle('음성 안내','voice'),toggle('효과음','sound'),toggle('진동','vibrate'),toggle('경고 조명','warning'),toggle('동작 줄이기','reduce'),
  heading('3D'),options('3D','sex',[['Male','남성'],['Female','여성']],model),
  options('그래픽 품질','quality',[['auto','자동'],['low','절전'],['balanced','균형'],['high','고품질']]),toggle('조명','light'),toggle('그림자','shadows'),toggle('근육 발광','glow'),btn([text('데이터'),text('›')],dataMenu,'dataLink pair'));
- host.append(heading('앱 정보'),small('GYM 11.9.7 Test · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
+ host.append(heading('앱 정보'),small('GYM 12.0 Test · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
  const refs=h('details','guide',h('summary','','참고 문헌'));
  for(const ref of Object.values(sources)){const a=h('a','',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}
  host.append(refs);content.append(host)

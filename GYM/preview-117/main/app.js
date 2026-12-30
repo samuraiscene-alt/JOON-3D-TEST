@@ -4,12 +4,14 @@ import {mountSheet,openMiddle} from './sheet.js?v=10.1';
 import {api,screens,hooks,btn,t,searchMatch} from './ui.js?v=10.1';
 import {openStore} from './state.js?v=10.1';
 import {clearSessionUI,homeLabel,addExercise} from './workout.js?v=10.1';
-import {areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=10.1';
+import {studyAreas,areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=10.1';
 import {init,display,toggleMotion,toggleDeep} from './body.js?v=10.1';
 const names={"Pectoralis_Upper":"대흉근·상부","Pectoralis_Middle":"대흉근·중부","Pectoralis_Lower":"대흉근·하부","Deltoid_Anterior":"삼각근·전면","Deltoid_Lateral":"삼각근·측면","Deltoid_Posterior":"삼각근·후면","Latissimus_Dorsi":"광배근","Trapezius_Upper":"승모근·상부","Trapezius_Middle":"승모근·중부","Trapezius_Lower":"승모근·하부","Rhomboids":"능형근","Biceps_Long":"상완이두근·장두","Biceps_Short":"상완이두근·단두","Triceps_Long":"상완삼두근·장두","Triceps_Lateral":"상완삼두근·외측두","Triceps_Medial":"상완삼두근·내측두","Brachialis":"상완근","Forearm_Flexors":"전완·굴곡근","Forearm_Extensors":"전완·신전근","Brachioradialis":"상완요골근","Serratus_Anterior":"전거근","Rectus_Upper":"복직근·상부","Rectus_Lower":"복직근·하부","External_Oblique":"외복사근","Internal_Oblique":"내복사근","Transversus_Abdominis":"복횡근","Erector_Spinae":"척추기립근","Multifidus":"다열근","Quadratus_Lumborum":"요방형근","Gluteus_Maximus":"대둔근","Gluteus_Medius":"중둔근","Gluteus_Minimus":"소둔근","Rectus_Femoris":"대퇴직근","Vastus_Lateralis":"외측광근","Vastus_Medialis":"내측광근","Vastus_Intermedius":"중간광근","Biceps_Femoris":"대퇴이두근","Semitendinosus":"반건양근","Semimembranosus":"반막양근","Adductors":"내전근군","Hip_Flexors":"고관절굴곡근군","Gastrocnemius":"비복근","Soleus":"가자미근","Tibialis_Anterior":"전경골근"};
 const $=id=>document.getElementById(id),gym=$('gym'),content=$('content');
 const arrow='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6"/></svg>';
-const shoulder=areas.shoulder[1];
+for(const k of Object.keys(studyAreas))names[k]=muscleLabels[k];
+const shoulder=areas.shoulder[1].filter(k=>!studyAreas[k]);
+const studyNote=()=>document.documentElement.lang==='ko'?'검토용':'Preview';
 const groupFor=key=>{
  if(shoulder.includes(key))return shoulder;
  const stem=key.split('_')[0];
@@ -68,6 +70,7 @@ function selectPart(s){
    bar.append(btn)
   }
  }
+ if(studyAreas[s.key])content.append(node('p',studyNote(),'caption'));
  list(forRegions(regions));
  return {focus:true,side:s.side,fromBody:s.body,regions,selected:s.key}
 }
@@ -113,7 +116,7 @@ function guideDetails(ex){
  if(study){
   const namesOf=keys=>keys.map(key=>guideSets.regions[key]).join(', ');
   for(const [k,title] of [['primary','주동근'],['secondary','보조근'],['stabilizer','안정근']]){
-   if(study[k].length)paragraph(info,title+' · 검토용 모형',namesOf(study[k]))
+   const other=study[k].filter(key=>!studyAreas[key]);if(other.length)paragraph(info,title+' · 검토용 모형',namesOf(other))
   }
   if(study.held.length)paragraph(info,'겹침 보정 중 · 표시 보류',namesOf(study.held));
   info.append(node('p','내부 모형은 해부학 검토 전입니다. 안정근은 강조하지 않습니다.','note'))
@@ -151,12 +154,13 @@ function detail(id,selection,alternative){
  content.append(heading,node('p',[tools[ex.tool],t(tag)].filter(Boolean).join(' · '),'caption'),node('p',ex.guide,'intro'));
  for(const [text,keys,cls] of [['주동근',ex.primary,''],['보조근',ex.secondary,'assist']]){
   if(!keys.length)continue;
-  const p=node('p',t(text)+'　'+keys.map(k=>names[k]).join(', '));
+  const p=node('p',t(text)+'　'+keys.map(k=>names[k]+(studyAreas[k]?' · '+studyNote():'')).join(', '));
   p.prepend(node('i','','swatch '+cls));content.append(p)
  }
  const draft=guideSets.clips[ex.clip];
  const hasDraft=draft&&(draft.primary.length||draft.secondary.length);
- if(hasDraft)for(const [keys,title,cls] of [[draft.primary,'주동근',''],[draft.secondary,'보조근','assist']]){
+ if(hasDraft)for(const [allKeys,title,cls] of [[draft.primary,'주동근',''],[draft.secondary,'보조근','assist']]){
+  const keys=allKeys.filter(k=>!studyAreas[k]);
   if(!keys.length)continue;
   const p=node('p',title+' · 검토용　'+keys.map(k=>guideSets.regions[k]).join(', '));
   p.prepend(node('i','','swatch '+cls));
@@ -208,7 +212,7 @@ function render(s){
    for(const [label,keys] of Object.values(areas)){
     const section=node('section','');section.append(node('p',label,'caption'));out.append(section);
     for(const key of keys){
-     row(section,names[key],forRegions([key]).length+t('개'),{type:'part',key,side:1});
+     row(section,names[key]+(studyAreas[key]?" · "+studyNote():""),forRegions([key]).length+t('개'),{type:'part',key,side:1});
      section.lastElementChild.dataset.muscle=key
     }
    }
