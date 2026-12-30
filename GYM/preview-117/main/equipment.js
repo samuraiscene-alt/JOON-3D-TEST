@@ -1,3 +1,4 @@
+import {kit15} from './kit15.js';
 import {profiles} from './profiles.js';
 import {install} from './props.js';
 import * as T from 'three';
@@ -52,7 +53,7 @@ export function apparatus(scene){
   hasMat=['Crunch','Push_Up','Bird_Dog','Side_Plank'].includes(clip);
   if(!clip||legacy.has(clip))return;
   const hip=node('Pelvis').y;
-  if(profiles[clip]){hasMat=profiles[clip].kit.includes('mat');install(profiles[clip],{rod,box,node,live,seat,movers,hip,pad,steel,frame,edge,rubber,wire,V,body,scale});return}
+  if(profiles[clip]){hasMat=profiles[clip].kit.includes('mat');(profiles[clip].i>=121?kit15:install)(profiles[clip],{rod,box,node,live,seat,movers,hip,pad,steel,frame,edge,rubber,wire,V,body,scale});return}
   if(hasMat){
    const side=clip==='Side_Plank';
    box(0,-.53,0,side?112:44,.9,side?41:115,pad);

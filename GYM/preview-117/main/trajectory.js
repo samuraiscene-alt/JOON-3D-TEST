@@ -25,7 +25,7 @@ export function makeSampler(body){
   const result=[];
   for(const base of [kind].flat()){
    const mid=['Chest','Neck','Pelvis'].includes(base);
-   for(const i of mid?[0]:[0,1]){if(base==="grip"&&((profiles[clip]?.bells===1&&i!==profiles[clip].hand)||(profiles[clip]?.i===34&&i!==0)))continue;
+   for(const i of mid?[0]:[0,1]){if(base==="grip"&&((profiles[clip]?.bells===1&&i!==profiles[clip].hand)||([34,124,131,137,151,152].includes(profiles[clip]?.i)&&i!==0)))continue;
     const sign=i?-1:1;
     const name=mid?base:(base==='grip'?'Hand':base)+(i?'_R':'_L');
     const bone=root.getObjectByName(name);

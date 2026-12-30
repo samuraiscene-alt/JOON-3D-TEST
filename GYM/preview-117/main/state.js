@@ -58,7 +58,7 @@ export async function openStore(){
 export const groups=['상체','복부','하체'];
 export const group=k=>({core:1,hips:2,thighs:2,lower:2}[regionArea[k]]??0);
 export const zones=e=>e.expansion?[{upper:0,core:1,lower:2}[e.expansion.area]]:[...new Set(e.primary.map(group))];
-export const hold=id=>id==="farmer-carry"||byId.get(id)?.trajectory.mode==='hold';
+export const hold=id=>id==="suitcase-carry"||id==="farmer-carry"||byId.get(id)?.trajectory.mode==='hold';
 export const kg=(w,u)=>u==='lb'?Number(w)*.45359237:Number(w);
 export const weight=(v,u=pref.unit)=>+(u==='lb'?v/.45359237:v).toFixed(3);
 export const elapsed=(clock,now=Date.now())=>clock?Math.max(0,(clock.pause??now)-clock.start-clock.skipped):0;
@@ -93,7 +93,7 @@ export function syncDefaults(e,change){
 }
 export function plan(id,prior=true){
  const last=prior&&previous(id)?.sets.at(-1),custom=overrides(id);
- return {id,kg:last?.kg??0,amount:hold(id)?pref.hold:pref.reps,goal:(custom.mode??pref.mode)==='auto'?pref.target:0,seconds:pref.seconds,rest:pref.rest,hands:last?.hands||(["one-db-row","concentration-curl","db-overhead-tri","db-kickback","db-side-bend","goblet-squat","single-db-calf"].includes(id)?1:2),...origin(last),...custom}
+ return {id,kg:last?.kg??0,amount:hold(id)?pref.hold:pref.reps,goal:(custom.mode??pref.mode)==='auto'?pref.target:0,seconds:pref.seconds,rest:pref.rest,hands:last?.hands||(["db-pullover","suitcase-carry","one-db-row","concentration-curl","db-overhead-tri","db-kickback","db-side-bend","goblet-squat","single-db-calf"].includes(id)?1:2),...origin(last),...custom}
 }
 export const newDraft=()=>({id:uid(),items:[],index:0,start:null});
 export function entry(p){return {defaults1192:true,work:pref.work,prep:pref.prep,...p,mode:p.goal?(p.mode??pref.mode):'manual',sets:[],done:false}}

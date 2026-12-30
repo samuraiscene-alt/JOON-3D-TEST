@@ -134,7 +134,7 @@ function guideDetails(ex){
  paragraph(info,'검토 상태',status);
  const limits={'db-press':'그립의 세부 각도는 확인되지 않았습니다.','leg-curl':'시연은 앉은형 기준입니다.','pushdown':'시연은 로프 기준입니다.'};
  info.append(node('p',document.documentElement.lang==='ko'?(limits[ex.id]||ex.uncertainty):ex.uncertainty,'note'),node('p',interpretation.evidence,'note'));
- info.append(node('h3','참고 문헌'));
+ if(ex.sourceIds.length)info.append(node('h3','참고 문헌'));
  for(const id of ex.sourceIds){
   const ref=sources[id],a=node('a',ref.title);
   a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';a.lang='en';info.append(a)

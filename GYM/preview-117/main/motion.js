@@ -1,3 +1,5 @@
+import {motion15} from './moves15.js';
+import {profiles} from './profiles.js';
 import {AnimationClip,QuaternionKeyframeTrack,VectorKeyframeTrack} from 'three';
 export function decode({name,duration,table,tracks,rootMotion}){
  const arrays=table.map(s=>new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer));
@@ -16,6 +18,7 @@ export function decode({name,duration,table,tracks,rootMotion}){
  return clip
 }
 export async function requestMotion(ex,body){
+ if(ex.clip.startsWith('GYM15_'))return motion15(body,ex,profiles[ex.clip].i);
  const path='./clips/'+body.sex+'-'+ex.id+'.json?v='+(ex.id==='arnold-press'?'11.9.6':'11.7');
  const res=await fetch(path);
  if(!res.ok)throw Error('Motion '+res.status);

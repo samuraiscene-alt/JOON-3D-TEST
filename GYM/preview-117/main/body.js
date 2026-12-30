@@ -1,3 +1,4 @@
+import {bind15} from './moves15.js';
 /* GYM112 */
 import {attachGuides,paintGuideMap} from './guides.js';
 import {guideSets} from './guideSets.js';
@@ -161,7 +162,7 @@ async function prepare(sex,retry=false){
  const clips=new Map(gltf.animations.map(c=>[c.name,c]));
  for(const {clip} of exercises)clips.delete(clip);
  const body={sex,root,all,outer,bones,grip,index,height,paint:makeHeat(all),clips,mixer:new T.AnimationMixer(root)};
- body.trajectory=makeSampler(body);
+ bind15(body);body.trajectory=makeSampler(body);
  setClip(body,'Standing');
 
  body.mirror=reflection(body);
@@ -381,7 +382,7 @@ function paintMuscles(){
  const deep=study||current.all.some(o=>o.userData.layer==='deep'&&map.has(o.name));
  const xray=deep&&(!clip&&!viewState.lit||viewState.showDeep===true);
  if(clip)viewState.onDeep?.(deep,xray,viewState.guideStatus);
-  windowKey=clip==='X10_band-er'?'Infraspinatus':!clip?viewState.selected:null;
+  windowKey=['X10_band-er','GYM15_cable-er'].includes(clip)?'Infraspinatus':['GYM15_band-ir','GYM15_cable-ir'].includes(clip)?'Subscapularis':!clip?viewState.selected:null;
  windowsOn=!!(xray&&studyAreas[windowKey]&&current.index.has(windowKey+'_L'));
  for(const w of windows)w.w=0;
  current.paint(map,viewState.levels);

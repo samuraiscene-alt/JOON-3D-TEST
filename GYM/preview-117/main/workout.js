@@ -51,7 +51,7 @@ export function pickList({initial=[],add,exclude=[],groupOnly=false}){
    const show=()=>{if(gym.classList.contains('drawer'))api.openMiddle();display({clip:ex.clip,regions:ex.primary,assist:ex.secondary,lit:true,preview:true,paused:pref.reduce||matchMedia('(prefers-reduced-motion: reduce)').matches})};
    const toggle=()=>{on?picked.delete(id):picked.add(id);list()};
    const tile=div('exTile'),i=exercises.indexOf(ex);
-   tile.style.backgroundPosition=(i%10*100/9)+'% '+(Math.floor(i/10)*100/11)+'%';
+   if(i>=120){tile.classList.add('tile15');tile.style.backgroundPosition=((i-120)%8*100/7)+'% '+(Math.floor((i-120)/8)*100/3)+'%'}else tile.style.backgroundPosition=(i%10*100/9)+'% '+(Math.floor(i/10)*100/11)+'%';
    const sample=btn([tile,text(ex.name)],show,'pick grow');
    const favorite=btn(fav?'★':'☆',()=>{db.favorites=fav?db.favorites.filter(k=>k!==id):[...db.favorites,id];save();list()},'iconBtn'+(fav?' mint':''),'즐겨찾기');
    const check=btn(on?'✓':'+',toggle,'round'+(on?' on':''),ex.name);check.setAttribute('aria-pressed',on);
