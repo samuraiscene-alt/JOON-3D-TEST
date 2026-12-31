@@ -84,14 +84,18 @@ function overrides(id){
  return Object.fromEntries(keys.filter(k=>fields.includes(k)&&saved[k]!=null).map(k=>[k,saved[k]]))
 }
 export function syncDefaults(e,change){
- if(e.timer||e.done||e.sets.length||db.draft?.routine)return;
+ if(e.timer||e.done||e.sets.length||db.draft?.routine||db.exerciseDefaults?.[e.id]||e.todayOnly)return;
  const custom=overrides(e.id);
  const mode=custom.mode??pref.mode;
  const values={mode,goal:mode==='auto'?pref.target:0,amount:hold(e.id)?pref.hold:pref.reps,seconds:pref.seconds,rest:pref.rest,work:pref.work,prep:pref.prep};
  for(const k of fields)if(!(k in custom)&&(!change||change===k||change==='mode'&&k==='goal'))e[k]=values[k];
  if(e.mode==='auto'&&!e.goal)e.goal=pref.target
 }
+export const loaded=id=>!['body','band'].includes(byId.get(id).tool);
+export const assisted=id=>['assisted-pullup','assist-tri-dip'].includes(id);
 export function plan(id,prior=true){
+ const base=db.exerciseDefaults?.[id];
+ if(prior&&base)return goalOf(base);
  const last=prior&&previous(id)?.sets.at(-1),custom=overrides(id);
  return {id,kg:last?.kg??0,amount:hold(id)?pref.hold:pref.reps,goal:(custom.mode??pref.mode)==='auto'?pref.target:0,seconds:pref.seconds,rest:pref.rest,hands:last?.hands||(["db-pullover","suitcase-carry","one-db-row","concentration-curl","db-overhead-tri","db-kickback","db-side-bend","goblet-squat","single-db-calf"].includes(id)?1:2),...origin(last),...custom}
 }
@@ -177,13 +181,21 @@ export function applyPlan(e,x,now=Date.now()){
   e.phase.until=Math.max(at,e.phase.until+diff)
  }
 }
-export function remember(e,changes=['amount']){
- if(db.draft?.routine)return;
- const keys=new Set(Object.keys(overrides(e.id)));
- const defaults={mode:pref.mode,goal:e.mode==='auto'?pref.target:0,amount:hold(e.id)?pref.hold:pref.reps,seconds:pref.seconds,rest:pref.rest,work:pref.work,prep:pref.prep};
- for(const k of changes)if(fields.includes(k)){if(e[k]===defaults[k])keys.delete(k);else keys.add(k)}
- const {mode,goal,prep,work,rest,amount,seconds}=e;
- (db.targets??={})[e.id]={explicit:[...keys],mode:mode||'manual',goal,prep:prep??pref.prep,work:work??pref.work,rest,amount,seconds,customRest:true}
+// Suggestions are opt-in. Compare completed sets, never change the saved target.
+export function progression(e){
+ const b=db.exerciseDefaults?.[e.id];
+ if(!b?.step||!b.goal||e.timer||e.sets.length||e.todayOnly||e.targets||e.goal!==b.goal||e.kg!==b.kg||e.amount!==b.amount)return;
+ const sets=previous(e.id)?.sets;
+ if(!sets||sets.length<b.goal||!sets.slice(0,b.goal).every(s=>s.amount>=b.amount&&(!loaded(e.id)||(s.hands===b.hands&&(assisted(e.id)?s.kg<=b.kg:s.kg>=b.kg)))) )return;
+ if(!loaded(e.id)){
+  const amount=Math.min(...sets.slice(0,b.goal).map(s=>s.amount))+b.step;
+  if(amount<=9999)return {amount}
+ }else{
+  const assist=assisted(e.id),values=sets.slice(0,b.goal).map(s=>s.kg);
+  const next=assist?Math.max(0,Math.max(...values)-b.step):Math.min(...values)+b.step;
+  if(next===e.kg||next>9999)return;
+  return {kg:next,original:next,unit:'kg'}
+ }
 }
 export const automatic=e=>e.phase||(!e.timer&&(e.mode??'manual')==='auto'&&e.goal>0);
 // Split cumulative milliseconds, so e.g. 100 seconds over 3 sets stays exactly 100 seconds.

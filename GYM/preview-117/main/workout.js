@@ -1,6 +1,6 @@
 import {matchesTool} from './catalog.js?v=10.1';
 import {selectPoses} from './posing.js?v=10.1';
-import {remaining,applyPlan,slot,advance,automatic,remember,span,startCycle,db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,goalOf,day} from './state.js?v=10.1';
+import {remaining,applyPlan,slot,advance,automatic,loaded,progression,span,startCycle,db,pref,save,notify,clock,precise,elapsed,pause,time,hold,plan,previous,entry,newDraft,begin,stop,logSet,reached,stats,summarize,activation,kg,groups,zones,day} from './state.js?v=10.1';
 import {byId,exercises,areas,regionArea,tools,muscleLabels} from './catalog.js?v=10.1';
 import {api,hooks,screens,$,gym,content,overlay,go,refresh,h,div,line,stack,small,text,heading,btn,primary,danger,title,tab,select,field,labeled,modal,confirmAction,pickDuration,editor,sortable,searchMatch,fit,changed,t,fmt,name,amount,count,inputWeight,showWeight,labelSet,announce} from './ui.js?v=10.1';
 import {canSwap,swapSide,display,toggleMotion,frameBody} from './body.js?v=10.1';
@@ -79,10 +79,11 @@ screens.choose=()=>{
  }}))
 };
 function editItem(e){
+ const last=previous(e.id)?.sets.at(-1);
  if(e.timer&&!e.timer.pause){pause(e.timer);if(e.break&&!e.break.pause)pause(e.break);save();refresh()}
  editor(e.id,e,x=>{
-  const prior=reached(e),changes=Object.keys(goalOf(x)).filter(k=>x[k]!==e[k]);applyPlan(e,x);
-  const d=draft();remember(e,changes);
+  const prior=reached(e);applyPlan(e,x);
+  const d=draft();e.todayOnly=true;
   if(reached(e)){
    stop(d,d.items.indexOf(e));save();
    if(api.page.type==='train')go('start',{},true);else refresh()
@@ -90,7 +91,7 @@ function editItem(e){
    if(prior){e.done=false;d.index=d.items.indexOf(e)}
    changed()
   }
- },{previous:previous(e.id)?{...plan(e.id),amount:previous(e.id).sets.at(-1)?.amount??e.amount}:null})
+ },{previous:last?{kg:last.kg,original:last.original,unit:last.unit,amount:last.amount,hands:last.hands}:null})
 }
 export function editSet(e,s,update){
  editor(e.id,s,x=>{Object.assign(s,x);update()},{mode:'set',remove:()=>{const prior=reached(e);e.sets=e.sets.filter(a=>a!==s);if(!e.sets.length||prior&&!reached(e))e.done=false;update()}})
@@ -131,21 +132,23 @@ screens.start=()=>{
  const order=div('order');
  sortable(order,d.items,(e,i)=>{
   const ex=byId.get(e.id);
-  const subtitle=[count(e.sets.length,'세트')+(e.goal?' / '+e.goal:''),...(!hold(e.id)&&e.kg?[showWeight(e)]:[]),amount(e.id,e)].join(' · ');
+  const subtitle=[count(e.sets.length,'세트')+(e.goal?' / '+e.goal:''),...(loaded(e.id)&&e.kg?[showWeight(e)]:[]),amount(e.id,e)].join(' · ');
   const main=btn(stack(text((e.done?'✓ ':'')+ex.name),small(subtitle)),()=>open(e),'pick grow'+(e.done?' completed':'')+(e===selected?' marked':''));
-  return [stack(main,e.sets.length?setsPanel(e,changed):null),btn('▷',()=>go('detail',{exercise:e.id}),'iconBtn','운동 방법'),btn('···',()=>editItem(e),'iconBtn','목표 설정')]
+  const next=!d.routine&&progression(e);
+  const suggestion=next?btn(t('점진적 과부하')+' · '+(next.kg!=null?showWeight(next):amount(e.id,next)),()=>{Object.assign(e,next,{todayOnly:true});changed()},'chip mint'):null;
+  return [stack(main,suggestion,e.sets.length?setsPanel(e,changed):null),btn('▷',()=>go('detail',{exercise:e.id}),'iconBtn','운동 방법'),btn('···',()=>editItem(e),'iconBtn','목표 설정')]
  },()=>{d.index=Math.max(0,d.items.indexOf(selected));changed()},e=>[danger('삭제',()=>confirmAction('운동과 세트를 삭제할까요?',()=>{d.items=d.items.filter(x=>x!==e);d.index=Math.max(0,d.items.indexOf(selected));changed()}))]);
  content.append(stack(d.routine?heading(d.routine.name):null,d.items.every(e=>e.done)?null:primary((selected.timer?t('이어하기'):t('운동 시작'))+' · '+name(selected.id),()=>open(selected)),order,btn('+ '+t('운동 추가'),()=>go('choose')),btn('오늘 운동 종료',()=>finish(d),'chip finishBtn')))
 };
 function numPad(e,k,draw){
  if(e.phase&&!e.timer.pause){pause(e.timer);save();draw()}
- if(k==='amount'&&hold(e.id))return pickDuration('유지 시간',e.amount,9999,v=>{e.amount=v;remember(e);save();draw()},1);
+ if(k==='amount'&&hold(e.id))return pickDuration('유지 시간',e.amount,9999,v=>{e.amount=v;e.todayOnly=true;save();draw()},1);
  const w=k==='kg',id=e.id,label=w?({barbell:'바 포함 총중량',dumbbell:'덤벨 1개 중량',body:'추가 중량'})[byId.get(id).tool]||'중량':hold(id)?'유지 시간 (초)':'횟수';
  modal(label,(box,close)=>{
   let n=w?inputWeight(e):e.amount;
   const input=field(label,n,x=>n=x,w?'decimal':'number');input.autofocus=true;
   function submit(){if(!input.checkValidity()||!w&&n<1)return input.focus();
-   if(w)Object.assign(e,{kg:kg(n,pref.unit),original:n,unit:pref.unit});else {e.amount=n;remember(e)}
+   if(w)Object.assign(e,{todayOnly:true,kg:kg(n,pref.unit),original:n,unit:pref.unit});else {e.amount=n;e.todayOnly=true}
    save();close();draw()
   }
   input.onkeydown=ev=>{if(ev.key==='Enter')submit()};box.append(line(input,small(w?pref.unit:hold(id)?'초':'회')),primary('확인',submit))
@@ -214,7 +217,7 @@ screens.train=s=>{
   const nodes=[];
   for(let i=0;i<(e.goal||e.sets.length+1);i++){
    const x=e.sets[i]||slot(e,i);
-   nodes.push(btn([text(count(i+1,'세트')),text(hold(e.id)?'—':showWeight(x)),text(amount(e.id,x)),text(i<e.sets.length?'✓':'')],()=>changeSlot(i),'planRow'+(i===e.sets.length?' current':'')))
+   nodes.push(btn([text(count(i+1,'세트')),text(!loaded(e.id)?'—':showWeight(x)),text(amount(e.id,x)),text(i<e.sets.length?'✓':'')],()=>changeSlot(i),'planRow'+(i===e.sets.length?' current':'')))
   }
   cards.replaceChildren(...nodes);expand(expanded)
  }
@@ -273,10 +276,10 @@ screens.train=s=>{
   const pauseButton=cell('Ⅱ',control);pauseButton.ariaLabel=t('일시정지');
   const start=cell('START',control,'go');
   bottom.replaceChildren(cell((e.sets.length+1)+'/'+e.goal,()=>editItem(e)),
-   cell(hold(e.id)?'—':showWeight(slot(e)),()=>slot(e)===e?numPad(e,'kg',draw):changeSlot(e.sets.length)),cell(amount(e.id,slot(e)),()=>slot(e)===e?numPad(e,'amount',draw):changeSlot(e.sets.length)),
+   cell(!loaded(e.id)?'—':showWeight(slot(e)),()=>slot(e)===e?numPad(e,'kg',draw):changeSlot(e.sets.length)),cell(amount(e.id,slot(e)),()=>slot(e)===e?numPad(e,'amount',draw):changeSlot(e.sets.length)),
    live?done:start,live?pauseButton:cell('종목 완료',()=>commitSet(true)));
   if(!live)bottom.children[4].disabled=!e.timer||!e.sets.length;
-  bottom.children[1].disabled=hold(e.id);
+  bottom.children[1].disabled=!loaded(e.id);
   fit(bottom);sizeTitle();paint()
  }
  let over=false;
@@ -355,9 +358,9 @@ screens.train=s=>{
    save();announce('운동 시작');draw()
   },'go');
   action.disabled=!!e.break&&!e.timer?.pause;
-  bottom.replaceChildren(cell(e.goal?(e.sets.length+1)+'/'+e.goal:count(e.sets.length+1,'세트'),()=>editItem(e)),cell(hold(e.id)?'—':showWeight(slot(e)),()=>slot(e)===e?numPad(e,'kg',draw):changeSlot(e.sets.length)),
+  bottom.replaceChildren(cell(e.goal?(e.sets.length+1)+'/'+e.goal:count(e.sets.length+1,'세트'),()=>editItem(e)),cell(!loaded(e.id)?'—':showWeight(slot(e)),()=>slot(e)===e?numPad(e,'kg',draw):changeSlot(e.sets.length)),
    cell(amount(e.id,slot(e)),()=>slot(e)===e?numPad(e,'amount',draw):changeSlot(e.sets.length)),done,action);
-  bottom.children[1].disabled=hold(e.id);
+  bottom.children[1].disabled=!loaded(e.id);
   fit(bottom);tick();sizeTitle()
  }
  function tick(){

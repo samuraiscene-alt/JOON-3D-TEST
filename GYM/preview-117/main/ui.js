@@ -1,5 +1,5 @@
 import {kitTerms} from './catalog.js?v=10.1';
-import {planned,time,db,pref,save,notify,weight,kg,hold,stats,groups} from './state.js?v=10.1';
+import {planned,time,db,pref,save,notify,weight,kg,hold,plan,goalOf,loaded,assisted,stats,groups} from './state.js?v=10.1';
 import {byId,tools,muscleLabels} from './catalog.js?v=10.1';
 export const $=id=>document.getElementById(id),gym=$('gym'),content=$('content'),overlay=$('overlay');
 export const screens={},hooks={},api={};export const go=(type,data={},replace=false)=>api.go({type,...data},replace);
@@ -79,8 +79,8 @@ export function editor(id,source,done,{mode='plan',remove,previous}={}){
    const summary=()=>timingSummary(e,v=>{e.seconds=v;draw()});
    const input=(label,k,max)=>labeled(label,field(label,e[k],v=>{e[k]=v;if(k==='goal')box.querySelector('.timingSummary')?.replaceWith(summary())},'number',max));
    box.replaceChildren();
-   if(!timed){
-    const label=({barbell:'바 포함 총중량',dumbbell:'덤벨 1개 중량',body:'추가 중량'})[ex.tool]||'중량';
+   if(loaded(id)||e.kg>0){
+    const label=assisted(id)?'보조 중량':({barbell:'바 포함 총중량',dumbbell:'덤벨 1개 중량',body:'추가 중량'})[ex.tool]||'중량';
     box.append(labeled(t(label)+' ('+pref.unit+')',field(label,inputWeight(e),update,'decimal',9999)));
     if(ex.tool==='dumbbell')box.append(labeled('사용 수량',select([[1,'1'],[2,'2']],e.hands,v=>e.hands=+v)))
    }
@@ -177,4 +177,50 @@ export function pickDuration(label,value,max,done,min=0){
   box.append(div('wheels',mins.row,secs.row),line(btn('취소',close),ok))
  });
  init.forEach(f=>f())
+}
+
+export function defaultsPanel(id){
+ const base=db.exerciseDefaults?.[id], e=plan(id), ex=byId.get(id);
+ const timed=hold(id),load=loaded(id),assist=assisted(id);
+ const box=stack(),root=h('details','guide exerciseDefaults',h('summary','','운동 기본 설정'),box);
+ e.mode??=pref.mode;e.prep??=pref.prep;e.goal||=pref.target;
+ if(!load){e.kg=0;delete e.original;delete e.unit}
+ let per=timed?e.amount:Math.max(1,Math.round((e.seconds||pref.work*e.goal)/e.goal));
+ let step=base?.step||0;
+ const total=h('strong','mint'),update=()=>{
+  e.seconds=per*e.goal;
+  total.textContent=time((per*e.goal)+Math.max(0,e.goal-1)*e.rest)
+ };
+ const draw=()=>{
+  box.replaceChildren();
+  const numeric=(label,value,fn,decimal=false,max=9999)=>{
+   const input=field(label,value,fn,decimal?'decimal':'number',max);
+   input.required=true;box.append(labeled(label,input))
+  };
+  numeric('목표 세트',e.goal,v=>{e.goal=v;update()},false,999);
+  if(load){
+   const label=assist?'보조 중량':({barbell:'바 포함 총중량',dumbbell:'덤벨 1개 중량'})[ex.tool]||'중량';
+   numeric(t(label)+' ('+pref.unit+')',inputWeight(e),v=>Object.assign(e,{kg:kg(v,pref.unit),original:v,unit:pref.unit}),true);
+   if(ex.tool==='dumbbell')box.append(labeled('사용 수량',select([[1,'1'],[2,'2']],e.hands,v=>e.hands=+v)))
+  }
+  if(!timed)numeric('횟수',e.amount,v=>e.amount=v);
+  box.append(durationRow(timed?'유지 시간':'1세트 운동 시간',per,9999,v=>{per=v;if(timed)e.amount=v;draw()},1),
+   durationRow('세트 간 휴식 시간',e.rest,3600,v=>{e.rest=v;draw()}),
+   modeSwitch(e.mode,v=>{e.mode=v;draw()}));
+  if(e.mode==='auto')box.append(durationRow('시작 준비 시간',e.prep,300,v=>{e.prep=v;draw()}));
+  const toggle=btn(step?'ON':'OFF',()=>{step=step?0:load?kg(2.5,pref.unit):timed?5:1;draw()},'chip'+(step?' on':''));
+  toggle.setAttribute('aria-pressed',String(!!step));
+  box.append(div('pair',text('점진적 과부하'),toggle));
+  if(step)numeric(t(assist?'감소 단위':'증가 단위')+' ('+(load?pref.unit:t(timed?'초':'회'))+')',load?weight(step):step,v=>step=load?kg(v,pref.unit):v,load);
+  update();
+  const submit=primary('기본값 저장',async()=>{
+   if(box.querySelector(':invalid')||!e.goal||!e.amount||e.seconds>86400||(!step&&toggle.getAttribute('aria-pressed')==='true'))return notify('입력값 확인');
+   const store=db.exerciseDefaults??={},old=store[id];
+   store[id]={...goalOf(e),work:per,step};submit.disabled=true;
+   if(await save()){root.open=false;notify('저장')}else if(old)store[id]=old;else delete store[id];
+   submit.disabled=false
+  });
+  box.append(div('pair',text('휴식 포함 총 시간'),total),submit)
+ };
+ draw();return root
 }

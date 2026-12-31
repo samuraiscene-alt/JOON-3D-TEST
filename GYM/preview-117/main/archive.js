@@ -56,6 +56,13 @@ export function unpack(file){
    if(e.phase)ok(e.timer&&e.mode==='auto'&&e.goal>0&&e.work&&['prep','work','rest'].includes(e.phase.kind)&&num(e.phase.until))}
   ok(d.items.filter(e=>e.timer).length<=1)
  }
+ if(v.exerciseDefaults!=null){
+  ok(typeof v.exerciseDefaults==='object'&&!Array.isArray(v.exerciseDefaults));
+  for(const [id,x] of Object.entries(v.exerciseDefaults)){
+   ok(id===x.id&&x.goal>0&&num(x.step,9999)&&(['body','band'].includes(byId.get(id)?.tool)?Number.isInteger(x.step)&&x.kg===0:true));
+   validatePlan(x)
+  }
+ }
  const p=v.prefs;
  for(const k of ['work','mode','target','prep'])p[k]??=defaults().prefs[k];
  checkCycle(p);ok(Number.isInteger(p.target)&&p.target>0&&p.target<=999);
@@ -85,6 +92,7 @@ export function combine(a,b){
    v[k].push(row)
   }
  }
+ v.exerciseDefaults={...b.exerciseDefaults,...a.exerciseDefaults};
  v.targets={...b.targets,...a.targets};
  v.favorites=[...new Set([...a.favorites,...b.favorites])];
  if(!v.draft&&b.draft&&!v.history.some(h=>h.id===b.draft.id))v.draft=b.draft;

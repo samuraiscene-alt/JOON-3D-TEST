@@ -307,3 +307,7 @@ body :is(input, textarea, [contenteditable]:not([contenteditable="false"]), [con
   -webkit-user-select: text;
   user-select: text;
 }
+.exerciseDefaults>.stack{padding:4px 0 18px}
+.exerciseDefaults .pair{gap:8px}
+.exerciseDefaults .pair>span{min-width:0;overflow-wrap:anywhere}
+.exerciseDefaults .pair .chip{min-height:44px}

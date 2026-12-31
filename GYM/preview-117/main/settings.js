@@ -39,6 +39,8 @@ export async function language(requested){
  document.documentElement.lang=code;
  const clocks={ko:'종목 전체 운동 시간|1세트 운동 시간|세트 간 휴식 시간',en:'Exercise total|Time per set|Rest between sets',ja:'種目の合計時間|1セットの時間|セット間休憩','zh-CN':'项目总时间|每组时间|组间休息','zh-TW':'項目總時間|每組時間|組間休息',es:'Tiempo total|Tiempo por serie|Descanso entre series',fr:'Durée totale|Durée par série|Repos entre séries',de:'Gesamtzeit|Satzdauer|Satzpause'};
  const budget={ko:['순수 운동 시간','휴식 포함 총 시간'],en:['Active time','Total with rests'],ja:['運動時間（休憩除く）','休憩込みの合計'],es:['Tiempo activo','Total con descansos'],fr:['Temps actif','Total avec pauses'],de:['Trainingszeit','Gesamt mit Pausen'],'zh-CN':['净训练时间','含休息总时间'],'zh-TW':['淨訓練時間','含休息總時間']};
+ const labels={ko:'운동 기본 설정|점진적 과부하|증가 단위|보조 중량|감소 단위|기본값 저장',en:'Exercise defaults|Progression|Increment|Assistance|Decrement|Save defaults',ja:'種目別の初期設定|漸進性過負荷|増加幅|補助重量|減少幅|初期値を保存','zh-CN':'动作默认设置|渐进超负荷|增量|辅助重量|减量|保存默认值','zh-TW':'動作預設|漸進超負荷|增量|輔助重量|減量|儲存預設',es:'Ajustes del ejercicio|Progresión|Incremento|Asistencia|Reducción|Guardar ajustes',fr:'Réglages par exercice|Progression|Augmentation|Assistance|Réduction|Enregistrer',de:'Übungsvorgaben|Progression|Erhöhung|Unterstützung|Abnahme|Vorgaben speichern'};
+ labels.ko.split('|').forEach((k,i)=>api.dict[k]=labels[code].split('|')[i]);
  budget.ko.forEach((k,i)=>api.dict[k]=budget[code][i]);
  clocks.ko.split('|').forEach((k,i)=>api.dict[k]=clocks[code].split('|')[i]);
  Object.assign(muscleLabels,data.labels);studyLanguage(code);
@@ -130,7 +132,7 @@ screens.settings=()=>{
  toggle('음성 안내','voice'),toggle('효과음','sound'),toggle('진동','vibrate'),toggle('경고 조명','warning'),toggle('동작 줄이기','reduce'),
  heading('3D'),options('3D','sex',[['Male','남성'],['Female','여성']],model),
  options('그래픽 품질','quality',[['auto','자동'],['low','절전'],['balanced','균형'],['high','고품질']]),toggle('조명','light'),toggle('그림자','shadows'),toggle('근육 발광','glow'),btn([text('데이터'),text('›')],dataMenu,'dataLink pair'));
- host.append(heading('앱 정보'),small('GYM 15.2.1 Test · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
+ host.append(heading('앱 정보'),small('GYM 15.3 Test · Developed by JOON'),small('기기에만 저장됩니다. 초기화 전 백업하세요.'),small(interpretation.safety),small(interpretation.evidence));
  const refs=h('details','guide',h('summary','','참고 문헌'));
  for(const ref of Object.values(sources)){const a=h('a','',ref.title);a.href=ref.url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}
  host.append(refs);content.append(host)

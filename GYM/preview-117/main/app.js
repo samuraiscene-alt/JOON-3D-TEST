@@ -1,7 +1,7 @@
 /* GYM112 */
 import {guideSets} from './guideSets.js';
 import {mountSheet,openMiddle} from './sheet.js?v=10.1';
-import {api,screens,hooks,btn,t,searchMatch} from './ui.js?v=10.1';
+import {api,screens,hooks,btn,t,searchMatch,defaultsPanel} from './ui.js?v=10.1';
 import {openStore} from './state.js?v=10.1';
 import {clearSessionUI,homeLabel,addExercise} from './workout.js?v=10.1';
 import {studyAreas,areas,regionArea,exercises,byId,tools,forRegions,forTool,muscleLabels,sources,interpretation} from './catalog.js?v=10.1';
@@ -182,6 +182,7 @@ function detail(id,selection,alternative){
   deep.setAttribute('aria-pressed',String(active))
  };
  content.append(btn('+ '+t('오늘 운동에 추가'),()=>addExercise(id,alternative),'chip wide'));
+ content.append(defaultsPanel(id));
  guideDetails(ex);hooks.guide?.(ex);
  const selected=ex.primary.includes(selection?.key)?selection.key:
   selection?.group?ex.primary.find(key=>groupFor(selection.key).includes(key)):undefined;
