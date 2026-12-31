@@ -294,3 +294,16 @@ body:has(#gym.training) .popup :is(input,select,.duration){background:#05191445}
 }
 
 .exTile.tile15{background-image:url('./tiles15-Male.webp?v=15.2');background-size:800% 400%}body[data-ready=Female] .exTile.tile15{background-image:url('./tiles15-Female.webp?v=15.2')}
+
+/* Keep long presses available for app gestures, including reorder handles. */
+body, body * {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+body :is(input, textarea, [contenteditable]:not([contenteditable="false"]), [contenteditable]:not([contenteditable="false"]) *) {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
